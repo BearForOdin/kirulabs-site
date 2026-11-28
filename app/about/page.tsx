@@ -13,23 +13,26 @@ export default function About() {
     {
       id: 1,
       name: 'Selasi Dzeamesi',
-      title: 'Co-Founder & CEO',
-      bio: "As a visionary leader in tech innovation, Selasi drives Kirulabs' mission to become a leading technology company.",
+      title: 'Founder & CEO',
+      bio: "Leads KiruLabs' vision, business strategy, partnerships, and growth. Has a background in frontend and backend software development, digital product development, and entrepreneurship. Focuses on transforming ideas into practical technology products and scalable business solutions.",
       image: '/ceo.jpg?v=2',
       socials: [
-        { icon: Linkedin, link: '#' },
+        {
+          icon: Linkedin,
+          link: 'https://www.linkedin.com/in/selasi-dzeamesi-818206251/',
+        },
         { icon: Github, link: '#' },
         { icon: Mail, link: 'mailto:kirulabsofficial@gmail.com' },
       ],
     },
     {
       id: 2,
-      name: 'David Mends',
-      title: 'Software & Hardware Supervisor',
-      bio: 'Overseeing software and hardware operations, David coordinates the engineering teams powering Kirulabs.',
+      name: 'David Sacketey Mends',
+      title: 'Co-founder & CTO',
+      bio: 'Contributes to technical leadership, software development, and engineering operations. His experience includes database management, inventory management systems, logistics platforms, and digital product development.',
       image: '/davidcrop.jpg?v=2',
       socials: [
-        { icon: Linkedin, link: '#' },
+        { icon: Linkedin, link: 'https://www.linkedin.com/in/dsmends0/' },
         { icon: Github, link: '#' },
         { icon: Mail, link: 'mailto:kirulabsofficial@gmail.com' },
       ],
@@ -37,11 +40,14 @@ export default function About() {
     {
       id: 3,
       name: 'Jerry Etornam Kudaya',
-      title: 'DevOps & Finance',
-      bio: 'With a background in finance and DevOps, Jerry manages infrastructure reliability and key operational metrics.',
+      title: 'Co-founder & Lead Developer',
+      bio: "Drives core software architecture, full-stack engineering, and technical execution across KiruLabs' platforms, turning complex product requirements into reliable, high-performance applications.",
       image: '/paacrop.jpg?v=2',
       socials: [
-        { icon: Linkedin, link: '#' },
+        {
+          icon: Linkedin,
+          link: 'https://www.linkedin.com/in/jerry-kudaya-062730280/',
+        },
         { icon: Github, link: 'https://github.com/Marrtian1' },
         { icon: Mail, link: 'mailto:kirulabsofficial@gmail.com' },
       ],
@@ -99,10 +105,13 @@ export default function About() {
                   <div className="flex gap-2 pt-3 border-t border-border">
                     {founder.socials.map((social, idx) => {
                       const Icon = social.icon
+                      const isExternal = social.link.startsWith('http')
                       return (
                         <a
                           key={idx}
                           href={social.link}
+                          target={isExternal ? '_blank' : undefined}
+                          rel={isExternal ? 'noopener noreferrer' : undefined}
                           className="glass-button-icon"
                           aria-label={`${founder.name} social link`}
                         >

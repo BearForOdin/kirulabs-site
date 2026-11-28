@@ -74,14 +74,14 @@ export default function IdeasPage() {
         </section>
 
         <section className="pb-20">
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
             {PROJECTS.map((project, i) => (
               <SmartReveal key={project.id} delay={i * 65}>
                 <IdeaCard
                   id={project.id}
                   title={project.title}
                   category={project.category}
-                  description={project.subtitle}
+                  description={project.description}
                   externalUrl={project.externalUrl}
                   icon={getIconComponent(project.iconName)}
                 />

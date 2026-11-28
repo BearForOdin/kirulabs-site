@@ -76,7 +76,7 @@ export function SmartReveal({
 }
 
 /**
- * Word-by-word kinetic text animation + live rotating value statement.
+ * Perfectly centered 2-row value statement for mobile & desktop with word-by-word reveal + rotating pill.
  */
 export function AnimatedValueStatement() {
   const phrases = [
@@ -96,8 +96,8 @@ export function AnimatedValueStatement() {
       setTimeout(() => {
         setIndex((prev) => (prev + 1) % phrases.length)
         setAnimating(false)
-      }, 280)
-    }, 3000)
+      }, 240)
+    }, 3200)
     return () => {
       cancelAnimationFrame(timer)
       clearInterval(interval)
@@ -114,51 +114,54 @@ export function AnimatedValueStatement() {
   ]
 
   return (
-    <div className="max-w-2xl mx-auto">
-      <p className="text-base sm:text-xl text-muted-foreground leading-relaxed flex flex-wrap items-center justify-center gap-x-1.5 gap-y-1.5">
+    <div className="max-w-xl mx-auto flex flex-col items-center text-center space-y-2.5 px-2">
+      {/* Row 1: Always centered static lead-in */}
+      <p className="text-sm sm:text-lg md:text-xl text-muted-foreground leading-relaxed text-center">
         {staticWords.map((word, i) => (
           <span
             key={word}
             style={{
-              transitionDelay: `${150 + i * 65}ms`,
+              transitionDelay: `${120 + i * 60}ms`,
               transform: mounted
                 ? 'translate3d(0, 0, 0)'
-                : 'translate3d(0, 14px, 0)',
+                : 'translate3d(0, 12px, 0)',
               opacity: mounted ? 1 : 0,
-              filter: mounted ? 'blur(0px)' : 'blur(5px)',
+              filter: mounted ? 'blur(0px)' : 'blur(4px)',
               transitionProperty: 'transform, opacity, filter',
-              transitionDuration: '650ms',
+              transitionDuration: '600ms',
               transitionTimingFunction: 'cubic-bezier(0.16, 1, 0.3, 1)',
             }}
-            className="inline-block text-muted-foreground"
+            className="inline-block mr-1.5 last:mr-0"
           >
             {word}
           </span>
         ))}
-        <span
-          style={{
-            transitionDelay: '560ms',
-            transform: mounted
-              ? 'translate3d(0, 0, 0)'
-              : 'translate3d(0, 14px, 0)',
-            opacity: mounted ? 1 : 0,
-            transitionProperty: 'transform, opacity',
-            transitionDuration: '650ms',
-            transitionTimingFunction: 'cubic-bezier(0.16, 1, 0.3, 1)',
-          }}
-          className="relative inline-flex items-center overflow-hidden px-3 py-0.5 rounded-full border border-border"
-        >
-          <span
-            className={`inline-block font-semibold text-foreground transition-all duration-300 ${
-              animating
-                ? 'opacity-0 -translate-y-3 blur-[4px]'
-                : 'opacity-100 translate-y-0 blur-0'
-            }`}
-          >
-            {phrases[index]}
-          </span>
-        </span>
       </p>
+
+      {/* Row 2: Dedicated centered pill row so it never pushes "hardware" to the left on narrow screens */}
+      <div
+        style={{
+          transitionDelay: '480ms',
+          transform: mounted
+            ? 'translate3d(0, 0, 0)'
+            : 'translate3d(0, 12px, 0)',
+          opacity: mounted ? 1 : 0,
+          transitionProperty: 'transform, opacity',
+          transitionDuration: '600ms',
+          transitionTimingFunction: 'cubic-bezier(0.16, 1, 0.3, 1)',
+        }}
+        className="inline-flex items-center justify-center overflow-hidden px-4 py-1 rounded-full border border-border"
+      >
+        <span
+          className={`inline-block text-sm sm:text-base md:text-lg font-semibold text-foreground text-center transition-all duration-250 ${
+            animating
+              ? 'opacity-0 -translate-y-2 blur-[3px]'
+              : 'opacity-100 translate-y-0 blur-0'
+          }`}
+        >
+          {phrases[index]}
+        </span>
+      </div>
     </div>
   )
 }
