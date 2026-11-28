@@ -8,6 +8,7 @@ import { SiteFooter } from '@/components/site-footer'
 import { Floating3DEasterEggs } from '@/components/floating-3d-easter-eggs'
 import { SlxInteractiveCanvas } from '@/components/slx-interactive-canvas'
 import { SmartReveal, AnimatedValueStatement } from '@/components/smart-reveal'
+import { AiAutomationDemo } from '@/components/ai-automation-demo'
 import { ArrowRight, ArrowUpRight, Check, Globe } from 'lucide-react'
 
 export default function Home() {
@@ -62,8 +63,8 @@ export default function Home() {
           </SmartReveal>
         </section>
 
-        {/* FEATURED PROMO AD — Responsive on Mobile, Tablet & Desktop */}
-        <section id="promo" className="py-6 sm:py-10">
+        {/* FEATURED PROMO AD — 600 Cedis Website Promo */}
+        <section id="promo" className="py-6 sm:py-8">
           <SmartReveal delay={100} direction="scale">
             <div className="glass-card p-5 sm:p-8 md:p-10">
               <div className="flex items-center justify-between gap-3 pb-4 sm:pb-5 mb-5 sm:mb-6 border-b border-border">
@@ -159,12 +160,19 @@ export default function Home() {
           </SmartReveal>
         </section>
 
+        {/* AI AUTOMATED SOLUTIONS ADVERTISEMENT & INTERACTIVE MINI DEMO INFOGRAPHIC */}
+        <section id="ai-automation" className="py-6 sm:py-8">
+          <SmartReveal delay={120}>
+            <AiAutomationDemo />
+          </SmartReveal>
+        </section>
+
         {/* MINIMAL DISCIPLINES LIST — Responsive Rows */}
         <section id="features" className="py-10 sm:py-14">
           <div className="divide-y divide-border border-y border-border">
             {[
               { num: '01', title: 'Web & Mobile Platforms', tag: 'Full-Stack' },
-              { num: '02', title: 'Automation & Data Systems', tag: 'Operations' },
+              { num: '02', title: 'AI Automated Solutions', tag: 'Autonomous' },
               { num: '03', title: 'NFC & Smart Hardware', tag: 'IoT' },
               { num: '04', title: 'Security & Brand Design', tag: 'Enterprise' },
             ].map((item, i) => (
@@ -192,40 +200,6 @@ export default function Home() {
               </SmartReveal>
             ))}
           </div>
-        </section>
-
-        {/* FLAGSHIP SPOTLIGHT: SIESIE.APP */}
-        <section className="py-8 sm:py-10 pb-16 sm:pb-20">
-          <SmartReveal delay={120}>
-            <div className="glass-card p-6 sm:p-9 flex flex-col sm:flex-row sm:items-center justify-between gap-5 sm:gap-6">
-              <div className="space-y-1.5">
-                <div className="text-[11px] font-mono uppercase tracking-wider text-muted-foreground">
-                  Flagship Product
-                </div>
-                <h2 className="text-2xl sm:text-3xl font-bold text-foreground">
-                  siesie.app
-                </h2>
-                <p className="text-xs sm:text-sm text-muted-foreground">
-                  Verified home &amp; business services marketplace in Ghana.
-                </p>
-              </div>
-
-              <a
-                href="https://siesie.app"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="shrink-0 w-full sm:w-auto"
-              >
-                <Button className="w-full sm:w-auto group rounded-full bg-foreground text-background hover:bg-foreground/90 font-medium px-6 h-10 gap-1.5 transition-all duration-300 hover:-translate-y-0.5">
-                  <span>Visit siesie.app</span>
-                  <ArrowUpRight
-                    size={15}
-                    className="transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
-                  />
-                </Button>
-              </a>
-            </div>
-          </SmartReveal>
         </section>
       </main>
 

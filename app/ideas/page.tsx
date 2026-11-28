@@ -7,6 +7,7 @@ import { SiteFooter } from '@/components/site-footer'
 import { Floating3DEasterEggs } from '@/components/floating-3d-easter-eggs'
 import { SlxInteractiveCanvas } from '@/components/slx-interactive-canvas'
 import { SmartReveal } from '@/components/smart-reveal'
+import { AiAutomationDemo } from '@/components/ai-automation-demo'
 import { PROJECTS, ProjectItem } from '@/lib/projects-data'
 import {
   Globe,
@@ -58,25 +59,35 @@ function getIconComponent(name: ProjectItem['iconName']) {
 }
 
 export default function IdeasPage() {
+  const liveProjects = PROJECTS.filter((p) => p.externalUrl)
+
   return (
     <div className="relative min-h-screen bg-background text-foreground transition-colors duration-300">
       <SlxInteractiveCanvas />
       <Floating3DEasterEggs />
       <SiteNavbar />
 
-      <main className="relative z-10 max-w-5xl mx-auto px-6 sm:px-10">
-        <section className="pt-36 pb-10">
+      <main className="relative z-10 max-w-5xl mx-auto px-4 sm:px-6 lg:px-10">
+        <section className="pt-28 sm:pt-36 pb-8 sm:pb-10">
           <SmartReveal>
-            <h1 className="text-4xl sm:text-5xl font-bold tracking-tight text-foreground">
+            <h1 className="text-3xl sm:text-5xl font-bold tracking-tight text-foreground">
               Projects
             </h1>
           </SmartReveal>
         </section>
 
+        {/* AI Automated Solutions Interactive Mini Demo Infographic & Advertisement */}
+        <section className="pb-10">
+          <SmartReveal delay={60}>
+            <AiAutomationDemo />
+          </SmartReveal>
+        </section>
+
+        {/* Live Deployed Projects Grid */}
         <section className="pb-20">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
-            {PROJECTS.map((project, i) => (
-              <SmartReveal key={project.id} delay={i * 65}>
+            {liveProjects.map((project, i) => (
+              <SmartReveal key={project.id} delay={120 + i * 70}>
                 <IdeaCard
                   id={project.id}
                   title={project.title}

@@ -7,6 +7,8 @@ export interface ProjectItem {
   status?: 'Live Product' | 'Active Build' | 'Enterprise Solution'
   featured?: boolean
   externalUrl?: string
+  ctaUrl?: string
+  ctaLabel?: string
   description: string
   longDescription: string
   image?: string
@@ -105,6 +107,42 @@ export const PROJECTS: ProjectItem[] = [
       'Showcases the quality delivered under the Kirulabs 600 Cedis Website Promo',
     ],
   },
+  {
+    id: 'ai-automated-solutions',
+    numericId: 2,
+    title: 'AI Automated Solutions',
+    subtitle: '24/7 Autonomous Customer, Sales & Operations Agents',
+    category: 'AI Automation',
+    status: 'Enterprise Solution',
+    featured: true,
+    ctaUrl: '/get-started?idea=AI%20Automated%20Solutions',
+    ctaLabel: 'Get Started',
+    description:
+      'Custom AI agents that automate WhatsApp & web customer support, lead qualification, invoice extraction, and internal business workflows 24/7.',
+    longDescription:
+      'Kirulabs designs and deploys autonomous AI workflow systems tailored to your business processes. From instant WhatsApp and website customer support to automated lead scoring, document OCR, and CRM/ERP synchronization, our AI agents eliminate repetitive manual work and respond to your customers in under a second.',
+    iconName: 'cpu',
+    accent: 'from-purple-600 to-zinc-900',
+    metrics: [
+      { label: 'Response Speed', value: '< 0.4s Instant AI' },
+      { label: 'Efficiency', value: '-80% Manual Work' },
+      { label: 'Availability', value: '24/7 Autonomous' },
+    ],
+    features: [
+      '24/7 WhatsApp, Instagram & Website Customer Support AI Agents',
+      'Automated Lead Triage, Qualification & Calendar Booking',
+      'Invoice, Receipt & Document Vision OCR to Accounting Ledgers',
+      'Custom Knowledge-Base Training on Your Business Data & SOPs',
+      'Seamless Webhook & API Integration with CRM, ERP & Email',
+      'Real-Time Human Hand-Off & Executive Telemetry Dashboard',
+    ],
+    benefits: [
+      'Cuts repetitive manual admin and support workload by up to 80%',
+      'Responds to leads and customers instantly at any hour of the day',
+      'Eliminates costly human data-entry mistakes across operations',
+      'Scales effortlessly without adding overhead headcount',
+    ],
+  },
 ]
 
 const LEGACY_ALIASES: Record<string, string> = {
@@ -114,6 +152,8 @@ const LEGACY_ALIASES: Record<string, string> = {
   '1': 'world-community-church',
   'worldcommunitychurch': 'world-community-church',
   'worldcommunitychurch.com': 'world-community-church',
+  '2': 'ai-automated-solutions',
+  'ai-automation': 'ai-automated-solutions',
 }
 
 export function getProjectById(idOrSlug: string): ProjectItem | undefined {

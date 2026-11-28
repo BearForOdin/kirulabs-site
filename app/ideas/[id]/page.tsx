@@ -7,6 +7,8 @@ import { Button } from '@/components/ui/button'
 import { SiteNavbar } from '@/components/site-navbar'
 import { SiteFooter } from '@/components/site-footer'
 import { Floating3DEasterEggs } from '@/components/floating-3d-easter-eggs'
+import { SlxInteractiveCanvas } from '@/components/slx-interactive-canvas'
+import { AiAutomationDemo } from '@/components/ai-automation-demo'
 import { getProjectById } from '@/lib/projects-data'
 import {
   ArrowLeft,
@@ -44,11 +46,12 @@ export default function IdeaDetailPage() {
 
   return (
     <div className="relative min-h-screen bg-background text-foreground transition-colors duration-300">
+      <SlxInteractiveCanvas />
       <Floating3DEasterEggs />
       <SiteNavbar />
 
-      <main className="max-w-6xl mx-auto border-x border-border/70">
-        <section className="pt-32 pb-12 px-6 sm:px-10 lg:px-14">
+      <main className="relative z-10 max-w-5xl mx-auto px-4 sm:px-6 lg:px-10">
+        <section className="pt-28 sm:pt-32 pb-8">
           <div className="max-w-4xl mx-auto space-y-8">
             <div className="flex items-center justify-between">
               <Link
@@ -59,7 +62,7 @@ export default function IdeaDetailPage() {
                 Back to Projects
               </Link>
 
-              {project.externalUrl && (
+              {project.externalUrl ? (
                 <a
                   href={project.externalUrl}
                   target="_blank"
@@ -73,26 +76,40 @@ export default function IdeaDetailPage() {
                     <ArrowUpRight size={14} />
                   </Button>
                 </a>
+              ) : (
+                <Link href={`/get-started?idea=${encodeURIComponent(project.title)}`}>
+                  <Button
+                    size="sm"
+                    className="rounded-full bg-foreground text-background hover:bg-foreground/90 font-medium gap-1.5"
+                  >
+                    Get Started
+                    <ArrowRight size={14} />
+                  </Button>
+                </Link>
               )}
             </div>
 
-            <div className="glass-card p-8 sm:p-10 space-y-5">
-              <div className="text-xs font-mono uppercase tracking-wider text-muted-foreground">
-                {project.category}
+            {project.id === 'ai-automated-solutions' ? (
+              <AiAutomationDemo compact />
+            ) : (
+              <div className="glass-card p-7 sm:p-10 space-y-5">
+                <div className="text-xs font-mono uppercase tracking-wider text-muted-foreground">
+                  {project.category}
+                </div>
+                <h1 className="text-3xl sm:text-4xl font-bold tracking-tight text-foreground">
+                  {project.title}
+                </h1>
+                <p className="text-sm sm:text-base text-muted-foreground leading-relaxed">
+                  {project.longDescription}
+                </p>
               </div>
-              <h1 className="text-3xl sm:text-4xl font-bold tracking-tight text-foreground">
-                {project.title}
-              </h1>
-              <p className="text-base text-muted-foreground leading-relaxed">
-                {project.longDescription}
-              </p>
-            </div>
+            )}
           </div>
         </section>
 
-        <section className="py-8 px-6 sm:px-10 lg:px-14">
+        <section className="py-6">
           <div className="max-w-4xl mx-auto grid md:grid-cols-2 gap-6">
-            <div className="glass-card p-7 space-y-4">
+            <div className="glass-card p-6 sm:p-7 space-y-4">
               <h2 className="text-lg font-semibold text-foreground">Key Features</h2>
               <div className="space-y-3">
                 {project.features.map((feature, index) => (
@@ -104,7 +121,7 @@ export default function IdeaDetailPage() {
               </div>
             </div>
 
-            <div className="glass-card p-7 space-y-4">
+            <div className="glass-card p-6 sm:p-7 space-y-4">
               <h2 className="text-lg font-semibold text-foreground">Benefits</h2>
               <div className="space-y-3">
                 {project.benefits.map((benefit, index) => (
@@ -118,7 +135,7 @@ export default function IdeaDetailPage() {
           </div>
         </section>
 
-        <section className="py-16 px-6 sm:px-10 lg:px-14">
+        <section className="py-12 pb-20">
           <div className="max-w-4xl mx-auto">
             <div className="glass-card text-center space-y-5 p-8 sm:p-10">
               <h2 className="text-2xl font-bold text-foreground">
@@ -145,7 +162,7 @@ export default function IdeaDetailPage() {
                     variant={project.externalUrl ? 'glass' : 'default'}
                     className="rounded-full gap-1.5 px-6"
                   >
-                    Inquire Now
+                    Get Started
                     <ArrowRight size={16} />
                   </Button>
                 </Link>
