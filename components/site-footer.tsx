@@ -2,6 +2,7 @@
 
 import React from 'react'
 import Link from 'next/link'
+import { Instagram } from 'lucide-react'
 
 export function SiteFooter() {
   return (
@@ -33,12 +34,29 @@ export function SiteFooter() {
             <Link href="/about" className="hover:text-foreground transition-colors">
               About
             </Link>
+            <a
+              href="https://kirulabs.substack.com/"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="hover:text-foreground transition-colors"
+            >
+              Blog
+            </a>
             <Link href="/company/careers" className="hover:text-foreground transition-colors">
               Careers
             </Link>
             <Link href="/get-started" className="hover:text-foreground transition-colors">
               Contact
             </Link>
+            <a
+              href="https://www.instagram.com/kirulabsofficial"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1.5 hover:text-foreground transition-colors"
+            >
+              <Instagram size={15} />
+              <span>@kirulabsofficial</span>
+            </a>
           </div>
         </div>
 
