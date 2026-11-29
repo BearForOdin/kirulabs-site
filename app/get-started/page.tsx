@@ -120,68 +120,27 @@ export default function GetStartedPage() {
         <section className="pt-28 sm:pt-36 pb-20">
           <div className="max-w-xl mx-auto">
             {submitted ? (
-              <div className="glass-card p-7 sm:p-10 space-y-6 animate-reveal-up">
-                <div className="h-1 w-full rounded-full bg-gradient-to-r from-foreground via-purple-600 to-foreground" />
-
-                <div className="flex items-center justify-between">
-                  <span className="inline-flex items-center gap-1.5 rounded-full bg-foreground text-background px-3 py-1 text-[10px] font-mono uppercase tracking-widest">
-                    <CheckCircle2 size={12} />
-                    INQUIRY CONFIRMED
-                  </span>
-                  <span className="text-xs font-light tracking-[0.35em] text-muted-foreground">
-                    KIRULABS
-                  </span>
+              <div className="glass-card p-7 sm:p-10 text-center space-y-5 animate-reveal-up">
+                <div className="mx-auto w-11 h-11 rounded-full bg-foreground text-background flex items-center justify-center">
+                  <CheckCircle2 size={20} />
                 </div>
 
                 <div className="space-y-2">
                   <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-foreground">
-                    Thank You, {formData.contactPerson}.
+                    Thank you, {formData.contactPerson}.
                   </h1>
-                  <p className="text-sm text-muted-foreground leading-relaxed">
-                    Your inquiry regarding{' '}
-                    <strong className="text-foreground">{formData.service}</strong> for{' '}
-                    <strong className="text-foreground">{formData.companyName}</strong> has been sent to{' '}
-                    <span className="font-mono text-xs text-foreground">
-                      kirulabsofficial@gmail.com
-                    </span>
-                    .
+                  <p className="text-sm text-muted-foreground leading-relaxed max-w-md mx-auto">
+                    We received your request and sent a confirmation to{' '}
+                    <strong className="text-foreground">{formData.email}</strong>. Our team will contact you soon.
                   </p>
                 </div>
 
-                <div className="rounded-xl border border-border p-4 space-y-2 text-xs">
-                  <div className="flex items-center gap-2 font-semibold text-purple-600 dark:text-purple-400">
-                    <MailCheck size={15} />
-                    <span>Automated Confirmation Sent</span>
-                  </div>
-                  <p className="text-muted-foreground leading-relaxed">
-                    We have dispatched a confirmation email to{' '}
-                    <strong className="text-foreground">{formData.email}</strong>. Our engineering team will review your project details and contact you soon.
-                  </p>
-                </div>
-
-                <div className="pt-2 flex flex-col sm:flex-row gap-3">
-                  <Link href="/" className="w-full sm:w-auto">
-                    <Button className="w-full sm:w-auto rounded-full bg-foreground text-background hover:bg-foreground/90 px-6">
+                <div className="pt-2 flex justify-center">
+                  <Link href="/">
+                    <Button className="rounded-full bg-foreground text-background hover:bg-foreground/90 px-7">
                       Back to Home
                     </Button>
                   </Link>
-                  <Button
-                    variant="glass"
-                    onClick={() => {
-                      setSubmitted(false)
-                      setFormData({
-                        companyName: '',
-                        contactPerson: '',
-                        email: '',
-                        phone: '',
-                        service: '',
-                        description: '',
-                      })
-                    }}
-                    className="w-full sm:w-auto rounded-full px-6"
-                  >
-                    Submit Another Request
-                  </Button>
                 </div>
               </div>
             ) : (

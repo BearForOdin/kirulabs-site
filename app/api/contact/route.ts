@@ -57,7 +57,7 @@ function buildKiruLabsConfirmationHtml(data: ContactPayload): string {
               </p>
 
               <p style="margin:0 0 24px 0;font-size:15px;line-height:1.6;color:#52525b;">
-                Thank you for contacting <strong>KiruLabs</strong>. We have received your inquiry regarding <strong>${escapeHtml(data.service)}</strong> for <strong>${escapeHtml(data.companyName)}</strong>. Our engineering team is reviewing your request and will contact you shortly.
+                Thank you for reaching out to <strong>KiruLabs</strong>. We received your request and our team will contact you soon.
               </p>
 
               <!-- Summary Box -->
