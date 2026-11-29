@@ -76,11 +76,10 @@ function buildKiruLabsConfirmationHtml(data: ContactPayload): string {
                     <div><strong style="color:#71717a;">Email:</strong> ${escapeHtml(data.email)}</div>
                     <div><strong style="color:#71717a;">Phone:</strong> ${escapeHtml(data.phone)}</div>
                     <div><strong style="color:#71717a;">Solution:</strong> <span style="color:#9333ea;font-weight:600;">${escapeHtml(data.service)}</span></div>
-                    ${
-                      data.description
-                        ? `<div style="margin-top:8px;padding-top:8px;border-top:1px solid #e4e4e7;"><strong style="color:#71717a;">Details:</strong><br/>${escapeHtml(data.description)}</div>`
-                        : ''
-                    }
+                    ${data.description
+      ? `<div style="margin-top:8px;padding-top:8px;border-top:1px solid #e4e4e7;"><strong style="color:#71717a;">Details:</strong><br/>${escapeHtml(data.description)}</div>`
+      : ''
+    }
                   </td>
                 </tr>
               </table>
@@ -176,10 +175,10 @@ export async function POST(req: Request) {
       results.formsubmit = false
     }
 
-    // 2. Automated Themed Reply via Resend API
+    // 2. Automated Themed Reply via Resend API (using verified domain siesie.app so it delivers to any external email)
     const resendApiKey = process.env.RESEND_API_KEY
     const resendFrom =
-      process.env.RESEND_FROM_EMAIL || 'KiruLabs <onboarding@resend.dev>'
+      process.env.RESEND_FROM_EMAIL || 'KiruLabs <hello@siesie.app>'
 
     if (resendApiKey) {
       const html = buildKiruLabsConfirmationHtml(body)
