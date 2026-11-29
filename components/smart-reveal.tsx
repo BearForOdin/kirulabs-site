@@ -1,6 +1,6 @@
 'use client'
 
-import React, { useEffect, useRef, useState } from 'react'
+import React, { useEffect, useState } from 'react'
 import { cn } from '@/lib/utils'
 
 interface SmartRevealProps {
@@ -11,64 +11,20 @@ interface SmartRevealProps {
 }
 
 /**
- * Scroll-triggered choreographed reveal with blur-to-sharp + spring physics.
+ * Reliable choreographed entrance reveal that never gets stuck at opacity 0.
  */
 export function SmartReveal({
   children,
   className,
   delay = 0,
-  direction = 'up',
 }: SmartRevealProps) {
-  const ref = useRef<HTMLDivElement>(null)
-  const [visible, setVisible] = useState(false)
-
-  useEffect(() => {
-    const el = ref.current
-    if (!el) return
-
-    const rect = el.getBoundingClientRect()
-    if (rect.top < window.innerHeight) {
-      setVisible(true)
-      return
-    }
-
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (entry.isIntersecting) {
-          setVisible(true)
-          observer.unobserve(el)
-        }
-      },
-      { threshold: 0.08 }
-    )
-
-    observer.observe(el)
-    return () => observer.disconnect()
-  }, [])
-
-  const hiddenTransform =
-    direction === 'up'
-      ? 'translate3d(0, 26px, 0) scale(0.985)'
-      : direction === 'left'
-      ? 'translate3d(-26px, 0, 0) scale(0.985)'
-      : direction === 'right'
-      ? 'translate3d(26px, 0, 0) scale(0.985)'
-      : 'translate3d(0, 12px, 0) scale(0.94)'
-
   return (
     <div
-      ref={ref}
       style={{
-        transitionDelay: `${delay}ms`,
-        transform: visible ? 'translate3d(0, 0, 0) scale(1)' : hiddenTransform,
-        opacity: visible ? 1 : 0,
-        filter: visible ? 'blur(0px)' : 'blur(6px)',
-        transitionProperty: 'transform, opacity, filter',
-        transitionDuration: '750ms',
-        transitionTimingFunction: 'cubic-bezier(0.16, 1, 0.3, 1)',
-        willChange: 'transform, opacity, filter',
+        animationDelay: `${delay}ms`,
+        animationFillMode: 'both',
       }}
-      className={cn(className)}
+      className={cn('animate-reveal-up', className)}
     >
       {children}
     </div>
@@ -85,12 +41,10 @@ export function AnimatedValueStatement() {
     'designed for error-free scale.',
     'crafted under one studio roof.',
   ]
-  const [mounted, setMounted] = useState(false)
   const [index, setIndex] = useState(0)
   const [animating, setAnimating] = useState(false)
 
   useEffect(() => {
-    const timer = requestAnimationFrame(() => setMounted(true))
     const interval = setInterval(() => {
       setAnimating(true)
       setTimeout(() => {
@@ -98,10 +52,7 @@ export function AnimatedValueStatement() {
         setAnimating(false)
       }, 240)
     }, 3200)
-    return () => {
-      cancelAnimationFrame(timer)
-      clearInterval(interval)
-    }
+    return () => clearInterval(interval)
   }, [phrases.length])
 
   const staticWords = [
@@ -121,36 +72,23 @@ export function AnimatedValueStatement() {
           <span
             key={word}
             style={{
-              transitionDelay: `${120 + i * 60}ms`,
-              transform: mounted
-                ? 'translate3d(0, 0, 0)'
-                : 'translate3d(0, 12px, 0)',
-              opacity: mounted ? 1 : 0,
-              filter: mounted ? 'blur(0px)' : 'blur(4px)',
-              transitionProperty: 'transform, opacity, filter',
-              transitionDuration: '600ms',
-              transitionTimingFunction: 'cubic-bezier(0.16, 1, 0.3, 1)',
+              animationDelay: `${80 + i * 55}ms`,
+              animationFillMode: 'both',
             }}
-            className="inline-block mr-1.5 last:mr-0"
+            className="inline-block mr-1.5 last:mr-0 animate-reveal-up"
           >
             {word}
           </span>
         ))}
       </p>
 
-      {/* Row 2: Dedicated centered pill row so it never pushes "hardware" to the left on narrow screens */}
+      {/* Row 2: Dedicated centered pill row */}
       <div
         style={{
-          transitionDelay: '480ms',
-          transform: mounted
-            ? 'translate3d(0, 0, 0)'
-            : 'translate3d(0, 12px, 0)',
-          opacity: mounted ? 1 : 0,
-          transitionProperty: 'transform, opacity',
-          transitionDuration: '600ms',
-          transitionTimingFunction: 'cubic-bezier(0.16, 1, 0.3, 1)',
+          animationDelay: '420ms',
+          animationFillMode: 'both',
         }}
-        className="inline-flex items-center justify-center overflow-hidden px-4 py-1 rounded-full border border-border"
+        className="inline-flex items-center justify-center overflow-hidden px-4 py-1 rounded-full border border-border animate-reveal-up"
       >
         <span
           className={`inline-block text-sm sm:text-base md:text-lg font-semibold text-foreground text-center transition-all duration-250 ${
