@@ -115,8 +115,8 @@ export const PROJECTS: ProjectItem[] = [
     category: 'AI Automation',
     status: 'Enterprise Solution',
     featured: true,
-    ctaUrl: '/get-started?idea=AI%20Automated%20Solutions',
-    ctaLabel: 'Get Started',
+    ctaUrl: '/get-started?idea=AI%20Automated%20Solutions%20(Free%20Demo)',
+    ctaLabel: 'Free Demo',
     description:
       'Custom AI agents that automate WhatsApp & web customer support, lead qualification, invoice extraction, and internal business workflows 24/7.',
     longDescription:
