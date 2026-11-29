@@ -43,7 +43,7 @@ export const PROJECTS: ProjectItem[] = [
     featured: true,
     externalUrl: 'https://siesie.app',
     description:
-      'Ghana’s trusted marketplace connecting households and businesses across Accra, Tema, and Kumasi with ID-verified service professionals—backed by upfront pricing and Mobile Money escrow protection.',
+      'Verified home and business services marketplace in Ghana with upfront pricing and Mobile Money escrow.',
     longDescription:
       'Built and operated by Kirulabs (Dekiru Company Limited), siesie.app ("Siesie" means to fix, arrange, and put in order in Twi) solves the trust deficit in everyday maintenance and trade services. Whether booking plumbing, electrical engineering, deep cleaning, carpentry, or tiling, customers get transparent upfront quotes while payments are held safely in escrow and released to the professional’s Mobile Money (MoMo) or bank account only after job completion.',
     image: '/sc4.jpg',
@@ -81,7 +81,7 @@ export const PROJECTS: ProjectItem[] = [
     featured: true,
     externalUrl: 'https://www.worldcommunitychurch.com',
     description:
-      'Modern, responsive web platform engineered for World Community Church International (Tantra Hills, Accra)—featuring live service updates, ministry portals, and seamless mobile performance.',
+      'Official web platform for World Community Church International in Tantra Hills, Accra.',
     longDescription:
       'Designed and deployed by Kirulabs for World Community Church International in Tantra Hills, Accra, www.worldcommunitychurch.com delivers an inviting, fast-loading digital home for members and visitors worldwide. Built with mobile-first responsiveness, clear service schedules, leadership directories, and instant community connection.',
     image: '/sc1.jpg',

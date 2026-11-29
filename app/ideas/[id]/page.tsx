@@ -90,7 +90,7 @@ export default function IdeaDetailPage() {
             </div>
 
             {project.id === 'ai-automated-solutions' ? (
-              <AiAutomationDemo compact />
+              <AiAutomationDemo />
             ) : (
               <div className="glass-card p-7 sm:p-10 space-y-5">
                 <div className="text-xs font-mono uppercase tracking-wider text-muted-foreground">
