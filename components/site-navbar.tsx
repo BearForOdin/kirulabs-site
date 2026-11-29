@@ -23,6 +23,10 @@ export function SiteNavbar() {
     setMounted(true)
   }, [])
 
+  useEffect(() => {
+    setIsMenuOpen(false)
+  }, [pathname])
+
   const isDark = mounted && resolvedTheme === 'dark'
 
   const toggleTheme = () => {
@@ -39,8 +43,11 @@ export function SiteNavbar() {
           className="inline-flex items-center gap-2.5 group"
         >
           <img
-            src="/kiru-logo.png?v=3"
+            src="/kiru-logo.png"
             alt="Kirulabs Logo"
+            width={36}
+            height={36}
+            decoding="async"
             className="h-8 sm:h-9 w-auto object-contain dark:invert transition-opacity duration-300 group-hover:opacity-75"
           />
           <span className="text-xs sm:text-sm font-light tracking-[0.35em] text-foreground">

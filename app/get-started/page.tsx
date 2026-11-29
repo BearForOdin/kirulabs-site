@@ -10,7 +10,10 @@ import { SlxInteractiveCanvas } from '@/components/slx-interactive-canvas'
 import { ArrowRight, CheckCircle2, Loader2, MailCheck } from 'lucide-react'
 
 const BASE_SERVICE_OPTIONS = [
+  'AI Automated Solutions (Free Demo)',
   'AI Automated Solutions',
+  '600 Cedis Business Website Promo',
+  'Kiru Core Application',
   'IT & Software Solutions',
   'Web & Mobile Development',
   'Custom NFC Systems',
@@ -173,7 +176,9 @@ export default function GetStartedPage() {
                         htmlFor="companyName"
                         className="block text-xs font-medium mb-1.5 text-foreground"
                       >
-                        Company Name *
+                        {formData.service.toLowerCase().includes('kiru core')
+                          ? 'Role Applying For / Organization *'
+                          : 'Company Name *'}
                       </label>
                       <input
                         type="text"
@@ -183,7 +188,11 @@ export default function GetStartedPage() {
                         onChange={handleChange}
                         required
                         className="w-full px-3.5 py-2.5 rounded-lg bg-secondary/40 border border-border text-foreground placeholder-muted-foreground focus:border-foreground focus:outline-none text-sm"
-                        placeholder="Your company name"
+                        placeholder={
+                          formData.service.toLowerCase().includes('kiru core')
+                            ? 'e.g. Developer, Project Manager, Brand Ambassador'
+                            : 'Your company name'
+                        }
                       />
                     </div>
 

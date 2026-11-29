@@ -1,6 +1,6 @@
 'use client'
 
-import React, { useEffect, useState } from 'react'
+import React, { useEffect, useRef, useState } from 'react'
 import { X } from 'lucide-react'
 
 export interface EasterEggArtifact {
@@ -38,7 +38,7 @@ const ARTIFACTS: EasterEggArtifact[] = [
 ]
 
 export function Floating3DEasterEggs() {
-  const [mouse, setMouse] = useState({ x: 0, y: 0 })
+  const itemRefs = useRef<(HTMLDivElement | null)[]>([])
   const [discovered, setDiscovered] = useState<string[]>([])
   const [activeEgg, setActiveEgg] = useState<EasterEggArtifact | null>(null)
   const [hoveredId, setHoveredId] = useState<string | null>(null)
@@ -54,14 +54,31 @@ export function Floating3DEasterEggs() {
       // ignore
     }
 
+    if (typeof window === 'undefined' || window.innerWidth < 1024) return
+
+    let rafId = 0
     const handleMove = (e: MouseEvent) => {
-      const nx = (e.clientX / window.innerWidth - 0.5) * 2
-      const ny = (e.clientY / window.innerHeight - 0.5) * 2
-      setMouse({ x: nx, y: ny })
+      if (rafId) return
+      rafId = requestAnimationFrame(() => {
+        const nx = (e.clientX / window.innerWidth - 0.5) * 2
+        const ny = (e.clientY / window.innerHeight - 0.5) * 2
+        for (let i = 0; i < itemRefs.current.length; i++) {
+          const el = itemRefs.current[i]
+          if (!el) continue
+          const depthFactor = (i + 1) * 9
+          const offsetX = nx * depthFactor
+          const offsetY = ny * depthFactor
+          el.style.transform = `translate3d(${offsetX.toFixed(1)}px, ${offsetY.toFixed(1)}px, 0)`
+        }
+        rafId = 0
+      })
     }
 
     window.addEventListener('mousemove', handleMove, { passive: true })
-    return () => window.removeEventListener('mousemove', handleMove)
+    return () => {
+      if (rafId) cancelAnimationFrame(rafId)
+      window.removeEventListener('mousemove', handleMove)
+    }
   }, [])
 
   const handleDiscover = (artifact: EasterEggArtifact) => {
@@ -79,19 +96,18 @@ export function Floating3DEasterEggs() {
 
   return (
     <>
-      {/* 4D Purple Floating Objects (The ONLY colored elements on the monochrome site) */}
+      {/* 4D Purple Floating Objects (Zero React re-renders on mousemove) */}
       <div className="pointer-events-none absolute inset-0 overflow-hidden z-20 select-none">
         {ARTIFACTS.map((artifact, index) => {
           const isHovered = hoveredId === artifact.id
-          const depthFactor = (index + 1) * 9
-          const offsetX = mouse.x * depthFactor
-          const offsetY = mouse.y * depthFactor
 
           return (
             <div
               key={artifact.id}
+              ref={(el) => {
+                itemRefs.current[index] = el
+              }}
               style={{
-                transform: `translate3d(${offsetX.toFixed(1)}px, ${offsetY.toFixed(1)}px, 0)`,
                 transition: 'transform 300ms cubic-bezier(0.16, 1, 0.3, 1)',
               }}
               className={`pointer-events-auto absolute ${artifact.positionClass} hidden lg:block`}
@@ -108,7 +124,7 @@ export function Floating3DEasterEggs() {
                 <div className="absolute -inset-4 rounded-full bg-purple-600/20 dark:bg-purple-500/25 blur-xl transition-all duration-300 group-hover:bg-purple-600/35 group-hover:scale-125" />
 
                 <div className="perspective-1000 animate-float-slow relative flex h-16 w-16 items-center justify-center">
-                  {/* 1. 4D Tesseract (Outer + Counter-Rotating Inner Purple Hypercube) */}
+                  {/* 1. 4D Tesseract */}
                   {artifact.id === 'tesseract' && (
                     <div
                       className={`preserve-3d relative h-12 w-12 ${
@@ -129,7 +145,6 @@ export function Floating3DEasterEggs() {
                           className="absolute inset-0 rounded-md border-[1.5px] border-purple-600/75 dark:border-purple-400/75 bg-purple-600/12 dark:bg-purple-500/15 shadow-[0_0_15px_rgba(147,51,234,0.3)]"
                         />
                       ))}
-                      {/* Inner Counter-Rotating 4D Hypercube */}
                       <div className="preserve-3d spin-inner-4d absolute inset-3">
                         {[
                           'rotateY(0deg) translateZ(12px)',

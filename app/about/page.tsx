@@ -15,13 +15,12 @@ export default function About() {
       name: 'Selasi Dzeamesi',
       title: 'Founder & CEO',
       bio: "Leads KiruLabs' vision, business strategy, partnerships, and growth. Has a background in frontend and backend software development, digital product development, and entrepreneurship. Focuses on transforming ideas into practical technology products and scalable business solutions.",
-      image: '/ceo.jpg?v=2',
+      image: '/ceo.jpg',
       socials: [
         {
           icon: Linkedin,
           link: 'https://www.linkedin.com/in/selasi-dzeamesi-818206251/',
         },
-        { icon: Github, link: '#' },
         { icon: Mail, link: 'mailto:kirulabsofficial@gmail.com' },
       ],
     },
@@ -30,10 +29,9 @@ export default function About() {
       name: 'David Sacketey Mends',
       title: 'Co-founder & CTO',
       bio: 'Contributes to technical leadership, software development, and engineering operations. His experience includes database management, inventory management systems, logistics platforms, and digital product development.',
-      image: '/davidcrop.jpg?v=2',
+      image: '/davidcrop.jpg',
       socials: [
         { icon: Linkedin, link: 'https://www.linkedin.com/in/dsmends0/' },
-        { icon: Github, link: '#' },
         { icon: Mail, link: 'mailto:kirulabsofficial@gmail.com' },
       ],
     },
@@ -42,7 +40,7 @@ export default function About() {
       name: 'Jerry Etornam Kudaya',
       title: 'Co-founder & Lead Developer',
       bio: "Drives core software architecture, full-stack engineering, and technical execution across KiruLabs' platforms, turning complex product requirements into reliable, high-performance applications.",
-      image: '/paacrop.jpg?v=2',
+      image: '/paacrop.jpg',
       socials: [
         {
           icon: Linkedin,
@@ -88,6 +86,8 @@ export default function About() {
                     <img
                       src={founder.image}
                       alt={founder.name}
+                      loading="lazy"
+                      decoding="async"
                       className="w-full h-full object-cover object-top transition-transform duration-500 group-hover:scale-105"
                     />
                   </div>

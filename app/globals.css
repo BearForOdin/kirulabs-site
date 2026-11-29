@@ -206,39 +206,33 @@
 @keyframes revealUp {
   0% {
     opacity: 0;
-    transform: translateY(18px) scale(0.98);
-    filter: blur(6px);
+    transform: translate3d(0, 14px, 0);
   }
   100% {
     opacity: 1;
-    transform: translateY(0) scale(1);
-    filter: blur(0px);
+    transform: translate3d(0, 0, 0);
   }
 }
 
 @keyframes wordReveal {
   0% {
     opacity: 0;
-    transform: translate3d(0, 16px, 0) rotateX(-20deg);
-    filter: blur(6px);
+    transform: translate3d(0, 12px, 0);
   }
   100% {
     opacity: 1;
-    transform: translate3d(0, 0, 0) rotateX(0deg);
-    filter: blur(0px);
+    transform: translate3d(0, 0, 0);
   }
 }
 
 @keyframes headlineSlide {
   0% {
     opacity: 0;
-    transform: translate3d(0, 28px, 0);
-    filter: blur(8px);
+    transform: translate3d(0, 20px, 0);
   }
   100% {
     opacity: 1;
     transform: translate3d(0, 0, 0);
-    filter: blur(0px);
   }
 }
 

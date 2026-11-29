@@ -15,8 +15,11 @@ export function SiteFooter() {
             className="inline-flex items-center gap-2"
           >
             <img
-              src="/kiru-logo.png?v=3"
+              src="/kiru-logo.png"
               alt="Kirulabs"
+              width={28}
+              height={28}
+              decoding="async"
               className="h-7 w-auto object-contain dark:invert"
             />
             <span className="text-xs font-light tracking-[0.35em] text-foreground">
