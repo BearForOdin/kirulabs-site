@@ -7,7 +7,7 @@ import { SiteFooter } from '@/components/site-footer'
 import { Floating3DEasterEggs } from '@/components/floating-3d-easter-eggs'
 import { SlxInteractiveCanvas } from '@/components/slx-interactive-canvas'
 import { SmartReveal } from '@/components/smart-reveal'
-import { ArrowRight } from 'lucide-react'
+import { ArrowRight, GraduationCap } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 
 export default function CareersPage() {
@@ -69,21 +69,46 @@ export default function CareersPage() {
             <SmartReveal delay={180}>
               <div className="glass-card p-6 sm:p-8 flex flex-col justify-between h-full">
                 <div>
-                  <div className="text-xs font-mono text-muted-foreground mb-2">03</div>
+                  <div className="flex items-center justify-between gap-2 mb-2">
+                    <span className="text-xs font-mono text-muted-foreground">03</span>
+                    <span className="inline-flex items-center gap-1.5 rounded-full bg-foreground text-background px-2.5 py-0.5 text-[10px] font-mono font-bold uppercase tracking-wider">
+                      <span className="h-1.5 w-1.5 rounded-full bg-purple-400 animate-pulse" />
+                      HIRING
+                    </span>
+                  </div>
                   <h2 className="text-xl sm:text-2xl font-bold text-foreground mb-2.5">Kiru Core</h2>
-                  <p className="text-muted-foreground text-xs sm:text-sm leading-relaxed mb-8">
-                    Full-time positions with our core team. Build something meaningful and make a lasting impact.
+                  <p className="text-muted-foreground text-xs sm:text-sm leading-relaxed mb-5">
+                    Full-time core positions and our partner recruitment for Ghana Education Service (GES) teachers.
                   </p>
+
+                  {/* GES Teacher Recruitment Callout inside Kiru Core */}
+                  <div className="rounded-xl border border-border bg-secondary/30 p-3.5 mb-6 space-y-1">
+                    <div className="flex items-center gap-2 text-xs font-semibold text-foreground">
+                      <GraduationCap size={15} className="text-purple-600 dark:text-purple-400 shrink-0" />
+                      <span>GES Teacher Recruitment</span>
+                    </div>
+                    <p className="text-[11px] text-muted-foreground leading-relaxed">
+                      Partnering to recruit qualified teachers for GES. Upload your CV directly.
+                    </p>
+                  </div>
                 </div>
-                <Link href="/get-started?idea=Kiru%20Core%20Application" className="w-full">
-                  <Button className="w-full group rounded-full bg-foreground text-background hover:bg-foreground/90 font-medium gap-2">
-                    <span>View Open Roles</span>
-                    <ArrowRight
-                      size={16}
-                      className="transition-transform duration-300 group-hover:translate-x-1"
-                    />
-                  </Button>
-                </Link>
+
+                <div className="space-y-2.5">
+                  <Link href="/company/careers/ges-teachers" className="block w-full">
+                    <Button className="w-full group rounded-full bg-foreground text-background hover:bg-foreground/90 font-medium gap-2">
+                      <span>Apply: GES Teachers</span>
+                      <ArrowRight
+                        size={16}
+                        className="transition-transform duration-300 group-hover:translate-x-1"
+                      />
+                    </Button>
+                  </Link>
+                  <Link href="/get-started?idea=Kiru%20Core%20Application" className="block w-full">
+                    <Button variant="glass" className="w-full rounded-full text-xs font-medium">
+                      View Other Open Roles
+                    </Button>
+                  </Link>
+                </div>
               </div>
             </SmartReveal>
           </div>
