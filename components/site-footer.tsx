@@ -2,7 +2,7 @@
 
 import React from 'react'
 import Link from 'next/link'
-import { Instagram } from 'lucide-react'
+import { Instagram, Mail } from 'lucide-react'
 
 export function SiteFooter() {
   return (
@@ -51,15 +51,26 @@ export function SiteFooter() {
             <Link href="/get-started" className="hover:text-foreground transition-colors">
               Contact
             </Link>
-            <a
-              href="https://www.instagram.com/kirulabsofficial"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 hover:text-foreground transition-colors"
-            >
-              <Instagram size={15} />
-              <span>@kirulabsofficial</span>
-            </a>
+            <div className="flex items-center gap-4 pl-1">
+              <a
+                href="mailto:hello@kirulabs.com"
+                aria-label="Email hello@kirulabs.com"
+                title="hello@kirulabs.com"
+                className="inline-flex items-center justify-center hover:text-foreground transition-colors"
+              >
+                <Mail size={16} />
+              </a>
+              <a
+                href="https://www.instagram.com/kirulabsofficial"
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="Kirulabs on Instagram"
+                title="Instagram"
+                className="inline-flex items-center justify-center hover:text-foreground transition-colors"
+              >
+                <Instagram size={16} />
+              </a>
+            </div>
           </div>
         </div>
 

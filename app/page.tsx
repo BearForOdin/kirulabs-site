@@ -9,6 +9,7 @@ import { Floating3DEasterEggs } from '@/components/floating-3d-easter-eggs'
 import { SlxInteractiveCanvas } from '@/components/slx-interactive-canvas'
 import { SmartReveal, AnimatedValueStatement } from '@/components/smart-reveal'
 import { AiAutomationDemo } from '@/components/ai-automation-demo'
+import { CybersecuritySection } from '@/components/cybersecurity-section'
 import { ArrowRight, ArrowUpRight, Check, Globe } from 'lucide-react'
 
 export default function Home() {
@@ -167,18 +168,25 @@ export default function Home() {
           </SmartReveal>
         </section>
 
+        {/* CYBERSECURITY SERVICES & INTELLIGENT VULNERABILITY CHECK */}
+        <section id="cybersecurity" className="py-6 sm:py-8">
+          <SmartReveal delay={140}>
+            <CybersecuritySection />
+          </SmartReveal>
+        </section>
+
         {/* MINIMAL DISCIPLINES LIST — Responsive Rows */}
         <section id="features" className="py-10 sm:py-14">
           <div className="divide-y divide-border border-y border-border">
             {[
-              { num: '01', title: 'Web & Mobile Platforms', tag: 'Full-Stack' },
-              { num: '02', title: 'AI Automated Solutions', tag: 'Autonomous' },
-              { num: '03', title: 'NFC & Smart Hardware', tag: 'IoT' },
-              { num: '04', title: 'Security & Brand Design', tag: 'Enterprise' },
+              { num: '01', title: 'Web & Mobile Platforms', tag: 'Full-Stack', href: '/ideas' },
+              { num: '02', title: 'AI Automated Solutions', tag: 'Autonomous', href: '/ideas' },
+              { num: '03', title: 'NFC & Smart Hardware', tag: 'IoT', href: '/ideas' },
+              { num: '04', title: 'Cybersecurity & Audits', tag: 'Enterprise', href: '/security' },
             ].map((item, i) => (
               <SmartReveal key={item.num} delay={i * 80}>
                 <Link
-                  href="/ideas"
+                  href={item.href}
                   className="relative py-4 sm:py-5 flex items-center justify-between gap-4 group overflow-hidden"
                 >
                   <div className="flex items-baseline gap-3 sm:gap-6 min-w-0">
