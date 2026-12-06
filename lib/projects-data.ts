@@ -83,8 +83,9 @@ export const PROJECTS: ProjectItem[] = [
     category: 'Flagship Platform',
     status: 'Live Product',
     featured: true,
-    externalUrl: 'https://github.com/BearForOdin/kasa',
-    externalLabel: 'github.com/kasa',
+    externalUrl: 'https://youtu.be/_qGr1TzX5AM',
+    externalLabel: 'Demo Video',
+    youtubeEmbedId: '_qGr1TzX5AM',
     description:
       'Real-time face-to-face conversational AI with a 60fps WebGL2 neural portrait, word-synced lip movement, and live voice interaction.',
     longDescription:
