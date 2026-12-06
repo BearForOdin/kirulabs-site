@@ -82,10 +82,27 @@
   }
   html {
     scroll-behavior: smooth;
+    cursor: url('/cursors/kiru-cursor.cur') 5 4, url('/cursors/kiru-cursor.png') 5 4, auto;
   }
   body {
     @apply bg-background text-foreground antialiased selection:bg-foreground/15 selection:text-foreground transition-colors duration-300;
     overflow-x: hidden;
+    cursor: url('/cursors/kiru-cursor.cur') 5 4, url('/cursors/kiru-cursor.png') 5 4, auto;
+  }
+  a,
+  button,
+  [role='button'],
+  select,
+  summary,
+  .cursor-pointer {
+    cursor: url('/cursors/kiru-cursor.cur') 5 4, url('/cursors/kiru-cursor.png') 5 4, pointer !important;
+  }
+  input[type='text'],
+  input[type='email'],
+  input[type='tel'],
+  input[type='search'],
+  textarea {
+    cursor: text !important;
   }
 }
 

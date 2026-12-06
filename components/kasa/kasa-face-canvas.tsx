@@ -71,11 +71,11 @@ vec2 computePortraitUv(vec2 screenUv, vec2 res) {
   if (canvasAspect > imgAspect) {
     float scale = canvasAspect / imgAspect;
     uv.x = (uv.x - 0.5) * scale + 0.5;
-    uv = (uv - vec2(0.504, 0.44)) * 0.88 + vec2(0.504, 0.44);
+    uv = (uv - vec2(0.504, 0.455)) * 1.02 + vec2(0.504, 0.455);
   } else {
     float scale = imgAspect / canvasAspect;
-    uv.y = (uv.y - 0.45) * scale + 0.45;
-    uv = (uv - vec2(0.504, 0.45)) * 0.92 + vec2(0.504, 0.45);
+    uv.y = (uv.y - 0.455) * scale + 0.455;
+    uv = (uv - vec2(0.504, 0.455)) * 0.96 + vec2(0.504, 0.455);
   }
   return uv;
 }
