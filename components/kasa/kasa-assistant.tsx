@@ -1,6 +1,7 @@
 'use client'
 
 import React, { useCallback, useEffect, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
 import { ArrowUp, Mic, MicOff, Volume2, VolumeX, X } from 'lucide-react'
 import { KasaFaceCanvas } from './kasa-face-canvas'
 import {
@@ -126,6 +127,7 @@ export function KasaEmblem({ className = 'h-5 w-5' }: { className?: string }) {
 }
 
 export function KasaAssistant() {
+  const [mounted, setMounted] = useState(false)
   const [open, setOpen] = useState(false)
   const [callState, setCallState] = useState<KasaCallState>('idle')
   const [mood, setMood] = useState<KasaMood>('warm')
@@ -170,6 +172,7 @@ export function KasaAssistant() {
   const popupRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
+    setMounted(true)
     const w = window as unknown as {
       SpeechRecognition?: new () => SpeechRecognitionLike
       webkitSpeechRecognition?: new () => SpeechRecognitionLike
@@ -655,193 +658,192 @@ export function KasaAssistant() {
         </span>
       </button>
 
-      {/* Floating Proportional Kasa Popup (Mobile, Tablet & Desktop) */}
-      {open && (
-        <>
-          {/* Mobile tap-outside backdrop */}
-          <div
-            aria-hidden="true"
-            onClick={closePopup}
-            className="fixed inset-0 z-40 bg-black/35 backdrop-blur-[2px] sm:hidden"
-          />
+      {/* Floating Clean Kasa Window — Portaled to document.body so header backdrop-filter never clips mobile */}
+      {mounted &&
+        open &&
+        createPortal(
+          <>
+            {/* Tap-outside backdrop on smaller screens */}
+            <div
+              aria-hidden="true"
+              onClick={closePopup}
+              className="fixed inset-0 z-[60] bg-black/40 backdrop-blur-[2px] sm:hidden"
+            />
 
-          <div
-            ref={popupRef}
-            role="dialog"
-            aria-label="Kasa — KiruLabs AI Assistant"
-            className="fixed inset-x-3 top-[4.75rem] bottom-3 sm:inset-x-auto sm:bottom-auto sm:top-[5.25rem] sm:right-6 lg:right-10 z-50 flex flex-col sm:w-[420px] md:w-[450px] sm:h-[min(680px,calc(100dvh-6.5rem))] rounded-2xl border border-border bg-background/95 backdrop-blur-xl shadow-2xl overflow-hidden animate-reveal-up"
-          >
-            {/* Minimal Header */}
-            <div className="shrink-0 flex items-center justify-between gap-2 px-4 sm:px-5 py-3.5 border-b border-border">
-              <div className="flex items-center gap-2.5 min-w-0">
-                <KasaEmblem className="h-5 w-5 text-foreground shrink-0" />
-                <div className="flex items-baseline gap-2 min-w-0">
-                  <span className="text-sm sm:text-base font-semibold tracking-tight text-foreground">
-                    Kasa
-                  </span>
-                  <span className="text-[10px] font-mono uppercase tracking-wider text-muted-foreground truncate">
-                    KiruLabs AI
-                  </span>
-                </div>
-              </div>
-
-              <div className="flex items-center gap-1.5 shrink-0">
-                <span className="inline-flex items-center gap-1.5 rounded-full border border-border px-2.5 py-0.5 text-[10px] font-mono text-muted-foreground">
-                  <span
-                    className={`h-1.5 w-1.5 rounded-full ${
-                      callState === 'listening'
-                        ? 'bg-emerald-500 animate-pulse'
-                        : callState === 'speaking'
-                          ? 'bg-purple-500 animate-pulse'
-                          : callState === 'thinking'
-                            ? 'bg-amber-500 animate-pulse'
-                            : 'bg-muted-foreground/60'
-                    }`}
-                  />
-                  {statusLabel}
-                </span>
-
-                <button
-                  type="button"
-                  onClick={() => {
-                    const next = !muted
-                    setMuted(next)
-                    if (next) {
-                      stopSpeaking()
-                      setCallState('idle')
-                    }
-                  }}
-                  aria-label={muted ? 'Unmute Kasa voice' : 'Mute Kasa voice'}
-                  className="p-1.5 rounded-full text-muted-foreground hover:text-foreground transition-colors cursor-pointer"
-                >
-                  {muted ? <VolumeX size={16} /> : <Volume2 size={16} />}
-                </button>
-
-                <button
-                  type="button"
-                  onClick={closePopup}
-                  aria-label="Close Kasa"
-                  className="p-1.5 rounded-full text-muted-foreground hover:text-foreground transition-colors cursor-pointer"
-                >
-                  <X size={16} />
-                </button>
-              </div>
-            </div>
-
-            {/* Proportional Live Kasa WebGL2 Portrait Stage */}
-            <div className="relative shrink-0 h-[42%] min-h-[210px] sm:h-[285px] md:h-[305px] w-full border-b border-border overflow-hidden bg-secondary/30">
-              <KasaFaceCanvas
-                callState={callState}
-                mood={mood}
-                getViseme={getViseme}
-                getSpeechLevel={getSpeechLevel}
-              />
-            </div>
-
-            {/* Flexible Proportional Conversation Feed */}
-            <div className="flex-1 min-h-0 overflow-y-auto px-4 sm:px-5 py-3.5 space-y-3 text-sm">
-              {messages.map((msg) => (
-                <div
-                  key={msg.id}
-                  className={`flex ${
-                    msg.role === 'user' ? 'justify-end' : 'justify-start'
-                  }`}
-                >
-                  <div
-                    className={`max-w-[86%] rounded-2xl px-4 py-2.5 leading-relaxed ${
-                      msg.role === 'user'
-                        ? 'bg-foreground text-background'
-                        : 'border border-border bg-secondary/40 text-foreground'
-                    }`}
-                  >
-                    {msg.content}
-                  </div>
-                </div>
-              ))}
-
-              {interimText && (
-                <div className="flex justify-end">
-                  <div className="max-w-[86%] rounded-2xl px-4 py-2.5 border border-border text-muted-foreground italic">
-                    {interimText}...
-                  </div>
-                </div>
-              )}
-
-              {callState === 'thinking' && (
-                <div className="flex justify-start">
-                  <div className="rounded-2xl px-4 py-2.5 border border-border bg-secondary/40 text-muted-foreground font-mono text-xs">
-                    Thinking...
-                  </div>
-                </div>
-              )}
-
-              <div ref={listEndRef} />
-            </div>
-
-            {/* Quick Starter Chips (Only before user asks first question) */}
-            {messages.length <= 1 && (
-              <div className="shrink-0 px-4 sm:px-5 pb-3 flex flex-wrap gap-1.5">
-                {QUICK_PROMPTS.map((q) => (
-                  <button
-                    key={q}
-                    type="button"
-                    onClick={() => void sendMessage(q)}
-                    className="rounded-full border border-border px-3 py-1.5 text-xs text-muted-foreground hover:border-foreground hover:text-foreground transition-colors cursor-pointer"
-                  >
-                    {q}
-                  </button>
-                ))}
-              </div>
-            )}
-
-            {/* Talk (Mic) + Type Input Bar */}
-            <form
-              onSubmit={handleSubmit}
-              className="shrink-0 flex items-center gap-2.5 px-3.5 sm:px-4 py-3.5 border-t border-border bg-background"
+            <div
+              ref={popupRef}
+              role="dialog"
+              aria-label="Kasa — KiruLabs AI Assistant"
+              className="fixed inset-x-3 top-20 bottom-3 sm:inset-x-auto sm:bottom-auto sm:top-[5.25rem] sm:right-6 lg:right-10 z-[70] flex flex-col sm:w-[410px] md:w-[440px] sm:h-[min(640px,calc(100dvh-6.5rem))] rounded-3xl border border-border/80 bg-background/95 backdrop-blur-xl shadow-2xl overflow-hidden animate-reveal-up"
             >
-              {speechSupported && (
-                <button
-                  type="button"
-                  onClick={() => {
-                    if (micActive) {
-                      stopMic()
-                      setCallState('idle')
-                    } else {
-                      startMic()
-                    }
-                  }}
-                  aria-label={micActive ? 'Stop listening' : 'Speak to Kasa'}
-                  title={micActive ? 'Stop listening' : 'Press to speak'}
-                  className={`relative flex h-10 w-10 shrink-0 items-center justify-center rounded-full border transition-all cursor-pointer ${
-                    micActive
-                      ? 'border-purple-500 bg-purple-600 text-white shadow-[0_0_16px_rgba(147,51,234,0.5)]'
-                      : 'border-border bg-secondary/40 text-foreground hover:border-foreground'
-                  }`}
-                >
-                  {micActive ? <MicOff size={16} /> : <Mic size={16} />}
-                </button>
+              {/* Clean Portrait Stage with Floating Minimal Controls */}
+              <div className="relative shrink-0 h-[44%] min-h-[215px] sm:h-[275px] md:h-[295px] w-full overflow-hidden bg-secondary/25">
+                <KasaFaceCanvas
+                  callState={callState}
+                  mood={mood}
+                  getViseme={getViseme}
+                  getSpeechLevel={getSpeechLevel}
+                />
+
+                {/* Top Floating Overlay Controls (Cleaner, zero heavy header bar) */}
+                <div className="pointer-events-none absolute inset-x-0 top-0 flex items-center justify-between px-3.5 pt-3.5">
+                  <div className="pointer-events-auto inline-flex items-center gap-2 rounded-full bg-background/80 backdrop-blur-md border border-border/70 px-3 py-1">
+                    <span
+                      className={`h-1.5 w-1.5 rounded-full ${
+                        callState === 'listening'
+                          ? 'bg-emerald-500 animate-pulse'
+                          : callState === 'speaking'
+                            ? 'bg-purple-500 animate-pulse'
+                            : callState === 'thinking'
+                              ? 'bg-amber-500 animate-pulse'
+                              : 'bg-foreground/40'
+                      }`}
+                    />
+                    <span className="text-xs font-semibold tracking-tight text-foreground">
+                      Kasa
+                    </span>
+                    <span className="text-[10px] font-mono text-muted-foreground">
+                      {statusLabel}
+                    </span>
+                  </div>
+
+                  <div className="pointer-events-auto flex items-center gap-1.5">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const next = !muted
+                        setMuted(next)
+                        if (next) {
+                          stopSpeaking()
+                          setCallState('idle')
+                        }
+                      }}
+                      aria-label={muted ? 'Unmute Kasa voice' : 'Mute Kasa voice'}
+                      className="flex h-8 w-8 items-center justify-center rounded-full bg-background/80 backdrop-blur-md border border-border/70 text-muted-foreground hover:text-foreground transition-colors cursor-pointer"
+                    >
+                      {muted ? <VolumeX size={14} /> : <Volume2 size={14} />}
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={closePopup}
+                      aria-label="Close Kasa"
+                      className="flex h-8 w-8 items-center justify-center rounded-full bg-background/80 backdrop-blur-md border border-border/70 text-muted-foreground hover:text-foreground transition-colors cursor-pointer"
+                    >
+                      <X size={14} />
+                    </button>
+                  </div>
+                </div>
+
+                {/* Soft Bottom Blend into Workspace */}
+                <div className="pointer-events-none absolute inset-x-0 bottom-0 h-10 bg-gradient-to-t from-background to-transparent" />
+              </div>
+
+              {/* Clean Scrollbar-Free Conversation Workspace */}
+              <div className="flex-1 min-h-0 overflow-y-auto overflow-x-hidden no-scrollbar px-4 sm:px-5 pt-2 pb-3 space-y-2.5 text-sm">
+                {messages.map((msg) => (
+                  <div
+                    key={msg.id}
+                    className={`flex ${
+                      msg.role === 'user' ? 'justify-end' : 'justify-start'
+                    }`}
+                  >
+                    <div
+                      className={`max-w-[88%] rounded-2xl px-3.5 py-2 leading-relaxed ${
+                        msg.role === 'user'
+                          ? 'bg-foreground text-background'
+                          : 'bg-secondary/55 text-foreground'
+                      }`}
+                    >
+                      {msg.content}
+                    </div>
+                  </div>
+                ))}
+
+                {interimText && (
+                  <div className="flex justify-end">
+                    <div className="max-w-[88%] rounded-2xl px-3.5 py-2 bg-secondary/40 text-muted-foreground italic">
+                      {interimText}...
+                    </div>
+                  </div>
+                )}
+
+                {callState === 'thinking' && (
+                  <div className="flex justify-start">
+                    <div className="rounded-2xl px-3.5 py-2 bg-secondary/55 text-muted-foreground font-mono text-xs">
+                      Thinking...
+                    </div>
+                  </div>
+                )}
+
+                <div ref={listEndRef} />
+              </div>
+
+              {/* Minimal Starter Chips (Only before user's first question) */}
+              {messages.length <= 1 && (
+                <div className="shrink-0 px-4 sm:px-5 pb-2.5 flex flex-wrap gap-1.5">
+                  {QUICK_PROMPTS.map((q) => (
+                    <button
+                      key={q}
+                      type="button"
+                      onClick={() => void sendMessage(q)}
+                      className="rounded-full bg-secondary/55 px-3 py-1.5 text-xs text-muted-foreground hover:bg-foreground hover:text-background transition-colors cursor-pointer"
+                    >
+                      {q}
+                    </button>
+                  ))}
+                </div>
               )}
 
-              <input
-                type="text"
-                value={draft}
-                onChange={(e) => setDraft(e.target.value)}
-                placeholder={micActive ? 'Listening...' : 'Ask about KiruLabs...'}
-                className="flex-1 min-w-0 h-10 px-4 rounded-full bg-secondary/40 border border-border text-sm text-foreground placeholder-muted-foreground focus:border-foreground focus:outline-none"
-              />
-
-              <button
-                type="submit"
-                disabled={!draft.trim() || callState === 'thinking'}
-                aria-label="Send message"
-                className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-foreground text-background hover:bg-foreground/90 disabled:opacity-40 transition-all cursor-pointer"
+              {/* Clean Minimal Input Bar */}
+              <form
+                onSubmit={handleSubmit}
+                className="shrink-0 flex items-center gap-2 px-3.5 sm:px-4 pb-3.5 pt-2 bg-background"
               >
-                <ArrowUp size={16} />
-              </button>
-            </form>
-          </div>
-        </>
-      )}
+                {speechSupported && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      if (micActive) {
+                        stopMic()
+                        setCallState('idle')
+                      } else {
+                        startMic()
+                      }
+                    }}
+                    aria-label={micActive ? 'Stop listening' : 'Speak to Kasa'}
+                    title={micActive ? 'Stop listening' : 'Press to speak'}
+                    className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full transition-all cursor-pointer ${
+                      micActive
+                        ? 'bg-purple-600 text-white shadow-[0_0_16px_rgba(147,51,234,0.5)]'
+                        : 'bg-secondary/70 text-foreground hover:bg-secondary'
+                    }`}
+                  >
+                    {micActive ? <MicOff size={16} /> : <Mic size={16} />}
+                  </button>
+                )}
+
+                <input
+                  type="text"
+                  value={draft}
+                  onChange={(e) => setDraft(e.target.value)}
+                  placeholder={micActive ? 'Listening...' : 'Ask about KiruLabs...'}
+                  className="flex-1 min-w-0 h-10 px-4 rounded-full bg-secondary/55 text-sm text-foreground placeholder-muted-foreground focus:outline-none focus:ring-1 focus:ring-foreground/30"
+                />
+
+                <button
+                  type="submit"
+                  disabled={!draft.trim() || callState === 'thinking'}
+                  aria-label="Send message"
+                  className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-foreground text-background hover:bg-foreground/90 disabled:opacity-35 transition-all cursor-pointer"
+                >
+                  <ArrowUp size={16} />
+                </button>
+              </form>
+            </div>
+          </>,
+          document.body
+        )}
     </div>
   )
 }
