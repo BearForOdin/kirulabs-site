@@ -3,8 +3,8 @@
 import React, { useEffect, useState } from 'react'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
-import { useTheme } from 'next-themes'
-import { Menu, X, Sun, Moon } from 'lucide-react'
+import { Menu, X } from 'lucide-react'
+import { KasaAssistant } from '@/components/kasa/kasa-assistant'
 
 const NAV_ITEMS = [
   { label: 'Home', href: '/' },
@@ -15,23 +15,11 @@ const NAV_ITEMS = [
 
 export function SiteNavbar() {
   const pathname = usePathname()
-  const { resolvedTheme, setTheme } = useTheme()
-  const [mounted, setMounted] = useState(false)
   const [isMenuOpen, setIsMenuOpen] = useState(false)
-
-  useEffect(() => {
-    setMounted(true)
-  }, [])
 
   useEffect(() => {
     setIsMenuOpen(false)
   }, [pathname])
-
-  const isDark = mounted && resolvedTheme === 'dark'
-
-  const toggleTheme = () => {
-    setTheme(isDark ? 'light' : 'dark')
-  }
 
   return (
     <header className="fixed top-0 inset-x-0 z-50 bg-background/70 backdrop-blur-sm transition-colors duration-300">
@@ -55,55 +43,41 @@ export function SiteNavbar() {
           </span>
         </Link>
 
-        {/* Right: Bigger SLX-Style Minimalist Nav Text + Single Theme Icon */}
-        <div className="hidden md:flex items-center gap-9">
-          {NAV_ITEMS.map((item) => {
-            const isActive =
-              item.href === '/'
-                ? pathname === '/'
-                : pathname === item.href || pathname?.startsWith(item.href + '/')
-            return (
-              <Link
-                key={item.href}
-                href={item.href}
-                className={`relative py-1 text-base lg:text-[17px] transition-colors duration-200 ${isActive
-                  ? 'text-foreground font-semibold'
-                  : 'text-muted-foreground hover:text-foreground font-medium'
+        {/* Right: Minimalist Nav Links + Glowing Kasa AI Assistant Button */}
+        <div className="flex items-center gap-4 md:gap-9">
+          <div className="hidden md:flex items-center gap-9">
+            {NAV_ITEMS.map((item) => {
+              const isActive =
+                item.href === '/'
+                  ? pathname === '/'
+                  : pathname === item.href ||
+                    pathname?.startsWith(item.href + '/')
+              return (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  className={`relative py-1 text-base lg:text-[17px] transition-colors duration-200 ${
+                    isActive
+                      ? 'text-foreground font-semibold'
+                      : 'text-muted-foreground hover:text-foreground font-medium'
                   }`}
-              >
-                {item.label}
-                {isActive && (
-                  <span className="absolute inset-x-0 -bottom-0.5 h-[1.5px] bg-foreground" />
-                )}
-              </Link>
-            )
-          })}
+                >
+                  {item.label}
+                  {isActive && (
+                    <span className="absolute inset-x-0 -bottom-0.5 h-[1.5px] bg-foreground" />
+                  )}
+                </Link>
+              )
+            })}
+          </div>
 
+          {/* Glowing Kasa AI Button (Replaces Dark Mode Icon on Desktop & Mobile) */}
+          <KasaAssistant />
+
+          {/* Mobile Menu Toggle */}
           <button
             type="button"
-            onClick={toggleTheme}
-            aria-label="Toggle Light and Dark Mode"
-            title={isDark ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
-            className="p-1.5 text-muted-foreground hover:text-foreground transition-colors cursor-pointer"
-          >
-            {isDark ? <Sun size={19} /> : <Moon size={19} />}
-          </button>
-        </div>
-
-        {/* Mobile Actions */}
-        <div className="flex md:hidden items-center gap-3">
-          <button
-            type="button"
-            onClick={toggleTheme}
-            aria-label="Toggle Light and Dark Mode"
-            className="p-2 text-muted-foreground hover:text-foreground transition-colors"
-          >
-            {isDark ? <Sun size={18} /> : <Moon size={18} />}
-          </button>
-
-          <button
-            type="button"
-            className="p-2 text-muted-foreground hover:text-foreground transition-colors"
+            className="md:hidden p-2 text-muted-foreground hover:text-foreground transition-colors"
             onClick={() => setIsMenuOpen(!isMenuOpen)}
             aria-label="Toggle Menu"
           >
@@ -114,7 +88,7 @@ export function SiteNavbar() {
 
       {/* Mobile Dropdown — Simple & Clean */}
       {isMenuOpen && (
-        <div className="md:hidden bg-background/95 backdrop-blur-md px-6 pb-5 pt-1 space-y-2">
+        <div className="md:hidden bg-background/95 backdrop-blur-md px-6 pb-5 pt-1 space-y-2 border-b border-border">
           {NAV_ITEMS.map((item) => {
             const isActive =
               item.href === '/'
@@ -125,10 +99,11 @@ export function SiteNavbar() {
                 key={item.href}
                 href={item.href}
                 onClick={() => setIsMenuOpen(false)}
-                className={`block py-2 text-base transition-colors ${isActive
-                  ? 'text-foreground font-semibold'
-                  : 'text-muted-foreground hover:text-foreground font-medium'
-                  }`}
+                className={`block py-2 text-base transition-colors ${
+                  isActive
+                    ? 'text-foreground font-semibold'
+                    : 'text-muted-foreground hover:text-foreground font-medium'
+                }`}
               >
                 {item.label}
               </Link>

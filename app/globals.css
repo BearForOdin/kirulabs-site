@@ -277,3 +277,26 @@
 .spin-inner-4d {
   animation: spinInner4d 10s linear infinite;
 }
+
+/* Multi-color animated glow for the Kasa AI Assistant navbar button */
+@keyframes kasaColorGlow {
+  0% {
+    transform: rotate(0deg);
+  }
+  100% {
+    transform: rotate(360deg);
+  }
+}
+
+.kasa-glow-ring {
+  background: conic-gradient(
+    from 0deg,
+    #9333ea,
+    #ec4899,
+    #f59e0b,
+    #06b6d4,
+    #6366f1,
+    #9333ea
+  );
+  animation: kasaColorGlow 4.5s linear infinite;
+}
