@@ -7,6 +7,18 @@ export interface VisemeWeights {
   intensity: number
 }
 
+export interface WordBoundary {
+  text: string
+  offsetMs: number
+  durationMs: number
+}
+
+export interface VisemeKeyframe {
+  startMs: number
+  endMs: number
+  pose: MouthPoseId
+}
+
 const SAVGOL_13_QUAD_COEFFS = [
   -11, 0, 9, 16, 21, 24, 25, 24, 21, 16, 9, 0, -11,
 ] as const
@@ -267,4 +279,63 @@ export function extractWordPoses(rawWord: string): MouthPoseId[] {
     }
   }
   return deduped.length > 0 ? deduped.slice(0, 3) : [1]
+}
+
+export function buildVisemeTimeline(
+  boundaries: WordBoundary[]
+): VisemeKeyframe[] {
+  const keyframes: VisemeKeyframe[] = []
+  for (const b of boundaries) {
+    const poses = extractWordPoses(b.text)
+    const dur = Math.max(95, b.durationMs || 170)
+    const maxSlots = Math.max(1, Math.min(poses.length, Math.round(dur / 95)))
+    const selected = poses.slice(0, maxSlots)
+    const slice = dur / selected.length
+    selected.forEach((pose, idx) => {
+      keyframes.push({
+        startMs: b.offsetMs + idx * slice,
+        endMs: b.offsetMs + (idx + 1) * slice,
+        pose,
+      })
+    })
+  }
+  return keyframes
+}
+
+const CLOSED_VISEME: VisemeWeights = { pose: 0, intensity: 0 }
+
+export function sampleVisemeAt(
+  timeline: VisemeKeyframe[],
+  timeMs: number,
+  audioLevel: number,
+  highFreqRatio: number
+): VisemeWeights {
+  const amp = Math.min(1, Math.max(0, audioLevel))
+  if (amp < 0.055) return CLOSED_VISEME
+
+  if (timeline.length > 0) {
+    const t = timeMs + 22
+    let activePose: MouthPoseId | null = null
+    for (let i = 0; i < timeline.length; i++) {
+      const kf = timeline[i]
+      if (t >= kf.startMs - 15 && t <= kf.endMs + 25) {
+        activePose = kf.pose
+        break
+      }
+    }
+    if (activePose !== null) {
+      if (amp < 0.16 && (activePose === 2 || activePose === 3 || activePose === 4)) {
+        return { pose: 1, intensity: amp }
+      }
+      if (activePose === 2 && amp < 0.3) {
+        return { pose: 1, intensity: amp }
+      }
+      return { pose: activePose, intensity: amp }
+    }
+  }
+
+  if (amp < 0.34) return { pose: 1, intensity: amp }
+  if (highFreqRatio > 0.48) return { pose: 4, intensity: amp }
+  if (highFreqRatio < 0.24) return { pose: 3, intensity: amp }
+  return { pose: 2, intensity: amp }
 }

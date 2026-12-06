@@ -4,11 +4,15 @@ import React, { useCallback, useEffect, useRef, useState } from 'react'
 import { ArrowUp, Mic, MicOff, Volume2, VolumeX, X } from 'lucide-react'
 import { KasaFaceCanvas } from './kasa-face-canvas'
 import {
+  buildVisemeTimeline,
   extractWordPoses,
+  sampleVisemeAt,
   type KasaCallState,
   type KasaMood,
   type MouthPoseId,
+  type VisemeKeyframe,
   type VisemeWeights,
+  type WordBoundary,
 } from './kasa-motion'
 
 interface ChatMessage {
@@ -45,6 +49,8 @@ interface SpeechRecognitionLike {
   stop: () => void
 }
 
+const KASA_VOICE = 'en-US-AvaNeural'
+
 const QUICK_PROMPTS = [
   'What does KiruLabs do?',
   '600 Cedis Website Promo',
@@ -53,6 +59,32 @@ const QUICK_PROMPTS = [
 
 const GREETING =
   "Hi, I'm Kasa, KiruLabs' AI assistant. Ask me anything about KiruLabs."
+
+/**
+ * Picks a strictly female browser voice as fallback if Neural TTS is unavailable.
+ */
+function pickFemaleBrowserVoice(
+  voices: SpeechSynthesisVoice[]
+): SpeechSynthesisVoice | null {
+  if (!voices.length) return null
+  const femalePriority =
+    /ava|emma|aria|jenny|sonia|zira|samantha|victoria|karen|moira|tessa|fiona|susan|hazel|libby|maisie|female|google us english|google uk english female/i
+  const maleExclude =
+    /\b(david|mark|george|daniel|alex|fred|james|richard|ryan|guy|eric|christopher|andrew|brian|male)\b/i
+
+  const preferred = voices.find(
+    (v) =>
+      /^en/i.test(v.lang) &&
+      femalePriority.test(v.name) &&
+      !maleExclude.test(v.name)
+  )
+  if (preferred) return preferred
+
+  const anyNonMaleEn = voices.find(
+    (v) => /^en/i.test(v.lang) && !maleExclude.test(v.name)
+  )
+  return anyNonMaleEn || null
+}
 
 /**
  * Authentic minimalist Kasa brand mark (from BearForOdin/kasa):
@@ -113,12 +145,26 @@ export function KasaAssistant() {
   const openRef = useRef(open)
   openRef.current = open
 
+  // Web Audio + Edge Neural TTS (en-US-AvaNeural) playback & viseme refs
+  const audioCtxRef = useRef<AudioContext | null>(null)
+  const activeSourceRef = useRef<AudioBufferSourceNode | null>(null)
+  const ttsAnalyserRef = useRef<AnalyserNode | null>(null)
+  const ttsTimeDataRef = useRef<Uint8Array<ArrayBuffer> | null>(null)
+  const ttsFreqDataRef = useRef<Uint8Array<ArrayBuffer> | null>(null)
+  const ttsStartCtxTimeRef = useRef<number>(0)
+  const visemeTimelineRef = useRef<VisemeKeyframe[]>([])
+  const speakRunIdRef = useRef<number>(0)
+
+  // Browser speechSynthesis fallback refs
+  const fallbackSpeakingRef = useRef(false)
+  const fallbackSpeakStartRef = useRef(0)
+  const fallbackWordPosesRef = useRef<MouthPoseId[]>([1, 2, 1])
+  const fallbackWordStartMsRef = useRef(0)
+  const cachedVoicesRef = useRef<SpeechSynthesisVoice[]>([])
+
+  // Mic STT refs
   const recognitionRef = useRef<SpeechRecognitionLike | null>(null)
   const micActiveRef = useRef(false)
-  const speakingRef = useRef(false)
-  const speakStartRef = useRef(0)
-  const activeWordPosesRef = useRef<MouthPoseId[]>([1, 2, 1])
-  const wordStartMsRef = useRef(0)
   const hasGreetedRef = useRef(false)
   const listEndRef = useRef<HTMLDivElement>(null)
   const popupRef = useRef<HTMLDivElement>(null)
@@ -129,14 +175,52 @@ export function KasaAssistant() {
       webkitSpeechRecognition?: new () => SpeechRecognitionLike
     }
     setSpeechSupported(Boolean(w.SpeechRecognition || w.webkitSpeechRecognition))
+
+    // Preload browser voices list so female fallback is always ready
+    if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
+      const loadVoices = () => {
+        cachedVoicesRef.current = window.speechSynthesis.getVoices()
+      }
+      loadVoices()
+      window.speechSynthesis.addEventListener?.('voiceschanged', loadVoices)
+      return () => {
+        window.speechSynthesis.removeEventListener?.('voiceschanged', loadVoices)
+      }
+    }
   }, [])
 
   useEffect(() => {
     listEndRef.current?.scrollIntoView({ behavior: 'smooth' })
   }, [messages, interimText, open])
 
+  const ensureAudioContext = useCallback(async () => {
+    if (!audioCtxRef.current) {
+      const Ctx =
+        window.AudioContext ||
+        (window as unknown as { webkitAudioContext: typeof AudioContext })
+          .webkitAudioContext
+      audioCtxRef.current = new Ctx()
+    }
+    if (audioCtxRef.current.state === 'suspended') {
+      await audioCtxRef.current.resume().catch(() => {})
+    }
+    return audioCtxRef.current
+  }, [])
+
   const stopSpeaking = useCallback(() => {
-    speakingRef.current = false
+    speakRunIdRef.current += 1
+    if (activeSourceRef.current) {
+      try {
+        activeSourceRef.current.onended = null
+        activeSourceRef.current.stop()
+        activeSourceRef.current.disconnect()
+      } catch {
+        // already stopped
+      }
+      activeSourceRef.current = null
+    }
+    visemeTimelineRef.current = []
+    fallbackSpeakingRef.current = false
     if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
       window.speechSynthesis.cancel()
     }
@@ -157,68 +241,146 @@ export function KasaAssistant() {
     }
   }, [])
 
+  /**
+   * Speaks text using Kasa's exact Microsoft Edge Neural female voice (en-US-AvaNeural)
+   * with millisecond word-boundary lip-sync, falling back to a strictly female browser voice.
+   */
   const speakText = useCallback(
-    (text: string) => {
-      if (
-        mutedRef.current ||
-        typeof window === 'undefined' ||
-        !('speechSynthesis' in window)
-      ) {
+    async (text: string) => {
+      const clean = text.trim()
+      if (mutedRef.current || !clean) {
         setCallState('idle')
         return
       }
 
       stopSpeaking()
-      const clean = text.trim()
-      if (!clean) {
-        setCallState('idle')
-        return
-      }
+      const runId = speakRunIdRef.current
 
-      const utt = new SpeechSynthesisUtterance(clean)
-      utt.rate = 1.02
-      utt.pitch = 1.02
+      try {
+        const ctx = await ensureAudioContext()
+        const res = await fetch('/api/kasa/tts', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ text: clean, voice: KASA_VOICE }),
+        })
 
-      const voices = window.speechSynthesis.getVoices()
-      const preferred = voices.find((v) =>
-        /ava|emma|samantha|aria|jenny|sonia|natural|google us english/i.test(
-          v.name
+        if (speakRunIdRef.current !== runId || mutedRef.current || !openRef.current) {
+          return
+        }
+        if (!res.ok) throw new Error(`TTS HTTP ${res.status}`)
+
+        const data = (await res.json()) as {
+          ok?: boolean
+          audioBase64?: string
+          boundaries?: WordBoundary[]
+        }
+        if (!data.ok || !data.audioBase64) {
+          throw new Error('Empty TTS audio')
+        }
+
+        const binaryStr = atob(data.audioBase64)
+        const bytes = new Uint8Array(binaryStr.length)
+        for (let i = 0; i < binaryStr.length; i++) {
+          bytes[i] = binaryStr.charCodeAt(i)
+        }
+        const audioBuffer = await ctx.decodeAudioData(bytes.buffer.slice(0))
+
+        if (speakRunIdRef.current !== runId || mutedRef.current || !openRef.current) {
+          return
+        }
+
+        const source = ctx.createBufferSource()
+        source.buffer = audioBuffer
+
+        const analyser = ctx.createAnalyser()
+        analyser.fftSize = 512
+        analyser.smoothingTimeConstant = 0.78
+
+        source.connect(analyser)
+        analyser.connect(ctx.destination)
+
+        ttsAnalyserRef.current = analyser
+        ttsTimeDataRef.current = new Uint8Array(new ArrayBuffer(analyser.fftSize))
+        ttsFreqDataRef.current = new Uint8Array(
+          new ArrayBuffer(analyser.frequencyBinCount)
         )
-      )
-      if (preferred) utt.voice = preferred
+        visemeTimelineRef.current = buildVisemeTimeline(data.boundaries || [])
+        ttsStartCtxTimeRef.current = ctx.currentTime
+        activeSourceRef.current = source
 
-      utt.onstart = () => {
-        speakingRef.current = true
-        speakStartRef.current = performance.now()
-        wordStartMsRef.current = performance.now()
-        activeWordPosesRef.current = [1, 2, 1]
         setCallState('speaking')
-      }
 
-      utt.onboundary = (event) => {
-        if (event.name === 'word') {
-          const rest = clean.slice(event.charIndex)
-          const wordMatch = rest.match(/^[A-Za-z0-9']+/)
-          if (wordMatch?.[0]) {
-            activeWordPosesRef.current = extractWordPoses(wordMatch[0])
-            wordStartMsRef.current = performance.now()
+        await new Promise<void>((resolve) => {
+          source.onended = () => {
+            if (activeSourceRef.current === source) {
+              activeSourceRef.current = null
+              visemeTimelineRef.current = []
+            }
+            if (speakRunIdRef.current === runId && openRef.current && !micActiveRef.current) {
+              setCallState('idle')
+            }
+            resolve()
+          }
+          source.start(0)
+        })
+        return
+      } catch {
+        // Fallback to strictly-female browser speechSynthesis if Neural TTS fails
+        if (
+          speakRunIdRef.current !== runId ||
+          mutedRef.current ||
+          !openRef.current ||
+          typeof window === 'undefined' ||
+          !('speechSynthesis' in window)
+        ) {
+          setCallState('idle')
+          return
+        }
+
+        const utt = new SpeechSynthesisUtterance(clean)
+        utt.rate = 1.0
+        utt.pitch = 1.08
+
+        const voices =
+          cachedVoicesRef.current.length > 0
+            ? cachedVoicesRef.current
+            : window.speechSynthesis.getVoices()
+        const femaleVoice = pickFemaleBrowserVoice(voices)
+        if (femaleVoice) utt.voice = femaleVoice
+
+        utt.onstart = () => {
+          if (speakRunIdRef.current !== runId) return
+          fallbackSpeakingRef.current = true
+          fallbackSpeakStartRef.current = performance.now()
+          fallbackWordStartMsRef.current = performance.now()
+          fallbackWordPosesRef.current = [1, 2, 1]
+          setCallState('speaking')
+        }
+
+        utt.onboundary = (event) => {
+          if (event.name === 'word') {
+            const rest = clean.slice(event.charIndex)
+            const wordMatch = rest.match(/^[A-Za-z0-9']+/)
+            if (wordMatch?.[0]) {
+              fallbackWordPosesRef.current = extractWordPoses(wordMatch[0])
+              fallbackWordStartMsRef.current = performance.now()
+            }
           }
         }
-      }
 
-      const finish = () => {
-        speakingRef.current = false
-        if (openRef.current && !micActiveRef.current) {
-          setCallState('idle')
+        const finish = () => {
+          fallbackSpeakingRef.current = false
+          if (speakRunIdRef.current === runId && openRef.current && !micActiveRef.current) {
+            setCallState('idle')
+          }
         }
+        utt.onend = finish
+        utt.onerror = finish
+
+        window.speechSynthesis.speak(utt)
       }
-
-      utt.onend = finish
-      utt.onerror = finish
-
-      window.speechSynthesis.speak(utt)
     },
-    [stopSpeaking]
+    [ensureAudioContext, stopSpeaking]
   )
 
   const sendMessage = useCallback(
@@ -226,6 +388,7 @@ export function KasaAssistant() {
       const clean = rawText.trim()
       if (!clean) return
 
+      await ensureAudioContext().catch(() => {})
       stopSpeaking()
       stopMic()
 
@@ -263,7 +426,7 @@ export function KasaAssistant() {
           { id: `a-${Date.now()}`, role: 'assistant', content: reply },
         ])
         setMood(nextMood)
-        speakText(reply)
+        void speakText(reply)
       } catch {
         const fallback =
           "I'm Kasa, KiruLabs' assistant. Please try asking again about KiruLabs' services, projects, or careers."
@@ -272,10 +435,10 @@ export function KasaAssistant() {
           { id: `a-${Date.now()}`, role: 'assistant', content: fallback },
         ])
         setMood('warm')
-        speakText(fallback)
+        void speakText(fallback)
       }
     },
-    [speakText, stopMic, stopSpeaking]
+    [ensureAudioContext, speakText, stopMic, stopSpeaking]
   )
 
   const sendMessageRef = useRef(sendMessage)
@@ -289,6 +452,7 @@ export function KasaAssistant() {
     const SpeechRec = w.SpeechRecognition || w.webkitSpeechRecognition
     if (!SpeechRec) return
 
+    void ensureAudioContext().catch(() => {})
     stopSpeaking()
     stopMic()
 
@@ -325,7 +489,9 @@ export function KasaAssistant() {
         micActiveRef.current = false
         setMicActive(false)
         setInterimText('')
-        if (!speakingRef.current) setCallState('idle')
+        if (!activeSourceRef.current && !fallbackSpeakingRef.current) {
+          setCallState('idle')
+        }
       }
     }
 
@@ -341,7 +507,7 @@ export function KasaAssistant() {
       stopMic()
       setCallState('idle')
     }
-  }, [stopMic, stopSpeaking])
+  }, [ensureAudioContext, stopMic, stopSpeaking])
 
   const closePopup = useCallback(() => {
     stopSpeaking()
@@ -355,18 +521,19 @@ export function KasaAssistant() {
       closePopup()
       return
     }
+    // Unlock AudioContext directly inside the user click gesture!
+    void ensureAudioContext().catch(() => {})
     setOpen(true)
     if (!hasGreetedRef.current) {
       hasGreetedRef.current = true
       setTimeout(() => {
         if (openRef.current && !mutedRef.current) {
-          speakText(GREETING)
+          void speakText(GREETING)
         }
-      }, 220)
+      }, 150)
     }
-  }, [closePopup, open, speakText])
+  }, [closePopup, ensureAudioContext, open, speakText])
 
-  // Close cleanly on Escape key
   useEffect(() => {
     if (!open) return
     const onKey = (e: KeyboardEvent) => {
@@ -376,33 +543,75 @@ export function KasaAssistant() {
     return () => window.removeEventListener('keydown', onKey)
   }, [closePopup, open])
 
-  // Cleanup on unmount
   useEffect(() => {
     return () => {
       stopSpeaking()
       stopMic()
+      audioCtxRef.current?.close().catch(() => {})
     }
   }, [stopMic, stopSpeaking])
 
-  // Real-time speech level + syllable viseme driver for KasaFaceCanvas
-  const getSpeechLevel = useCallback(() => {
-    if (!speakingRef.current) return 0
-    const t = (performance.now() - speakStartRef.current) / 1000
-    return Math.max(
-      0,
-      Math.min(1, 0.45 + 0.4 * Math.sin(t * 9.2) * Math.cos(t * 3.1))
-    )
+  // Real-time RMS speech metrics from Web Audio AnalyserNode (exact Kasa pipeline)
+  const getSpeechMetrics = useCallback(() => {
+    if (fallbackSpeakingRef.current) {
+      const t = (performance.now() - fallbackSpeakStartRef.current) / 1000
+      const level = Math.max(
+        0,
+        Math.min(1, 0.45 + 0.4 * Math.sin(t * 9.5) * Math.cos(t * 3.1))
+      )
+      return { level, highFreqRatio: 0.35 + 0.2 * Math.sin(t * 5) }
+    }
+
+    const analyser = ttsAnalyserRef.current
+    const timeBuf = ttsTimeDataRef.current
+    const freq = ttsFreqDataRef.current
+    if (!analyser || !timeBuf || !freq || !activeSourceRef.current) {
+      return { level: 0, highFreqRatio: 0 }
+    }
+
+    analyser.getByteTimeDomainData(timeBuf)
+    let sumSq = 0
+    for (let i = 0; i < timeBuf.length; i++) {
+      const v = (timeBuf[i] - 128) / 128
+      sumSq += v * v
+    }
+    const rms = Math.sqrt(sumSq / timeBuf.length)
+    const level = Math.min(1, Math.max(0, (rms - 0.012) * 7.2))
+
+    analyser.getByteFrequencyData(freq)
+    let lowMid = 0
+    let high = 0
+    const midEnd = Math.min(36, freq.length)
+    const highEnd = Math.min(96, freq.length)
+    for (let i = 2; i < midEnd; i++) lowMid += freq[i]
+    for (let i = midEnd; i < highEnd; i++) high += freq[i]
+    const highFreqRatio = high / Math.max(1, lowMid + high)
+
+    return { level, highFreqRatio }
   }, [])
 
+  const getSpeechLevel = useCallback(
+    () => getSpeechMetrics().level,
+    [getSpeechMetrics]
+  )
+
   const getViseme = useCallback((): VisemeWeights => {
-    if (!speakingRef.current) return { pose: 0, intensity: 0 }
-    const level = getSpeechLevel()
-    if (level < 0.08) return { pose: 0, intensity: 0 }
-    const poses = activeWordPosesRef.current
-    const elapsedMs = performance.now() - wordStartMsRef.current
-    const idx = Math.floor(elapsedMs / 115) % Math.max(1, poses.length)
-    return { pose: poses[idx] || 1, intensity: level }
-  }, [getSpeechLevel])
+    const { level, highFreqRatio } = getSpeechMetrics()
+    if (fallbackSpeakingRef.current) {
+      if (level < 0.08) return { pose: 0, intensity: 0 }
+      const poses = fallbackWordPosesRef.current
+      const elapsedMs = performance.now() - fallbackWordStartMsRef.current
+      const idx = Math.floor(elapsedMs / 115) % Math.max(1, poses.length)
+      return { pose: poses[idx] || 1, intensity: level }
+    }
+
+    const ctx = audioCtxRef.current
+    const timeMs =
+      ctx && activeSourceRef.current
+        ? Math.max(0, (ctx.currentTime - ttsStartCtxTimeRef.current) * 1000)
+        : 0
+    return sampleVisemeAt(visemeTimelineRef.current, timeMs, level, highFreqRatio)
+  }, [getSpeechMetrics])
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault()
@@ -431,19 +640,16 @@ export function KasaAssistant() {
         title="Talk to Kasa — KiruLabs AI"
         className="group relative inline-flex h-10 w-10 items-center justify-center rounded-full cursor-pointer focus:outline-none"
       >
-        {/* Outer Soft Animated Multi-Color Glow */}
         <span
           aria-hidden="true"
           className="kasa-glow-ring pointer-events-none absolute -inset-1 rounded-full opacity-80 blur-md transition-opacity duration-300 group-hover:opacity-100"
         />
-        {/* Crisp Multi-Color Spinning Border Ring */}
         <span
           aria-hidden="true"
           className="kasa-glow-ring pointer-events-none absolute inset-0 rounded-full p-[1.5px]"
         >
           <span className="block h-full w-full rounded-full bg-background" />
         </span>
-        {/* Authentic Kasa Brand Emblem */}
         <span className="relative z-10 flex items-center justify-center text-foreground transition-transform duration-300 group-hover:scale-105">
           <KasaEmblem className="h-5 w-5" />
         </span>
