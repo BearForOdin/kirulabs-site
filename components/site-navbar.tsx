@@ -51,16 +51,15 @@ export function SiteNavbar() {
                 item.href === '/'
                   ? pathname === '/'
                   : pathname === item.href ||
-                    pathname?.startsWith(item.href + '/')
+                  pathname?.startsWith(item.href + '/')
               return (
                 <Link
                   key={item.href}
                   href={item.href}
-                  className={`relative py-1 text-base lg:text-[17px] transition-colors duration-200 ${
-                    isActive
+                  className={`relative py-1 text-base lg:text-[17px] transition-colors duration-200 ${isActive
                       ? 'text-foreground font-semibold'
                       : 'text-muted-foreground hover:text-foreground font-medium'
-                  }`}
+                    }`}
                 >
                   {item.label}
                   {isActive && (
@@ -99,11 +98,10 @@ export function SiteNavbar() {
                 key={item.href}
                 href={item.href}
                 onClick={() => setIsMenuOpen(false)}
-                className={`block py-2 text-base transition-colors ${
-                  isActive
+                className={`block py-2 text-base transition-colors ${isActive
                     ? 'text-foreground font-semibold'
                     : 'text-muted-foreground hover:text-foreground font-medium'
-                }`}
+                  }`}
               >
                 {item.label}
               </Link>

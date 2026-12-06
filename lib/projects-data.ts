@@ -15,21 +15,21 @@ export interface ProjectItem {
   longDescription: string
   image?: string
   iconName:
-    | 'kasa'
-    | 'wrench'
-    | 'sparkles'
-    | 'globe'
-    | 'map-pin'
-    | 'database'
-    | 'palette'
-    | 'cpu'
-    | 'shield'
-    | 'network'
-    | 'sprout'
-    | 'cloud'
-    | 'smartphone'
-    | 'code'
-    | 'video'
+  | 'kasa'
+  | 'wrench'
+  | 'sparkles'
+  | 'globe'
+  | 'map-pin'
+  | 'database'
+  | 'palette'
+  | 'cpu'
+  | 'shield'
+  | 'network'
+  | 'sprout'
+  | 'cloud'
+  | 'smartphone'
+  | 'code'
+  | 'video'
   accent: string
   metrics: { label: string; value: string }[]
   features: string[]
