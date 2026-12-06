@@ -15,6 +15,8 @@ export interface ProjectItem {
   longDescription: string
   image?: string
   iconName:
+    | 'kasa'
+    | 'wrench'
     | 'sparkles'
     | 'globe'
     | 'map-pin'
@@ -49,7 +51,7 @@ export const PROJECTS: ProjectItem[] = [
     longDescription:
       'Built and operated by Kirulabs (Dekiru Company Limited), siesie.app ("Siesie" means to fix, arrange, and put in order in Twi) solves the trust deficit in everyday maintenance and trade services. Whether booking plumbing, electrical engineering, deep cleaning, carpentry, or tiling, customers get transparent upfront quotes while payments are held safely in escrow and released to the professional’s Mobile Money (MoMo) or bank account only after job completion.',
     image: '/sc4.jpg',
-    iconName: 'sparkles',
+    iconName: 'wrench',
     accent: 'from-zinc-900 to-zinc-700',
     metrics: [
       { label: 'Coverage', value: 'Accra • Tema • Kumasi' },
@@ -71,6 +73,43 @@ export const PROJECTS: ProjectItem[] = [
       'Full transaction audit trail for both residential and corporate clients',
       'Scalable marketplace architecture built by Kirulabs Core Engineering',
       'Live and actively serving customers at https://siesie.app',
+    ],
+  },
+  {
+    id: 'kasa',
+    numericId: 4,
+    title: 'Kasa',
+    subtitle: 'Real-Time Conversational AI & Neural Portrait Studio',
+    category: 'Flagship Platform',
+    status: 'Live Product',
+    featured: true,
+    externalUrl: 'https://github.com/BearForOdin/kasa',
+    externalLabel: 'github.com/kasa',
+    description:
+      'Real-time face-to-face conversational AI with a 60fps WebGL2 neural portrait, word-synced lip movement, and live voice interaction.',
+    longDescription:
+      'Built by KiruLabs, Kasa is a real-time face-to-face conversational AI studio combining a 60fps WebGL2 neural portrait engine, photorealistic viseme lip-sync, natural blinking and 6-DOF head motion, neural voice synthesis, Socratic mastery tutoring, and visual observation. You can talk to KiruLabs’ own embedded Kasa assistant right now by clicking the glowing Kasa logo in the top-right corner.',
+    image: '/kasa/kasa-portrait.png',
+    iconName: 'kasa',
+    accent: 'from-purple-600 to-zinc-900',
+    metrics: [
+      { label: 'Portrait Engine', value: '60fps WebGL2' },
+      { label: 'Voice Sync', value: 'Word-Boundary Lip-Sync' },
+      { label: 'Modes', value: 'Voice • Chat • Vision' },
+    ],
+    features: [
+      '60fps WebGL2 Photorealistic Portrait with Zero-Ghosting Viseme Plates',
+      'Word-Boundary Neural Voice Synthesis & Real-Time Audio Lip-Sync',
+      'Natural Breathing, Asymmetric Blinking & 6-DOF Head Motion',
+      'Socratic Mastery Tutoring with Live Progress Skill Maps',
+      'Browser Facial Telemetry & Multimodal Visual Observation',
+      'Embeddable Floating AI Assistant for Business Websites',
+    ],
+    benefits: [
+      'Brings human-like face-to-face presence to digital tutoring and customer support',
+      'Runs smoothly right in the browser with zero app downloads required',
+      'Customizable for any organization’s knowledge base and brand theme',
+      'Live right now on kirulabs.com via the glowing Kasa icon in the header',
     ],
   },
   {
@@ -196,6 +235,8 @@ const LEGACY_ALIASES: Record<string, string> = {
   '3': 'menuview-3d',
   'menuview': 'menuview-3d',
   'menuview3d': 'menuview-3d',
+  '4': 'kasa',
+  'kasa-ai': 'kasa',
 }
 
 export function getProjectById(idOrSlug: string): ProjectItem | undefined {

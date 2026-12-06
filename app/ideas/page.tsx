@@ -8,12 +8,14 @@ import { Floating3DEasterEggs } from '@/components/floating-3d-easter-eggs'
 import { SlxInteractiveCanvas } from '@/components/slx-interactive-canvas'
 import { SmartReveal } from '@/components/smart-reveal'
 import { AiAutomationDemo } from '@/components/ai-automation-demo'
+import { KasaEmblem } from '@/components/kasa/kasa-assistant'
 import { PROJECTS, ProjectItem } from '@/lib/projects-data'
 import {
   Globe,
   Palette,
   Shield,
   Sparkles,
+  Wrench,
   MapPin,
   Database,
   Cpu,
@@ -27,6 +29,10 @@ import {
 
 function getIconComponent(name: ProjectItem['iconName']) {
   switch (name) {
+    case 'kasa':
+      return <KasaEmblem className="h-5 w-5" />
+    case 'wrench':
+      return <Wrench size={18} />
     case 'sparkles':
       return <Sparkles size={18} />
     case 'globe':

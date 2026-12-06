@@ -72,8 +72,8 @@ export default function IdeaDetailPage() {
                     size="sm"
                     className="rounded-full bg-foreground text-background hover:bg-foreground/90 font-medium gap-1.5"
                   >
-                    {project.externalLabel
-                      ? `Watch ${project.externalLabel}`
+                    {project.youtubeEmbedId
+                      ? `Watch ${project.externalLabel || 'Demo Video'}`
                       : `Visit ${project.title}`}
                     <ArrowUpRight size={14} />
                   </Button>

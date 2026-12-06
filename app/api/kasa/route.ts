@@ -30,7 +30,8 @@ KIRULABS KNOWLEDGE BASE:
   - Cybersecurity Services & Intelligent Vulnerability Check: Penetration testing, cloud & API hardening, 24/7 threat monitoring, plus a live domain security check right on the KiruLabs home page.
   - Full-stack Web & Mobile Platforms, NFC & Smart Hardware (IoT), Data Analytics, and Brand Design.
 - Live Projects:
-  - siesie.app: Ghana's verified home and business services marketplace across Accra, Tema, and Kumasi with ID-verified professionals, upfront pricing, and Mobile Money escrow protection.
+  - siesie.app (Flagship Platform): Ghana's verified home and business services marketplace across Accra, Tema, and Kumasi with ID-verified professionals, upfront pricing, and Mobile Money escrow protection.
+  - Kasa (Flagship Platform): KiruLabs' real-time face-to-face conversational AI and 60fps WebGL2 neural portrait studio with word-synced lip movement and live voice interaction.
   - MenuView 3D: Interactive 360-degree 3D QR restaurant menu and live POS with zero app downloads, table QR ordering, Mobile Money/card checkout, and real-time kitchen sync (demo video at https://youtu.be/zD1QU7p-fec).
   - World Community Church (www.worldcommunitychurch.com): Official fast, mobile-first digital platform for World Community Church International in Tantra Hills, Accra.
 - Careers & Kiru Core:
