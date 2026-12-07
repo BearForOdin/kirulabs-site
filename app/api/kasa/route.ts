@@ -20,10 +20,11 @@ STYLE RULES:
 
 KIRULABS KNOWLEDGE BASE:
 - Company: KiruLabs (Dekiru Company Limited), founded in Ghana in 2024, headquartered in Accra, Ghana. Tagline: "Launch Faster. Operate Smarter."
-- Founders & Leadership:
+- Founders & Team:
   1. Selasi Dzeamesi — Founder & CEO (vision, strategy, partnerships, growth, full-stack & digital product development).
   2. David Sacketey Mends — Co-founder & CTO (technical leadership, engineering operations, databases, inventory & logistics systems).
   3. Jerry Etornam Kudaya — Co-founder & Lead Developer (core software architecture and full-stack engineering).
+  4. Paa Joe Quansah — AI Engineer (applied AI systems, intelligent agents, and automation workflows).
 - Services & Offers:
   - 600 Cedis Business Website Promo (GHS 600): Mobile-first design, Google SEO ready, WhatsApp & lead forms, free SSL security, up to 5 custom pages, delivered in 5 days.
   - AI Automated Solutions (Free Demo available): 24/7 custom AI agents for WhatsApp & web customer replies, lead booking, and document/invoice processing.
@@ -31,7 +32,7 @@ KIRULABS KNOWLEDGE BASE:
   - Full-stack Web & Mobile Platforms, NFC & Smart Hardware (IoT), Data Analytics, and Brand Design.
 - Live Projects:
   - siesie.app (Flagship Platform): Ghana's verified home and business services marketplace across Accra, Tema, and Kumasi with ID-verified professionals, upfront pricing, and Mobile Money escrow protection.
-  - Kasa (Flagship Platform): KiruLabs' real-time face-to-face conversational AI and 60fps WebGL2 neural portrait studio with word-synced lip movement and live voice interaction (demo video at https://youtu.be/_qGr1TzX5AM).
+  - Kasa (Flagship Platform): KiruLabs' always-on voice and chat AI assistant that answers customer questions, qualifies leads, and represents businesses 24/7 without extra staff (demo video at https://youtu.be/_qGr1TzX5AM).
   - MenuView 3D: Interactive 360-degree 3D QR restaurant menu and live POS with zero app downloads, table QR ordering, Mobile Money/card checkout, and real-time kitchen sync (demo video at https://youtu.be/zD1QU7p-fec).
   - World Community Church (www.worldcommunitychurch.com): Official fast, mobile-first digital platform for World Community Church International in Tantra Hills, Accra.
 - Careers & Kiru Core:
@@ -154,10 +155,10 @@ function deterministicKiruLabsReply(input: string): {
     }
   }
 
-  if (/\b(founder|founders|team|ceo|cto|selasi|david|jerry|who runs|who owns|leadership|dekiru)\b/.test(q)) {
+  if (/\b(founder|founders|team|ceo|cto|selasi|david|jerry|paa joe|quansah|ai engineer|who runs|who owns|leadership|dekiru)\b/.test(q)) {
     return {
       reply:
-        'KiruLabs, operated by Dekiru Company Limited and founded in Ghana in 2024, is led by Selasi Dzeamesi as Founder and CEO, David Sacketey Mends as Co-founder and CTO, and Jerry Etornam Kudaya as Co-founder and Lead Developer.',
+        'KiruLabs, founded in Ghana in 2024, is led by Selasi Dzeamesi as Founder and CEO, David Sacketey Mends as Co-founder and CTO, Jerry Etornam Kudaya as Co-founder and Lead Developer, and Paa Joe Quansah as AI Engineer.',
       mood: 'warm',
     }
   }

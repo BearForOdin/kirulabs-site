@@ -46,8 +46,22 @@ export default function About() {
           icon: Linkedin,
           link: 'https://www.linkedin.com/in/jerry-kudaya-062730280/',
         },
+        { icon: Mail, link: 'mailto:hello@kirulabs.com' },
+      ],
+    },
+    {
+      id: 4,
+      name: 'Paa Joe Quansah',
+      title: 'AI Engineer',
+      bio: "Designs and deploys applied AI systems, intelligent agents, and automation workflows at KiruLabs—building practical AI products that help businesses operate faster and serve customers at scale.",
+      image: '/paajoe.jpg',
+      socials: [
+        {
+          icon: Linkedin,
+          link: 'https://www.linkedin.com/in/paa-joe-quansah-509819316',
+        },
         { icon: Github, link: 'https://github.com/Marrtian1' },
-        { icon: Mail, link: 'mailto:kirulabsofficial@gmail.com' },
+        { icon: Mail, link: 'mailto:hello@kirulabs.com' },
       ],
     },
   ]
@@ -76,9 +90,9 @@ export default function About() {
           </SmartReveal>
         </section>
 
-        {/* Founders Grid (3 Cards) */}
+        {/* Team Grid (2x2 Balanced Layout) */}
         <section className="py-8 sm:py-12">
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-7">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 sm:gap-7">
             {founders.map((founder, i) => (
               <SmartReveal key={founder.id} delay={i * 90}>
                 <div className="glass-card group flex flex-col h-full p-5 sm:p-6">
