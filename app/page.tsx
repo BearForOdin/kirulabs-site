@@ -10,6 +10,7 @@ import { SlxInteractiveCanvas } from '@/components/slx-interactive-canvas'
 import { SmartReveal, AnimatedValueStatement } from '@/components/smart-reveal'
 import { AiAutomationDemo } from '@/components/ai-automation-demo'
 import { CybersecuritySection } from '@/components/cybersecurity-section'
+import { MotionGraphicsSection } from '@/components/motion-graphics-section'
 import { ArrowRight, ArrowUpRight, Check, Globe } from 'lucide-react'
 
 export default function Home() {
@@ -161,6 +162,13 @@ export default function Home() {
           </SmartReveal>
         </section>
 
+        {/* MOTION GRAPHICS ADVERTISEMENT & SAMPLE AD */}
+        <section id="motion-graphics" className="py-6 sm:py-8 scroll-mt-20">
+          <SmartReveal delay={110}>
+            <MotionGraphicsSection />
+          </SmartReveal>
+        </section>
+
         {/* AI AUTOMATED SOLUTIONS ADVERTISEMENT & INTERACTIVE MINI DEMO INFOGRAPHIC */}
         <section id="ai-automation" className="py-6 sm:py-8">
           <SmartReveal delay={120}>
@@ -183,6 +191,7 @@ export default function Home() {
               { num: '02', title: 'AI Automated Solutions', tag: 'Autonomous', href: '/ideas' },
               { num: '03', title: 'NFC & Smart Hardware', tag: 'IoT', href: '/ideas' },
               { num: '04', title: 'Cybersecurity & Audits', tag: 'Enterprise', href: '/security' },
+              { num: '05', title: 'Motion Graphics & Video Ads', tag: 'Creative', href: '#motion-graphics' },
             ].map((item, i) => (
               <SmartReveal key={item.num} delay={i * 80}>
                 <Link

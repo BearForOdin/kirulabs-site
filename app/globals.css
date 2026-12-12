@@ -296,6 +296,26 @@
 }
 
 /* Multi-color animated glow for the Kasa AI Assistant navbar button */
+@keyframes motionPlayhead {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(calc(100% - 2px), 0, 0);
+  }
+}
+
+.motion-playhead {
+  animation: motionPlayhead 5s cubic-bezier(0.45, 0, 0.55, 1) infinite alternate;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .motion-playhead {
+    animation: none;
+    transform: translate3d(40%, 0, 0);
+  }
+}
+
 @keyframes kasaColorGlow {
   0% {
     transform: rotate(0deg);

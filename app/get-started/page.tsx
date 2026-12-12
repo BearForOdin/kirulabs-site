@@ -15,6 +15,7 @@ const BASE_SERVICE_OPTIONS = [
   'AI Automated Solutions (Free Demo)',
   'AI Automated Solutions',
   '600 Cedis Business Website Promo',
+  'Motion Graphics & Video Ads',
   'Kiru Core Application',
   'IT & Software Solutions',
   'Web & Mobile Development',

@@ -25,10 +25,13 @@ KIRULABS KNOWLEDGE BASE:
   2. David Sacketey Mends — Co-founder & CTO (technical leadership, engineering operations, databases, inventory & logistics systems).
   3. Jerry Etornam Kudaya — Co-founder & Lead Developer (core software architecture and full-stack engineering).
   4. Paa Joe Quansah — AI Engineer (applied AI systems, intelligent agents, and automation workflows).
+  5. Isabel Anane — Social Media Manager (social content, campaigns, and community engagement).
+  6. Regina Kumah — Project Manager (project coordination, timelines, and client delivery).
 - Services & Offers:
   - 600 Cedis Business Website Promo (GHS 600): Mobile-first design, Google SEO ready, WhatsApp & lead forms, free SSL security, up to 5 custom pages, delivered in 5 days.
   - AI Automated Solutions (Free Demo available): 24/7 custom AI agents for WhatsApp & web customer replies, lead booking, and document/invoice processing.
   - Cybersecurity Services & Intelligent Vulnerability Check: Penetration testing, cloud & API hardening, 24/7 threat monitoring, plus a live domain security check right on the KiruLabs home page.
+  - Motion Graphics & Video Ads: Social media ads, product and launch videos, logo and brand animation, with voice-over and sound design. Sample: the siesie.app ad, playable on the KiruLabs home page (https://youtube.com/shorts/rEAqr6EQtX8).
   - Full-stack Web & Mobile Platforms, NFC & Smart Hardware (IoT), Data Analytics, and Brand Design.
 - Live Projects:
   - siesie.app (Flagship Platform): Ghana's verified home and business services marketplace across Accra, Tema, and Kumasi with ID-verified professionals, upfront pricing, and Mobile Money escrow protection.
@@ -107,6 +110,14 @@ function deterministicKiruLabsReply(input: string): {
     }
   }
 
+  if (/\b(motion|motion graphics?|animations?|video ads?|promo videos?|explainer|advert|adverts|commercials?)\b/.test(q)) {
+    return {
+      reply:
+        'KiruLabs creates motion graphics and video ads, including social media ads, product and launch videos, and logo animation with voice-over and sound design. You can play our siesie.app ad on the home page, then tap Request a Video to start yours.',
+      mood: 'encouraging',
+    }
+  }
+
   if (/\b(600|cedis|cedi|ghs|promo|cheap website|business website|offer|website price|cost|pricing)\b/.test(q)) {
     return {
       reply:
@@ -155,10 +166,10 @@ function deterministicKiruLabsReply(input: string): {
     }
   }
 
-  if (/\b(founder|founders|team|ceo|cto|selasi|david|jerry|paa joe|quansah|ai engineer|who runs|who owns|leadership|dekiru)\b/.test(q)) {
+  if (/\b(founder|founders|team|ceo|cto|selasi|david|jerry|paa joe|quansah|ai engineer|isabel|anane|regina|kumah|project manager|social media manager|who runs|who owns|leadership|dekiru)\b/.test(q)) {
     return {
       reply:
-        'KiruLabs, founded in Ghana in 2024, is led by Selasi Dzeamesi as Founder and CEO, David Sacketey Mends as Co-founder and CTO, Jerry Etornam Kudaya as Co-founder and Lead Developer, and Paa Joe Quansah as AI Engineer.',
+        'KiruLabs, founded in Ghana in 2024, is led by Selasi Dzeamesi as Founder and CEO, David Sacketey Mends as Co-founder and CTO, and Jerry Etornam Kudaya as Co-founder and Lead Developer. The team also includes Paa Joe Quansah as AI Engineer, Isabel Anane as Social Media Manager, and Regina Kumah as Project Manager.',
       mood: 'warm',
     }
   }
@@ -186,7 +197,7 @@ function deterministicKiruLabsReply(input: string): {
   ) {
     return {
       reply:
-        'KiruLabs is a Ghanaian technology studio building web and mobile platforms, AI automated solutions, cybersecurity audits, and NFC smart hardware so businesses can launch faster and operate smarter. Visit our Projects or Get Started page to work with us.',
+        'KiruLabs is a Ghanaian technology studio building web and mobile platforms, AI automated solutions, motion graphics, cybersecurity audits, and NFC smart hardware so businesses can launch faster and operate smarter. Visit our Projects or Get Started page to work with us.',
       mood: 'warm',
     }
   }

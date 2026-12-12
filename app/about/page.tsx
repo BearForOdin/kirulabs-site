@@ -64,6 +64,22 @@ export default function About() {
         { icon: Mail, link: 'mailto:hello@kirulabs.com' },
       ],
     },
+    {
+      id: 5,
+      name: 'Isabel Anane',
+      title: 'Social Media Manager',
+      bio: "Runs KiruLabs' social media presence, from content planning and campaigns to community engagement, keeping our products and client work in front of the people they are built for.",
+      image: '/isabelanane.jpg',
+      socials: [{ icon: Mail, link: 'mailto:hello@kirulabs.com' }],
+    },
+    {
+      id: 6,
+      name: 'Regina Kumah',
+      title: 'Project Manager',
+      bio: 'Coordinates KiruLabs projects from kickoff to delivery, aligning clients, timelines, and the engineering team so that work ships on schedule and to scope.',
+      image: '/reginakumah.jpg',
+      socials: [{ icon: Mail, link: 'mailto:hello@kirulabs.com' }],
+    },
   ]
 
   return (
@@ -90,7 +106,7 @@ export default function About() {
           </SmartReveal>
         </section>
 
-        {/* Team Grid (2x2 Balanced Layout) */}
+        {/* Team Grid (two columns from sm up) */}
         <section className="py-8 sm:py-12">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 sm:gap-7">
             {founders.map((founder, i) => (
