@@ -145,10 +145,10 @@ export async function POST(req: Request) {
       resendTeamCopy?: boolean
     } = {}
 
-    // 1. Server-side backup relay to FormSubmit (kirulabsofficial@gmail.com)
+    // 1. Server-side backup relay to FormSubmit (team@kirulabs.com)
     try {
       const formSubmitRes = await fetch(
-        'https://formsubmit.co/ajax/kirulabsofficial@gmail.com',
+        'https://formsubmit.co/ajax/team@kirulabs.com',
         {
           method: 'POST',
           headers: {
@@ -194,7 +194,7 @@ export async function POST(req: Request) {
           body: JSON.stringify({
             from: resendFrom,
             to: [email],
-            reply_to: 'kirulabsofficial@gmail.com',
+            reply_to: 'team@kirulabs.com',
             subject: `We received your inquiry — KiruLabs (${service})`,
             html,
           }),
@@ -204,7 +204,7 @@ export async function POST(req: Request) {
         results.resendReply = false
       }
 
-      // Also send a themed notification copy to kirulabsofficial@gmail.com via Resend
+      // Also send a themed notification copy to team@kirulabs.com via Resend
       try {
         const teamRes = await fetch('https://api.resend.com/emails', {
           method: 'POST',
@@ -214,7 +214,7 @@ export async function POST(req: Request) {
           },
           body: JSON.stringify({
             from: resendFrom,
-            to: ['kirulabsofficial@gmail.com'],
+            to: ['team@kirulabs.com'],
             reply_to: email,
             subject: `[New KiruLabs Lead] ${companyName} — ${service}`,
             html,

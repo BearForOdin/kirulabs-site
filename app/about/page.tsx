@@ -21,7 +21,7 @@ export default function About() {
           icon: Linkedin,
           link: 'https://www.linkedin.com/in/selasi-dzeamesi-818206251/',
         },
-        { icon: Mail, link: 'mailto:kirulabsofficial@gmail.com' },
+        { icon: Mail, link: 'mailto:team@kirulabs.com' },
       ],
     },
     {
@@ -32,7 +32,7 @@ export default function About() {
       image: '/davidcrop.jpg',
       socials: [
         { icon: Linkedin, link: 'https://www.linkedin.com/in/dsmends0/' },
-        { icon: Mail, link: 'mailto:kirulabsofficial@gmail.com' },
+        { icon: Mail, link: 'mailto:team@kirulabs.com' },
       ],
     },
     {

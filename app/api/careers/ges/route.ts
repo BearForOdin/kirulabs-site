@@ -245,7 +245,7 @@ export async function POST(req: Request) {
       },
       body: JSON.stringify({
         from: resendFrom,
-        to: ['kirulabsofficial@gmail.com'],
+        to: ['team@kirulabs.com'],
         reply_to: email,
         subject: `[GES Teacher Application] ${fullName} — ${subject} (${level})`,
         html: buildGesEmailHtml(payload, true),
@@ -279,7 +279,7 @@ export async function POST(req: Request) {
         body: JSON.stringify({
           from: resendFrom,
           to: [email],
-          reply_to: 'kirulabsofficial@gmail.com',
+          reply_to: 'team@kirulabs.com',
           subject: 'Application Received — GES Teacher Recruitment (KiruLabs)',
           html: buildGesEmailHtml(payload, false),
         }),

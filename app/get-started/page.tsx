@@ -74,9 +74,9 @@ export default function GetStartedPage() {
     setErrorMsg(null)
 
     try {
-      // 1. Direct browser submission to FormSubmit AJAX endpoint (delivers user inputs to kirulabsofficial@gmail.com)
+      // 1. Direct browser submission to FormSubmit AJAX endpoint (delivers user inputs to team@kirulabs.com)
       const formSubmitPromise = fetch(
-        'https://formsubmit.co/ajax/kirulabsofficial@gmail.com',
+        'https://formsubmit.co/ajax/team@kirulabs.com',
         {
           method: 'POST',
           headers: {
@@ -165,7 +165,7 @@ export default function GetStartedPage() {
 
                 <div className="glass-card p-6 sm:p-8">
                   <form
-                    action="https://formsubmit.co/kirulabsofficial@gmail.com"
+                    action="https://formsubmit.co/team@kirulabs.com"
                     method="POST"
                     onSubmit={handleSubmit}
                     className="space-y-5"
