@@ -53,9 +53,9 @@ export function SiteFooter() {
             </Link>
             <div className="flex items-center gap-4 pl-1">
               <a
-                href="mailto:hello@kirulabs.com"
-                aria-label="Email hello@kirulabs.com"
-                title="hello@kirulabs.com"
+                href="mailto:team@kirulabs.com"
+                aria-label="Email team@kirulabs.com"
+                title="team@kirulabs.com"
                 className="inline-flex items-center justify-center hover:text-foreground transition-colors"
               >
                 <Mail size={16} />

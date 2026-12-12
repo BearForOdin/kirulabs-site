@@ -46,7 +46,7 @@ export default function About() {
           icon: Linkedin,
           link: 'https://www.linkedin.com/in/jerry-kudaya-062730280/',
         },
-        { icon: Mail, link: 'mailto:hello@kirulabs.com' },
+        { icon: Mail, link: 'mailto:team@kirulabs.com' },
       ],
     },
     {
@@ -61,7 +61,7 @@ export default function About() {
           link: 'https://www.linkedin.com/in/paa-joe-quansah-509819316',
         },
         { icon: Github, link: 'https://github.com/Marrtian1' },
-        { icon: Mail, link: 'mailto:hello@kirulabs.com' },
+        { icon: Mail, link: 'mailto:team@kirulabs.com' },
       ],
     },
     {
@@ -70,7 +70,7 @@ export default function About() {
       title: 'Social Media Manager',
       bio: "Runs KiruLabs' social media presence, from content planning and campaigns to community engagement, keeping our products and client work in front of the people they are built for.",
       image: '/isabelanane.jpg',
-      socials: [{ icon: Mail, link: 'mailto:hello@kirulabs.com' }],
+      socials: [{ icon: Mail, link: 'mailto:team@kirulabs.com' }],
     },
     {
       id: 6,
@@ -78,7 +78,7 @@ export default function About() {
       title: 'Project Manager',
       bio: 'Coordinates KiruLabs projects from kickoff to delivery, aligning clients, timelines, and the engineering team so that work ships on schedule and to scope.',
       image: '/reginakumah.jpg',
-      socials: [{ icon: Mail, link: 'mailto:hello@kirulabs.com' }],
+      socials: [{ icon: Mail, link: 'mailto:team@kirulabs.com' }],
     },
   ]
 

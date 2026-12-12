@@ -42,7 +42,7 @@ KIRULABS KNOWLEDGE BASE:
   - GES Teacher Recruitment: KiruLabs has partnered to recruit qualified teachers for the Ghana Education Service (GES). Teachers can apply and upload their CV directly at kirulabs.com/company/careers/ges-teachers.
   - Kiru Core full-time roles: Apply via the main inquiry form at kirulabs.com/get-started. Interns and Contractors programs are coming soon.
 - Contact & Socials:
-  - Email: hello@kirulabs.com
+  - Email: team@kirulabs.com
   - Website: www.kirulabs.com (Inquiry form at /get-started)
   - Blog: kirulabs.substack.com
   - Instagram: @kirulabsofficial
@@ -177,7 +177,7 @@ function deterministicKiruLabsReply(input: string): {
   if (/\b(contact|email|reach|phone|call|instagram|insta|social|blog|substack|location|where|accra|ghana)\b/.test(q)) {
     return {
       reply:
-        'KiruLabs is based in Accra, Ghana. You can email us at hello@kirulabs.com, use the Get Started form on our website, read our blog at kirulabs.substack.com, or follow @kirulabsofficial on Instagram.',
+        'KiruLabs is based in Accra, Ghana. You can email us at team@kirulabs.com, use the Get Started form on our website, read our blog at kirulabs.substack.com, or follow @kirulabsofficial on Instagram.',
       mood: 'warm',
     }
   }
