@@ -1,224 +1,149 @@
-'use client'
-
 import React from 'react'
-import { Mail, Linkedin, Github } from 'lucide-react'
+import Link from 'next/link'
 import { SiteNavbar } from '@/components/site-navbar'
 import { SiteFooter } from '@/components/site-footer'
-import { Floating3DEasterEggs } from '@/components/floating-3d-easter-eggs'
 import { SlxInteractiveCanvas } from '@/components/slx-interactive-canvas'
-import { SmartReveal } from '@/components/smart-reveal'
 
-export default function About() {
-  const founders = [
-    {
-      id: 1,
-      name: 'Selasi Dzeamesi',
-      title: 'Founder & CEO',
-      bio: "Leads KiruLabs' vision, business strategy, partnerships, and growth. Has a background in frontend and backend software development, digital product development, and entrepreneurship. Focuses on transforming ideas into practical technology products and scalable business solutions.",
-      image: '/ceo.jpg',
-      socials: [
-        {
-          icon: Linkedin,
-          link: 'https://www.linkedin.com/in/selasi-dzeamesi-818206251/',
-        },
-        { icon: Mail, link: 'mailto:team@kirulabs.com' },
-      ],
-    },
-    {
-      id: 2,
-      name: 'David Sacketey Mends',
-      title: 'Co-founder & CTO',
-      bio: 'Contributes to technical leadership, software development, and engineering operations. His experience includes database management, inventory management systems, logistics platforms, and digital product development.',
-      image: '/davidcrop.jpg',
-      socials: [
-        { icon: Linkedin, link: 'https://www.linkedin.com/in/dsmends0/' },
-        { icon: Mail, link: 'mailto:team@kirulabs.com' },
-      ],
-    },
-    {
-      id: 3,
-      name: 'Jerry Etornam Kudaya',
-      title: 'Co-founder & Lead Developer',
-      bio: "Drives core software architecture, full-stack engineering, and technical execution across KiruLabs' platforms, turning complex product requirements into reliable, high-performance applications.",
-      image: '/paacrop.jpg',
-      socials: [
-        {
-          icon: Linkedin,
-          link: 'https://www.linkedin.com/in/jerry-kudaya-062730280/',
-        },
-        { icon: Mail, link: 'mailto:team@kirulabs.com' },
-      ],
-    },
-    {
-      id: 4,
-      name: 'Paa Joe Quansah',
-      title: 'AI Engineer',
-      bio: "Designs and deploys applied AI systems, intelligent agents, and automation workflows at KiruLabs—building practical AI products that help businesses operate faster and serve customers at scale.",
-      image: '/paajoe.jpg',
-      socials: [
-        {
-          icon: Linkedin,
-          link: 'https://www.linkedin.com/in/paa-joe-quansah-509819316',
-        },
-        { icon: Github, link: 'https://github.com/Marrtian1' },
-        { icon: Mail, link: 'mailto:team@kirulabs.com' },
-      ],
-    },
-    {
-      id: 5,
-      name: 'Isabel Anane',
-      title: 'Social Media Manager',
-      bio: "Runs KiruLabs' social media presence, from content planning and campaigns to community engagement, keeping our products and client work in front of the people they are built for.",
-      image: '/isabelanane.jpg',
-      socials: [{ icon: Mail, link: 'mailto:team@kirulabs.com' }],
-    },
-    {
-      id: 6,
-      name: 'Regina Kumah',
-      title: 'Project Manager',
-      bio: 'Coordinates KiruLabs projects from kickoff to delivery, aligning clients, timelines, and the engineering team so that work ships on schedule and to scope.',
-      image: '/reginakumah.jpg',
-      socials: [{ icon: Mail, link: 'mailto:team@kirulabs.com' }],
-    },
-  ]
+const PRINCIPLES = [
+  {
+    title: 'Execution over slides',
+    description:
+      'Every engagement is anchored to shipped systems inside your real environment, never exploratory slide decks.',
+  },
+  {
+    title: 'Full ownership',
+    description:
+      'Code, workflows, and credentials live in your own accounts from the first commit through handover.',
+  },
+  {
+    title: 'Speed with precision',
+    description:
+      'We ship weekly working builds and verify security, edge cases, and mobile performance before launch.',
+  },
+  {
+    title: 'Plain communication',
+    description:
+      'Clear scopes, written deliverables, and direct answers without buzzwords or unnecessary complexity.',
+  },
+]
 
+const CAPABILITIES = [
+  { label: 'AI systems', value: 'Custom agents, RAG assistants, and automated operations' },
+  { label: 'Platforms', value: 'Next.js web apps, marketplaces, POS, and mobile tools' },
+  { label: 'Security', value: 'Vulnerability checks, API hardening, and cloud audits' },
+  { label: 'Studio', value: 'Product motion graphics, 3D reels, and launch videos' },
+]
+
+export default function AboutPage() {
   return (
-    <div className="relative min-h-screen bg-background text-foreground transition-colors duration-300">
+    <div className="agency-shell agency-ledger-rails relative min-h-screen bg-background text-foreground">
       <SlxInteractiveCanvas />
-      <Floating3DEasterEggs />
       <SiteNavbar />
 
-      <main className="relative z-10 max-w-5xl mx-auto px-4 sm:px-6 lg:px-10">
-        {/* Hero Section */}
-        <section className="pt-28 sm:pt-36 pb-8 sm:pb-12">
-          <SmartReveal>
-            <div className="max-w-2xl space-y-2.5">
-              <div className="text-xs font-mono uppercase tracking-widest text-muted-foreground">
-                Leadership &amp; Story
-              </div>
-              <h1 className="text-3xl sm:text-5xl font-bold tracking-tight text-foreground">
-                Meet the <span className="text-muted-foreground">Team</span>
-              </h1>
-              <p className="text-sm sm:text-base text-muted-foreground leading-relaxed">
-                Leaders united by a passion for practical innovation and dependable engineering.
-              </p>
-            </div>
-          </SmartReveal>
+      <main
+        id="main"
+        className="relative z-10 max-w-[1220px] mx-auto px-4 sm:px-6 lg:px-8"
+      >
+        {/* Intro */}
+        <section className="pt-28 sm:pt-36 pb-12 sm:pb-16">
+          <div className="max-w-3xl space-y-5">
+            <h1 className="text-[clamp(2.25rem,4.8vw,3.75rem)] font-semibold tracking-[-0.035em] leading-[1.08] text-foreground text-balance">
+              An AI systems agency built to ship, not just advise.
+            </h1>
+            <p className="text-base sm:text-lg text-muted-foreground leading-relaxed max-w-[58ch]">
+              Founded in Accra, Ghana in 2024 as Dekiru Company Limited, KiruLabs helps businesses replace fragmented manual work with dependable AI agents, software platforms, security audits, and motion design under one roof.
+            </p>
+          </div>
         </section>
 
-        {/* Team Grid (two columns from sm up) */}
-        <section className="py-8 sm:py-12">
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 sm:gap-7">
-            {founders.map((founder, i) => (
-              <SmartReveal key={founder.id} delay={i * 90}>
-                <div className="glass-card group flex flex-col h-full p-5 sm:p-6">
-                  <div className="relative mb-5 overflow-hidden rounded-xl border border-border aspect-[4/5] bg-black">
-                    <img
-                      src={founder.image}
-                      alt={founder.name}
-                      loading="lazy"
-                      decoding="async"
-                      className="w-full h-full object-cover object-top transition-transform duration-500 group-hover:scale-105"
-                    />
-                  </div>
-
-                  <h3 className="text-lg sm:text-xl font-bold text-foreground">
-                    {founder.name}
-                  </h3>
-                  <p className="text-xs font-mono text-muted-foreground mt-1 mb-3">
-                    {founder.title}
-                  </p>
-                  <p className="text-xs sm:text-sm text-muted-foreground flex-grow mb-5 leading-relaxed">
-                    {founder.bio}
-                  </p>
-
-                  <div className="flex gap-2 pt-3 border-t border-border">
-                    {founder.socials.map((social, idx) => {
-                      const Icon = social.icon
-                      const isExternal = social.link.startsWith('http')
-                      return (
-                        <a
-                          key={idx}
-                          href={social.link}
-                          target={isExternal ? '_blank' : undefined}
-                          rel={isExternal ? 'noopener noreferrer' : undefined}
-                          className="glass-button-icon"
-                          aria-label={`${founder.name} social link`}
-                        >
-                          <Icon size={14} />
-                        </a>
-                      )
-                    })}
-                  </div>
+        {/* Quiet macOS Summary Window */}
+        <section className="py-6 sm:py-10">
+          <div className="macos-card overflow-hidden">
+            <div className="macos-titlebar">
+              <div className="flex items-center gap-2.5 min-w-0">
+                <div className="flex items-center gap-1.5 shrink-0" aria-hidden="true">
+                  <span className="h-2.5 w-2.5 rounded-full bg-foreground/15 dark:bg-white/20" />
+                  <span className="h-2.5 w-2.5 rounded-full bg-foreground/15 dark:bg-white/20" />
+                  <span className="h-2.5 w-2.5 rounded-full bg-foreground/15 dark:bg-white/20" />
                 </div>
-              </SmartReveal>
+                <span className="truncate font-mono text-[11px] text-muted-foreground">
+                  kirulabs — studio-profile
+                </span>
+              </div>
+              <span className="shrink-0 whitespace-nowrap font-mono text-[11px] text-muted-foreground">
+                est. 2024
+              </span>
+            </div>
+
+            <div className="p-5 sm:p-10 grid grid-cols-1 md:grid-cols-2 gap-8 md:gap-12">
+              <div className="space-y-3">
+                <h2 className="text-xl sm:text-2xl font-semibold tracking-[-0.02em] text-foreground">
+                  Why we started
+                </h2>
+                <p className="text-sm sm:text-[15px] text-muted-foreground leading-relaxed">
+                  Growing teams lose months coordinating disconnected freelancers for AI, web apps, security, and video. KiruLabs brings those disciplines together with one clear scope, one delivery cadence, and clean ownership when the build goes live.
+                </p>
+              </div>
+
+              <dl className="divide-y divide-border border-y border-border">
+                {CAPABILITIES.map((item) => (
+                  <div
+                    key={item.label}
+                    className="py-3.5 grid grid-cols-1 sm:grid-cols-[110px_1fr] gap-1 sm:gap-4 text-sm"
+                  >
+                    <dt className="font-medium text-foreground">{item.label}</dt>
+                    <dd className="text-muted-foreground">{item.value}</dd>
+                  </div>
+                ))}
+              </dl>
+            </div>
+          </div>
+        </section>
+
+        {/* Operating Principles */}
+        <section className="py-12 sm:py-16">
+          <h2 className="text-2xl sm:text-3xl font-semibold tracking-[-0.025em] text-foreground mb-8">
+            Operating principles
+          </h2>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
+            {PRINCIPLES.map((item) => (
+              <div key={item.title} className="macos-card p-6 sm:p-7 space-y-2">
+                <h3 className="text-lg font-semibold tracking-[-0.015em] text-foreground">
+                  {item.title}
+                </h3>
+                <p className="text-sm text-muted-foreground leading-relaxed">
+                  {item.description}
+                </p>
+              </div>
             ))}
           </div>
         </section>
 
-        {/* Story Section */}
-        <section className="py-10 sm:py-14 border-t border-border">
-          <SmartReveal>
-            <div className="glass-card p-6 sm:p-9 space-y-4">
-              <div className="text-xs font-mono uppercase tracking-widest text-muted-foreground">
-                Our Origin
-              </div>
-              <h2 className="text-2xl sm:text-3xl font-bold text-foreground">
-                Our Story
+        {/* Clean CTA */}
+        <section className="py-8 pb-20 sm:pb-24">
+          <div className="macos-card p-8 sm:p-12 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
+            <div className="space-y-2 max-w-xl">
+              <h2 className="text-2xl sm:text-3xl font-semibold tracking-[-0.025em] text-foreground">
+                Ready to scope a system?
               </h2>
               <p className="text-sm sm:text-base text-muted-foreground leading-relaxed">
-                Kirulabs is a digital and technology solutions company founded in Ghana in 2024, built to help businesses move from ideas to operational systems in record time—eliminating the delays and fragmentation that organizations face when working with multiple disconnected vendors.
+                Tell us what is slowing your business down and we will reply with a clear plan.
               </p>
             </div>
-          </SmartReveal>
-        </section>
-
-        {/* Core Values Section */}
-        <section className="py-10 sm:py-16 pb-20 border-t border-border">
-          <SmartReveal>
-            <h2 className="text-2xl sm:text-3xl font-bold text-foreground mb-8">
-              Our Core Values
-            </h2>
-          </SmartReveal>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
-            {[
-              {
-                title: 'Execution Excellence',
-                description: 'We prioritize delivery and measurable results over promises.',
-              },
-              {
-                title: 'Speed with Precision',
-                description: 'We move fast, but never at the cost of quality.',
-              },
-              {
-                title: 'Innovation',
-                description: 'We apply practical technology to solve real business problems.',
-              },
-              {
-                title: 'Collaboration',
-                description: 'We work closely with clients as long-term partners.',
-              },
-              {
-                title: 'Integrity',
-                description: 'We operate with transparency, honesty, and accountability.',
-              },
-              {
-                title: 'Customer-Centricity',
-                description: 'We build solutions around the real goals of our clients.',
-              },
-            ].map((value, i) => (
-              <SmartReveal key={i} delay={i * 60}>
-                <div className="glass-card p-5 sm:p-6 space-y-2 h-full">
-                  <div className="text-xs font-mono text-muted-foreground">0{i + 1}</div>
-                  <h3 className="text-base sm:text-lg font-semibold text-foreground">
-                    {value.title}
-                  </h3>
-                  <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed">
-                    {value.description}
-                  </p>
-                </div>
-              </SmartReveal>
-            ))}
+            <div className="flex flex-col sm:flex-row gap-3 w-full sm:w-auto shrink-0">
+              <Link
+                href="/get-started"
+                className="inline-flex items-center justify-center min-h-[44px] px-7 rounded-full bg-foreground text-background text-sm font-medium hover:opacity-90 active:scale-[0.98] transition-transform duration-150"
+              >
+                Schedule a call
+              </Link>
+              <Link
+                href="/ideas"
+                className="glass-button inline-flex items-center justify-center min-h-[44px] px-6 text-sm"
+              >
+                View projects
+              </Link>
+            </div>
           </div>
         </section>
       </main>

@@ -293,12 +293,19 @@ export function KasaFaceCanvas({
     const canvas = canvasRef.current
     if (!canvas) return
 
+    const onContextLost = (e: Event) => {
+      e.preventDefault()
+      setFallbackMode(true)
+    }
+    canvas.addEventListener('webglcontextlost', onContextLost, false)
+
     const gl = canvas.getContext('webgl2', {
       alpha: false,
       antialias: true,
       powerPreference: 'high-performance',
     })
     if (!gl) {
+      canvas.removeEventListener('webglcontextlost', onContextLost)
       setFallbackMode(true)
       return
     }
@@ -492,6 +499,7 @@ export function KasaFaceCanvas({
     return () => {
       disposed = true
       cancelAnimationFrame(rafId)
+      canvas.removeEventListener('webglcontextlost', onContextLost)
       Object.values(loaded).forEach(({ tex, img }) => {
         img.onload = null
         gl.deleteTexture(tex)
@@ -507,7 +515,7 @@ export function KasaFaceCanvas({
       <img
         src="/kasa/kasa-portrait.png"
         alt="Kasa — KiruLabs AI Assistant"
-        className={`h-full w-full object-cover object-top ${className}`}
+        className={`h-full w-full object-contain object-bottom ${className}`}
       />
     )
   }

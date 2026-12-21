@@ -3,7 +3,7 @@
 import React, { useState } from 'react'
 import Link from 'next/link'
 import { Button } from '@/components/ui/button'
-import { ArrowRight, Check, Play } from 'lucide-react'
+import { Check, Play } from 'lucide-react'
 
 const SAMPLE_VIDEO_ID = 'rEAqr6EQtX8'
 
@@ -53,7 +53,7 @@ function EditTimeline() {
         {/* Clipped so the sliding wrapper never widens the page */}
         <div className="absolute -inset-y-1 inset-x-0 overflow-hidden pointer-events-none">
           <div className="motion-playhead h-full w-full">
-            <div className="h-full w-0.5 rounded-full bg-purple-500" />
+            <div className="h-full w-0.5 rounded-full bg-[var(--brand-accent)]" />
           </div>
         </div>
       </div>
@@ -66,20 +66,19 @@ export function MotionGraphicsSection() {
   const [playing, setPlaying] = useState(false)
 
   return (
-    <div className="glass-card p-5 sm:p-8 md:p-10">
+    <div className="macos-card p-5 sm:p-8 md:p-10">
       <div className="flex items-center justify-between gap-3 pb-4 sm:pb-5 mb-5 sm:mb-6 border-b border-border">
-        <span className="inline-flex items-center gap-1.5 rounded-full bg-foreground text-background px-3 py-0.5 text-[11px] font-mono font-bold uppercase tracking-widest">
-          <span className="h-1.5 w-1.5 rounded-full bg-background animate-pulse" />
-          NEW
+        <span className="inline-flex items-center gap-1.5 rounded-full bg-secondary border border-border px-3 py-1 text-xs font-mono text-foreground">
+          Motion graphics
         </span>
-        <span className="text-xs font-mono font-semibold text-foreground">
-          Motion Graphics
+        <span className="text-xs font-mono text-muted-foreground">
+          Video ads
         </span>
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-8 items-center">
         <div className="lg:col-span-7 space-y-5">
-          <h2 className="text-2xl sm:text-3xl md:text-4xl font-bold tracking-tight text-foreground leading-tight">
+          <h2 className="text-2xl sm:text-3xl md:text-4xl font-medium tracking-tight text-foreground leading-tight">
             Video ads that stop the scroll.
           </h2>
           <p className="text-sm sm:text-base text-muted-foreground leading-relaxed">
@@ -90,7 +89,7 @@ export function MotionGraphicsSection() {
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs sm:text-sm text-foreground">
             {DELIVERABLES.map((item) => (
               <div key={item} className="flex items-center gap-2">
-                <Check size={14} className="shrink-0" />
+                <Check size={14} className="shrink-0 text-[var(--brand-accent)]" aria-hidden="true" />
                 <span>{item}</span>
               </div>
             ))}
@@ -103,12 +102,8 @@ export function MotionGraphicsSection() {
               href={`/get-started?idea=${encodeURIComponent('Motion Graphics & Video Ads')}`}
               className="block sm:inline-block"
             >
-              <Button className="w-full sm:w-auto group rounded-full bg-foreground text-background hover:bg-foreground/90 font-medium px-6 h-10 gap-2 transition-all duration-300 hover:-translate-y-0.5">
-                <span>Request a Video</span>
-                <ArrowRight
-                  size={15}
-                  className="transition-transform duration-300 group-hover:translate-x-1"
-                />
+              <Button className="w-full sm:w-auto rounded-full bg-foreground text-background hover:opacity-90 font-medium px-6 min-h-[44px] transition-opacity duration-200">
+                Request a video
               </Button>
             </Link>
           </div>
@@ -127,28 +122,31 @@ export function MotionGraphicsSection() {
                 className="absolute inset-0 h-full w-full"
               />
             ) : (
-              <button
-                type="button"
-                onClick={() => setPlaying(true)}
-                aria-label="Play the siesie.app ad"
-                className="group/play absolute inset-0 h-full w-full"
-              >
+              <>
                 <img
                   src="/siesie-promo-short.jpg"
-                  alt=""
-                  loading="lazy"
-                  decoding="async"
-                  className="h-full w-full object-cover transition-transform duration-500 group-hover/play:scale-105"
+                  alt="siesie.app motion graphics ad thumbnail"
+                  width={1080}
+                  height={1080}
+                  decoding="sync"
+                  className="absolute inset-0 block h-full w-full object-cover"
                 />
-                <span className="absolute bottom-4 left-4 inline-flex items-center gap-2 rounded-full bg-white text-black px-4 h-10 text-sm font-medium transition-transform duration-300 group-hover/play:-translate-y-0.5">
-                  <Play size={14} className="fill-current" />
-                  Play ad
-                </span>
-              </button>
+                <button
+                  type="button"
+                  onClick={() => setPlaying(true)}
+                  aria-label="Play the siesie.app ad"
+                  className="group/play absolute inset-0 z-10 h-full w-full bg-gradient-to-t from-black/35 via-transparent to-transparent cursor-pointer"
+                >
+                  <span className="absolute bottom-4 left-4 inline-flex items-center gap-2 rounded-full bg-white text-black px-4 min-h-[44px] text-sm font-medium shadow-md transition-transform duration-300 group-hover/play:-translate-y-0.5">
+                    <Play size={14} className="fill-current" aria-hidden="true" />
+                    Play ad
+                  </span>
+                </button>
+              </>
             )}
           </div>
-          <div className="flex items-center justify-between gap-3 text-[11px] font-mono text-muted-foreground">
-            <span>SAMPLE WORK</span>
+          <div className="flex items-center justify-between gap-3 text-xs font-mono text-muted-foreground">
+            <span>Sample work</span>
             <a
               href="https://siesie.app"
               target="_blank"

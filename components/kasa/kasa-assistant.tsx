@@ -54,8 +54,8 @@ const KASA_VOICE = 'en-US-AvaNeural'
 
 const QUICK_PROMPTS = [
   'What does KiruLabs do?',
+  'AI Automated Solutions',
   '600 Cedis Website Promo',
-  'GES Teacher Recruitment',
 ]
 
 const GREETING =
@@ -421,7 +421,7 @@ export function KasaAssistant() {
         }
         const reply =
           data.reply ||
-          "I'm Kasa, KiruLabs' assistant. Ask me about our projects, services, promos, or careers."
+          "I'm Kasa, KiruLabs' assistant. Ask me about our projects, services, or promos."
         const nextMood = data.mood || 'warm'
 
         setMessages((prev) => [
@@ -432,7 +432,7 @@ export function KasaAssistant() {
         void speakText(reply)
       } catch {
         const fallback =
-          "I'm Kasa, KiruLabs' assistant. Please try asking again about KiruLabs' services, projects, or careers."
+          "I'm Kasa, KiruLabs' assistant. Please try asking again about KiruLabs' services or projects."
         setMessages((prev) => [
           ...prev,
           { id: `a-${Date.now()}`, role: 'assistant', content: fallback },
@@ -674,10 +674,10 @@ export function KasaAssistant() {
               ref={popupRef}
               role="dialog"
               aria-label="Kasa — KiruLabs AI Assistant"
-              className="fixed inset-x-3 top-20 bottom-3 sm:inset-x-auto sm:bottom-auto sm:top-[5.25rem] sm:right-6 lg:right-10 z-[70] flex flex-col sm:w-[410px] md:w-[440px] sm:h-[min(640px,calc(100dvh-6.5rem))] rounded-3xl border border-border/80 bg-background/95 backdrop-blur-xl shadow-2xl overflow-hidden animate-reveal-up"
+              className="fixed inset-x-2 sm:inset-x-auto top-[4.75rem] bottom-2 sm:bottom-auto sm:top-[5.25rem] sm:right-6 lg:right-10 z-[70] flex flex-col sm:w-[400px] md:w-[430px] sm:h-[min(640px,calc(100dvh-6.25rem))] rounded-3xl border border-border/80 bg-background/95 backdrop-blur-xl shadow-2xl overflow-hidden animate-reveal-up"
             >
               {/* Clean Portrait Stage with Floating Minimal Controls */}
-              <div className="relative shrink-0 h-[44%] min-h-[215px] sm:h-[275px] md:h-[295px] w-full overflow-hidden bg-secondary/25">
+              <div className="relative shrink-0 h-[38%] min-h-[160px] max-h-[260px] sm:max-h-none sm:h-[265px] md:h-[290px] w-full overflow-hidden bg-secondary/25">
                 <KasaFaceCanvas
                   callState={callState}
                   mood={mood}
@@ -763,7 +763,7 @@ export function KasaAssistant() {
                 {interimText && (
                   <div className="flex justify-end">
                     <div className="max-w-[88%] rounded-2xl px-3.5 py-2 bg-secondary/40 text-muted-foreground italic">
-                      {interimText}...
+                      {interimText}…
                     </div>
                   </div>
                 )}
@@ -771,7 +771,7 @@ export function KasaAssistant() {
                 {callState === 'thinking' && (
                   <div className="flex justify-start">
                     <div className="rounded-2xl px-3.5 py-2 bg-secondary/55 text-muted-foreground font-mono text-xs">
-                      Thinking...
+                      Thinking…
                     </div>
                   </div>
                 )}
@@ -824,11 +824,14 @@ export function KasaAssistant() {
                 )}
 
                 <input
+                  id="kasa-message-input"
+                  name="kasaMessage"
                   type="text"
+                  autoComplete="off"
                   value={draft}
                   onChange={(e) => setDraft(e.target.value)}
-                  placeholder={micActive ? 'Listening...' : 'Ask about KiruLabs...'}
-                  className="flex-1 min-w-0 h-10 px-4 rounded-full bg-secondary/55 text-sm text-foreground placeholder-muted-foreground focus:outline-none focus:ring-1 focus:ring-foreground/30"
+                  placeholder={micActive ? 'Listening…' : 'Ask about KiruLabs…'}
+                  className="flex-1 min-w-0 h-10 px-4 rounded-full bg-secondary/55 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-1 focus:ring-foreground/30"
                 />
 
                 <button

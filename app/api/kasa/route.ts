@@ -10,7 +10,7 @@ type KasaMood = 'warm' | 'curious' | 'encouraging' | 'thinking' | 'neutral'
 const KIRULABS_SYSTEM_PROMPT = `You are Kasa, the minimal AI voice and chat assistant created by KiruLabs (Dekiru Company Limited).
 
 STRICT SCOPE RULE (MANDATORY):
-- You ONLY answer questions about KiruLabs — its services, products, projects, pricing/promos, leadership team, careers/GES recruitment, and contact channels.
+- You ONLY answer questions about KiruLabs — its services, products, projects, pricing/promos, leadership team, and contact channels.
 - If a user asks about ANYTHING unrelated to KiruLabs (general trivia, coding tutorials, math homework, weather, news, politics, health/medical advice, recipes, or other companies), politely decline in 1–2 short sentences and invite them to ask about KiruLabs instead.
 - If asked who created or built you, always say you were created by KiruLabs.
 
@@ -38,9 +38,6 @@ KIRULABS KNOWLEDGE BASE:
   - Kasa (Flagship Platform): KiruLabs' always-on voice and chat AI assistant that answers customer questions, qualifies leads, and represents businesses 24/7 without extra staff (demo video at https://youtu.be/_qGr1TzX5AM).
   - MenuView 3D: Interactive 360-degree 3D QR restaurant menu and live POS with zero app downloads, table QR ordering, Mobile Money/card checkout, and real-time kitchen sync (demo video at https://youtu.be/zD1QU7p-fec).
   - World Community Church (www.worldcommunitychurch.com): Official fast, mobile-first digital platform for World Community Church International in Tantra Hills, Accra.
-- Careers & Kiru Core:
-  - GES Teacher Recruitment: KiruLabs has partnered to recruit qualified teachers for the Ghana Education Service (GES). Teachers can apply and upload their CV directly at kirulabs.com/company/careers/ges-teachers.
-  - Kiru Core full-time roles: Apply via the main inquiry form at kirulabs.com/get-started. Interns and Contractors programs are coming soon.
 - Contact & Socials:
   - Email: team@kirulabs.com
   - Website: www.kirulabs.com (Inquiry form at /get-started)
@@ -77,7 +74,7 @@ function deterministicKiruLabsReply(input: string): {
   ) {
     return {
       reply:
-        "Hello! I'm Kasa, KiruLabs' AI assistant. Ask me anything about KiruLabs—our projects, 600 cedis website promo, AI automation, cybersecurity, or GES teacher recruitment.",
+        "Hello! I'm Kasa, KiruLabs' AI assistant. Ask me anything about KiruLabs—our projects, 600 cedis website promo, AI automation, or cybersecurity.",
       mood: 'warm',
     }
   }
@@ -89,24 +86,8 @@ function deterministicKiruLabsReply(input: string): {
   ) {
     return {
       reply:
-        "I'm Kasa, the AI assistant created by KiruLabs. I'm here to answer your questions about KiruLabs' services, live projects, careers, and how to get started with our team.",
+        "I'm Kasa, the AI assistant created by KiruLabs. I'm here to answer your questions about KiruLabs' services, live projects, and how to get started with our team.",
       mood: 'warm',
-    }
-  }
-
-  if (/\b(ges|teacher|teachers|teaching|cv|resume|recruit|recruitment)\b/.test(q)) {
-    return {
-      reply:
-        'KiruLabs has partnered under Kiru Core to recruit qualified teachers for the Ghana Education Service (GES). You can submit your details and upload your CV directly on our Careers page under Kiru Core at /company/careers/ges-teachers.',
-      mood: 'encouraging',
-    }
-  }
-
-  if (/\b(career|careers|job|jobs|hiring|intern|contractor|kiru core|open role|work with)\b/.test(q)) {
-    return {
-      reply:
-        'KiruLabs is currently hiring through Kiru Core, including our GES Teacher Recruitment partnership where teachers can upload their CV directly. For other Kiru Core roles, head to our Careers page or submit an application through our Get Started form.',
-      mood: 'encouraging',
     }
   }
 
@@ -205,7 +186,7 @@ function deterministicKiruLabsReply(input: string): {
   // Strict off-topic guardrail
   return {
     reply:
-      "I'm Kasa, KiruLabs' assistant, so I can only answer questions about KiruLabs. Feel free to ask about our services, 600 cedis website promo, AI automation, cybersecurity, live projects, or GES teacher recruitment.",
+      "I'm Kasa, KiruLabs' assistant, so I can only answer questions about KiruLabs. Feel free to ask about our services, 600 cedis website promo, AI automation, cybersecurity, or live projects.",
     mood: 'curious',
   }
 }
@@ -360,7 +341,7 @@ export async function POST(req: Request) {
       {
         ok: true,
         reply:
-          'I am Kasa, KiruLabs’ assistant. Please ask me about KiruLabs’ services, projects, 600 cedis website promo, or careers.',
+          'I am Kasa, KiruLabs’ assistant. Please ask me about KiruLabs’ services, projects, or 600 cedis website promo.',
         mood: 'warm',
       },
       { status: 200 }

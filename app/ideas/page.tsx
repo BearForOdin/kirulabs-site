@@ -4,10 +4,9 @@ import React from 'react'
 import { IdeaCard } from '@/components/idea-card'
 import { SiteNavbar } from '@/components/site-navbar'
 import { SiteFooter } from '@/components/site-footer'
-import { Floating3DEasterEggs } from '@/components/floating-3d-easter-eggs'
 import { SlxInteractiveCanvas } from '@/components/slx-interactive-canvas'
-import { SmartReveal } from '@/components/smart-reveal'
 import { AiAutomationDemo } from '@/components/ai-automation-demo'
+import { MotionGraphicsSection } from '@/components/motion-graphics-section'
 import { KasaEmblem } from '@/components/kasa/kasa-assistant'
 import { PROJECTS, ProjectItem } from '@/lib/projects-data'
 import {
@@ -68,44 +67,51 @@ export default function IdeasPage() {
   const liveProjects = PROJECTS.filter((p) => p.externalUrl)
 
   return (
-    <div className="relative min-h-screen bg-background text-foreground transition-colors duration-300">
+    <div className="agency-shell agency-ledger-rails relative min-h-screen bg-background text-foreground">
       <SlxInteractiveCanvas />
-      <Floating3DEasterEggs />
       <SiteNavbar />
 
-      <main className="relative z-10 max-w-5xl mx-auto px-4 sm:px-6 lg:px-10">
-        <section className="pt-28 sm:pt-36 pb-8 sm:pb-10">
-          <SmartReveal>
-            <h1 className="text-3xl sm:text-5xl font-bold tracking-tight text-foreground">
+      <main
+        id="main"
+        className="relative z-10 max-w-[1220px] mx-auto px-4 sm:px-6 lg:px-8"
+      >
+        <section className="pt-28 sm:pt-36 pb-10">
+          <div className="max-w-2xl space-y-3">
+            <h1 className="text-[clamp(2.25rem,4.6vw,3.5rem)] font-semibold tracking-[-0.035em] leading-[1.08] text-foreground">
               Projects
             </h1>
-          </SmartReveal>
+            <p className="text-base text-muted-foreground leading-relaxed">
+              Live platforms, AI assistants, and interactive media built end to end by KiruLabs.
+            </p>
+          </div>
         </section>
 
-        {/* AI Automated Solutions Interactive Mini Demo Infographic & Advertisement */}
-        <section className="pb-10">
-          <SmartReveal delay={60}>
-            <AiAutomationDemo />
-          </SmartReveal>
-        </section>
-
-        {/* Live Deployed Projects Grid */}
-        <section className="pb-20">
+        {/* Shipped Products Grid */}
+        <section className="pb-12">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
-            {liveProjects.map((project, i) => (
-              <SmartReveal key={project.id} delay={120 + i * 70}>
-                <IdeaCard
-                  id={project.id}
-                  title={project.title}
-                  category={project.category}
-                  description={project.description}
-                  externalUrl={project.externalUrl}
-                  externalLabel={project.externalLabel}
-                  icon={getIconComponent(project.iconName)}
-                />
-              </SmartReveal>
+            {liveProjects.map((project) => (
+              <IdeaCard
+                key={project.id}
+                id={project.id}
+                title={project.title}
+                category={project.category}
+                description={project.description}
+                externalUrl={project.externalUrl}
+                externalLabel={project.externalLabel}
+                icon={getIconComponent(project.iconName)}
+              />
             ))}
           </div>
+        </section>
+
+        {/* AI Automated Solutions Interactive Showcase */}
+        <section className="py-6">
+          <AiAutomationDemo />
+        </section>
+
+        {/* Motion Graphics Sample Showcase */}
+        <section id="motion-graphics" className="py-6 pb-20 sm:pb-24 scroll-mt-24">
+          <MotionGraphicsSection />
         </section>
       </main>
 

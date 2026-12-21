@@ -5,27 +5,18 @@ import Link from 'next/link'
 import { Button } from '@/components/ui/button'
 import { SiteNavbar } from '@/components/site-navbar'
 import { SiteFooter } from '@/components/site-footer'
-import { Floating3DEasterEggs } from '@/components/floating-3d-easter-eggs'
 import { SlxInteractiveCanvas } from '@/components/slx-interactive-canvas'
-import { ArrowRight, CheckCircle2, Loader2, MailCheck } from 'lucide-react'
+import { CheckCircle2, ChevronDown, Loader2 } from 'lucide-react'
 
 const BASE_SERVICE_OPTIONS = [
-  'Cybersecurity & Vulnerability Audit',
-  'MenuView 3D (Interactive 3D Restaurant Menu & POS)',
   'AI Automated Solutions (Free Demo)',
-  'AI Automated Solutions',
-  '600 Cedis Business Website Promo',
-  'Motion Graphics & Video Ads',
-  'Kiru Core Application',
-  'IT & Software Solutions',
+  'Cybersecurity & Vulnerability Audit',
   'Web & Mobile Development',
+  'MenuView 3D (Interactive 3D Restaurant Menu & POS)',
+  'Motion Graphics & Video Ads',
+  '600 Cedis Business Website Promo',
   'Custom NFC Systems',
   'Enterprise Security Suite',
-  'Data Analytics',
-  'Networking Infrastructure',
-  'Farming Hardware Systems',
-  'Interactive Brand Experience',
-  'Videography & Media',
   'Other',
 ]
 
@@ -46,10 +37,7 @@ export default function GetStartedPage() {
     const params = new URLSearchParams(window.location.search)
     const idea = params.get('idea') || ''
     if (idea) {
-      setFormData((prev) => ({
-        ...prev,
-        service: idea,
-      }))
+      setFormData((prev) => ({ ...prev, service: idea }))
     }
   }, [])
 
@@ -57,10 +45,7 @@ export default function GetStartedPage() {
     e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>
   ) => {
     const { name, value } = e.target
-    setFormData((prev) => ({
-      ...prev,
-      [name]: value,
-    }))
+    setFormData((prev) => ({ ...prev, [name]: value }))
   }
 
   const serviceOptions =
@@ -74,7 +59,6 @@ export default function GetStartedPage() {
     setErrorMsg(null)
 
     try {
-      // 1. Direct browser submission to FormSubmit AJAX endpoint (delivers user inputs to team@kirulabs.com)
       const formSubmitPromise = fetch(
         'https://formsubmit.co/ajax/team@kirulabs.com',
         {
@@ -98,79 +82,91 @@ export default function GetStartedPage() {
         }
       ).catch(() => null)
 
-      // 2. Server API call to trigger Resend website-themed HTML confirmation email + backup FormSubmit relay
       const apiPromise = fetch('/api/contact', {
         method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
+        headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(formData),
       }).catch(() => null)
 
       await Promise.all([formSubmitPromise, apiPromise])
       setSubmitted(true)
     } catch {
-      setErrorMsg('Something went wrong. Please try again.')
+      setErrorMsg('Could not send your request. Check your connection and try again.')
     } finally {
       setSubmitting(false)
     }
   }
 
   return (
-    <div className="relative min-h-screen bg-background text-foreground transition-colors duration-300">
+    <div className="agency-shell agency-ledger-rails relative min-h-screen bg-background text-foreground">
       <SlxInteractiveCanvas />
-      <Floating3DEasterEggs />
       <SiteNavbar />
 
-      <main className="relative z-10 max-w-5xl mx-auto px-4 sm:px-6 lg:px-10">
-        <section className="pt-28 sm:pt-36 pb-20">
+      <main
+        id="main"
+        className="relative z-10 max-w-[1220px] mx-auto px-4 sm:px-6 lg:px-8"
+      >
+        <section className="pt-28 sm:pt-36 pb-20 sm:pb-24">
           <div className="max-w-xl mx-auto">
             {submitted ? (
-              <div className="glass-card p-7 sm:p-10 text-center space-y-5 animate-reveal-up">
+              <div
+                role="status"
+                aria-live="polite"
+                className="macos-card p-8 sm:p-10 text-center space-y-5 animate-reveal-up"
+              >
                 <div className="mx-auto w-11 h-11 rounded-full bg-foreground text-background flex items-center justify-center">
-                  <CheckCircle2 size={20} />
+                  <CheckCircle2 size={20} aria-hidden="true" />
                 </div>
-
                 <div className="space-y-2">
-                  <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-foreground">
-                    Thank you, {formData.contactPerson}.
+                  <h1 className="text-2xl sm:text-3xl font-semibold tracking-[-0.025em] text-foreground">
+                    Request sent, {formData.contactPerson}.
                   </h1>
                   <p className="text-sm text-muted-foreground leading-relaxed max-w-md mx-auto">
-                    We received your request and sent a confirmation to{' '}
-                    <strong className="text-foreground">{formData.email}</strong>. Our team will contact you soon.
+                    We sent a confirmation to{' '}
+                    <strong className="text-foreground">{formData.email}</strong>. Our team will follow up shortly.
                   </p>
                 </div>
-
                 <div className="pt-2 flex justify-center">
-                  <Link href="/">
-                    <Button className="rounded-full bg-foreground text-background hover:bg-foreground/90 px-7">
-                      Back to Home
-                    </Button>
+                  <Link
+                    href="/"
+                    className="inline-flex items-center justify-center min-h-[44px] px-7 rounded-full bg-foreground text-background text-sm font-medium hover:opacity-90"
+                  >
+                    Back to home
                   </Link>
                 </div>
               </div>
             ) : (
-              <>
-                <div className="text-center mb-8 sm:mb-10 space-y-2">
-                  <div className="text-xs font-mono uppercase tracking-widest text-muted-foreground">
-                    Project Inquiry
-                  </div>
-                  <h1 className="text-3xl sm:text-4xl font-bold tracking-tight text-foreground">
-                    Start Your Journey
+              <div className="space-y-8">
+                <div className="text-center space-y-2.5">
+                  <h1 className="text-3xl sm:text-4xl font-semibold tracking-[-0.03em] text-foreground">
+                    Schedule a call
                   </h1>
                   <p className="text-sm sm:text-base text-muted-foreground">
-                    Tell us about your company and what you&apos;re looking to achieve.
+                    Share what you want to build or automate and we will reply with clear next steps.
                   </p>
                 </div>
 
-                <div className="glass-card p-6 sm:p-8">
+                <div className="macos-card overflow-hidden">
+                  <div className="macos-titlebar">
+                    <div className="flex items-center gap-3">
+                      <div className="flex items-center gap-1.5" aria-hidden="true">
+                        <span className="h-2.5 w-2.5 rounded-full bg-foreground/15 dark:bg-white/20" />
+                        <span className="h-2.5 w-2.5 rounded-full bg-foreground/15 dark:bg-white/20" />
+                        <span className="h-2.5 w-2.5 rounded-full bg-foreground/15 dark:bg-white/20" />
+                      </div>
+                      <span className="font-mono text-[11px] text-muted-foreground">
+                        kirulabs — project-inquiry
+                      </span>
+                    </div>
+                  </div>
+
                   <form
                     action="https://formsubmit.co/team@kirulabs.com"
                     method="POST"
                     onSubmit={handleSubmit}
-                    className="space-y-5"
+                    className="p-6 sm:p-8 space-y-5"
                   >
-                    <input type="hidden" name="_subject" value="New Kirulabs Request" />
+                    <input type="hidden" name="_subject" value="New KiruLabs Request" />
                     <input type="hidden" name="_captcha" value="false" />
                     <input type="hidden" name="_template" value="table" />
 
@@ -179,23 +175,18 @@ export default function GetStartedPage() {
                         htmlFor="companyName"
                         className="block text-xs font-medium mb-1.5 text-foreground"
                       >
-                        {formData.service.toLowerCase().includes('kiru core')
-                          ? 'Role Applying For / Organization *'
-                          : 'Company Name *'}
+                        Company name
                       </label>
                       <input
                         type="text"
                         id="companyName"
                         name="companyName"
+                        autoComplete="organization"
                         value={formData.companyName}
                         onChange={handleChange}
                         required
-                        className="w-full px-3.5 py-2.5 rounded-lg bg-secondary/40 border border-border text-foreground placeholder-muted-foreground focus:border-foreground focus:outline-none text-sm"
-                        placeholder={
-                          formData.service.toLowerCase().includes('kiru core')
-                            ? 'e.g. Developer, Project Manager, Brand Ambassador'
-                            : 'Your company name'
-                        }
+                        className="w-full min-h-[44px] px-3.5 py-2.5 rounded-xl bg-secondary/50 border border-border text-foreground placeholder:text-muted-foreground focus:border-foreground text-sm"
+                        placeholder="Acme Ltd…"
                       />
                     </div>
 
@@ -204,17 +195,18 @@ export default function GetStartedPage() {
                         htmlFor="contactPerson"
                         className="block text-xs font-medium mb-1.5 text-foreground"
                       >
-                        Contact Person *
+                        Your name
                       </label>
                       <input
                         type="text"
                         id="contactPerson"
                         name="contactPerson"
+                        autoComplete="name"
                         value={formData.contactPerson}
                         onChange={handleChange}
                         required
-                        className="w-full px-3.5 py-2.5 rounded-lg bg-secondary/40 border border-border text-foreground placeholder-muted-foreground focus:border-foreground focus:outline-none text-sm"
-                        placeholder="Your name"
+                        className="w-full min-h-[44px] px-3.5 py-2.5 rounded-xl bg-secondary/50 border border-border text-foreground placeholder:text-muted-foreground focus:border-foreground text-sm"
+                        placeholder="Full name…"
                       />
                     </div>
 
@@ -224,17 +216,19 @@ export default function GetStartedPage() {
                           htmlFor="email"
                           className="block text-xs font-medium mb-1.5 text-foreground"
                         >
-                          Email Address *
+                          Email address
                         </label>
                         <input
                           type="email"
                           id="email"
                           name="email"
+                          autoComplete="email"
+                          spellCheck={false}
                           value={formData.email}
                           onChange={handleChange}
                           required
-                          className="w-full px-3.5 py-2.5 rounded-lg bg-secondary/40 border border-border text-foreground placeholder-muted-foreground focus:border-foreground focus:outline-none text-sm"
-                          placeholder="you@company.com"
+                          className="w-full min-h-[44px] px-3.5 py-2.5 rounded-xl bg-secondary/50 border border-border text-foreground placeholder:text-muted-foreground focus:border-foreground text-sm"
+                          placeholder="you@company.com…"
                         />
                       </div>
 
@@ -243,17 +237,18 @@ export default function GetStartedPage() {
                           htmlFor="phone"
                           className="block text-xs font-medium mb-1.5 text-foreground"
                         >
-                          Phone Number *
+                          Phone number
                         </label>
                         <input
                           type="tel"
                           id="phone"
                           name="phone"
+                          autoComplete="tel"
                           value={formData.phone}
                           onChange={handleChange}
                           required
-                          className="w-full px-3.5 py-2.5 rounded-lg bg-secondary/40 border border-border text-foreground placeholder-muted-foreground focus:border-foreground focus:outline-none text-sm"
-                          placeholder="+233 55 123 4567"
+                          className="w-full min-h-[44px] px-3.5 py-2.5 rounded-xl bg-secondary/50 border border-border text-foreground placeholder:text-muted-foreground focus:border-foreground text-sm"
+                          placeholder="+233 55 123 4567…"
                         />
                       </div>
                     </div>
@@ -263,23 +258,31 @@ export default function GetStartedPage() {
                         htmlFor="service"
                         className="block text-xs font-medium mb-1.5 text-foreground"
                       >
-                        Service *
+                        What do you need?
                       </label>
-                      <select
-                        id="service"
-                        name="service"
-                        value={formData.service}
-                        onChange={handleChange}
-                        required
-                        className="w-full px-3.5 py-2.5 rounded-lg bg-secondary/40 border border-border text-foreground focus:border-foreground focus:outline-none text-sm"
-                      >
-                        <option value="">Select a service...</option>
-                        {serviceOptions.map((service) => (
-                          <option key={service} value={service}>
-                            {service}
-                          </option>
-                        ))}
-                      </select>
+                      <div className="relative">
+                        <select
+                          id="service"
+                          name="service"
+                          value={formData.service}
+                          onChange={handleChange}
+                          required
+                          style={{ backgroundColor: 'color-mix(in srgb, var(--secondary) 55%, var(--card))' }}
+                          className="w-full min-h-[44px] appearance-none pl-3.5 pr-10 py-2.5 rounded-xl border border-border text-foreground focus:border-foreground text-sm"
+                        >
+                          <option value="">Select a service…</option>
+                          {serviceOptions.map((service) => (
+                            <option key={service} value={service}>
+                              {service}
+                            </option>
+                          ))}
+                        </select>
+                        <ChevronDown
+                          size={16}
+                          aria-hidden="true"
+                          className="pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2 text-muted-foreground"
+                        />
+                      </div>
                     </div>
 
                     <div>
@@ -287,7 +290,7 @@ export default function GetStartedPage() {
                         htmlFor="description"
                         className="block text-xs font-medium mb-1.5 text-foreground"
                       >
-                        Project Details (optional)
+                        Project details (optional)
                       </label>
                       <textarea
                         id="description"
@@ -295,35 +298,34 @@ export default function GetStartedPage() {
                         value={formData.description}
                         onChange={handleChange}
                         rows={4}
-                        className="w-full px-3.5 py-2.5 rounded-lg bg-secondary/40 border border-border text-foreground placeholder-muted-foreground focus:border-foreground focus:outline-none text-sm resize-none"
-                        placeholder="Describe what you need..."
+                        className="w-full px-3.5 py-2.5 rounded-xl bg-secondary/50 border border-border text-foreground placeholder:text-muted-foreground focus:border-foreground text-sm resize-none"
+                        placeholder="Describe the workflow, platform, or problem…"
                       />
                     </div>
 
                     {errorMsg && (
-                      <p className="text-xs text-red-500 text-center">{errorMsg}</p>
+                      <p role="alert" className="text-xs text-destructive text-center">
+                        {errorMsg}
+                      </p>
                     )}
 
                     <Button
                       type="submit"
                       disabled={submitting}
-                      className="w-full rounded-full bg-foreground text-background hover:bg-foreground/90 font-medium gap-2 py-5"
+                      className="w-full rounded-full bg-foreground text-background hover:opacity-90 font-medium gap-2 min-h-[48px]"
                     >
                       {submitting ? (
                         <>
-                          <Loader2 size={16} className="animate-spin" />
-                          <span>Sending Request...</span>
+                          <Loader2 size={16} className="animate-spin" aria-hidden="true" />
+                          <span>Sending request…</span>
                         </>
                       ) : (
-                        <>
-                          <span>Send Request</span>
-                          <ArrowRight size={16} />
-                        </>
+                        <span>Send request</span>
                       )}
                     </Button>
                   </form>
                 </div>
-              </>
+              </div>
             )}
           </div>
         </section>

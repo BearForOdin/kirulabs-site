@@ -5,7 +5,6 @@ import Link from 'next/link'
 import { Button } from '@/components/ui/button'
 import {
   AlertTriangle,
-  ArrowRight,
   CheckCircle2,
   Loader2,
   Radar,
@@ -86,7 +85,8 @@ function WireframeMeshCanvas({ scanning }: { scanning: boolean }) {
     if (!ctx) return
 
     let rafId = 0
-    let running = true
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    let running = !reduceMotion
     let phase = 0
 
     const resize = () => {
@@ -215,10 +215,12 @@ function WireframeMeshCanvas({ scanning }: { scanning: boolean }) {
         ctx.fill()
       }
 
-      rafId = requestAnimationFrame(draw)
+      if (!reduceMotion && running) {
+        rafId = requestAnimationFrame(draw)
+      }
     }
 
-    rafId = requestAnimationFrame(draw)
+    draw()
 
     return () => {
       running = false
@@ -246,6 +248,7 @@ export function CybersecuritySection() {
 
   useEffect(() => {
     if (result || scanning) return
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
     const timer = setInterval(() => {
       setSceneIdx((prev) => (prev + 1) % AMBIENT_SCENES.length)
     }, 3400)
@@ -291,15 +294,15 @@ export function CybersecuritySection() {
   const ambient = AMBIENT_SCENES[sceneIdx]
 
   return (
-    <div className="glass-card p-5 sm:p-8 md:p-10">
-      {/* Top Header Bar — matches Promo & AI Automation cards */}
+    <div className="macos-card p-5 sm:p-8 md:p-10">
+      {/* Top Header Bar */}
       <div className="flex items-center justify-between gap-3 pb-4 sm:pb-5 mb-5 sm:mb-6 border-b border-border">
-        <span className="inline-flex items-center gap-1.5 rounded-full bg-foreground text-background px-3 py-0.5 text-[11px] font-mono font-bold uppercase tracking-widest">
-          <span className="h-1.5 w-1.5 rounded-full bg-purple-400 animate-pulse" />
-          CYBERSECURITY
+        <span className="inline-flex items-center gap-1.5 rounded-full bg-secondary border border-border px-3 py-1 text-xs font-mono text-foreground">
+          <span className="h-1.5 w-1.5 rounded-full bg-[var(--brand-accent)]" aria-hidden="true" />
+          Cybersecurity
         </span>
-        <span className="text-xs font-mono font-semibold text-foreground">
-          VULNERABILITY CHECK
+        <span className="text-xs font-mono text-muted-foreground">
+          Vulnerability check
         </span>
       </div>
 
@@ -309,37 +312,38 @@ export function CybersecuritySection() {
           <div className="relative h-64 sm:h-72 rounded-xl border border-border overflow-hidden flex items-center justify-center p-4">
             <WireframeMeshCanvas scanning={scanning} />
 
-            {/* Corner Telemetry Marks (inspired by CY·FOCUS) */}
-            <div className="pointer-events-none absolute top-3 left-3.5 right-3.5 flex items-center justify-between text-[10px] font-mono uppercase tracking-wider text-muted-foreground">
+            {/* Corner Telemetry Marks */}
+            <div className="pointer-events-none absolute top-3 left-3.5 right-3.5 flex items-center justify-between text-[11px] font-mono text-muted-foreground">
               <span className="inline-flex items-center gap-1.5">
                 <Radar
                   size={12}
+                  aria-hidden="true"
                   className={
                     scanning
-                      ? 'text-purple-600 dark:text-purple-400 animate-spin'
-                      : 'text-purple-600 dark:text-purple-400'
+                      ? 'text-[var(--brand-accent)] animate-spin'
+                      : 'text-[var(--brand-accent)]'
                   }
                 />
                 {scanning
-                  ? 'ACTIVE SCAN'
+                  ? 'Active scan'
                   : result
-                    ? 'CHECK COMPLETE'
+                    ? 'Check complete'
                     : ambient.stage}
               </span>
               <span>
                 {scanning
-                  ? 'PROBING...'
+                  ? 'Probing…'
                   : result
                     ? `${result.latencyMs}ms`
-                    : ambient.status}
+                    : ambient.status.toLowerCase()}
               </span>
             </div>
 
             {/* Floating Diagnostic Terminal Card */}
-            <div className="relative z-10 w-full max-w-xs rounded-xl border border-border/90 bg-background/90 backdrop-blur-md shadow-lg p-3.5 sm:p-4 space-y-2.5 transition-all duration-300">
+            <div className="relative z-10 w-full max-w-xs rounded-xl border border-border-strong bg-background/90 backdrop-blur-md shadow-lg p-3.5 sm:p-4 space-y-2.5">
               <div className="flex items-center justify-between gap-2 pb-2 border-b border-border">
                 <div className="flex items-center gap-1.5 min-w-0">
-                  <span className="h-2 w-2 rounded-full bg-purple-600 dark:bg-purple-400 shrink-0 animate-pulse" />
+                  <span className="h-2 w-2 rounded-full bg-[var(--brand-accent)] shrink-0" aria-hidden="true" />
                   <span className="text-[11px] font-mono font-semibold text-foreground truncate">
                     {scanning
                       ? domainInput.trim()
@@ -350,12 +354,12 @@ export function CybersecuritySection() {
                 </div>
 
                 {result ? (
-                  <span className="shrink-0 rounded-full bg-foreground text-background px-2 py-0.5 text-[10px] font-mono font-bold">
-                    GRADE {result.grade}
+                  <span className="shrink-0 rounded-full bg-foreground text-background px-2 py-0.5 text-[10px] font-mono font-semibold">
+                    Grade {result.grade}
                   </span>
                 ) : (
-                  <span className="shrink-0 text-[10px] font-mono text-purple-600 dark:text-purple-400 font-semibold">
-                    {scanning ? 'SCAN' : 'LIVE'}
+                  <span className="shrink-0 text-[10px] font-mono text-[var(--brand-accent)] font-medium">
+                    {scanning ? 'Scan' : 'Live'}
                   </span>
                 )}
               </div>
@@ -363,11 +367,11 @@ export function CybersecuritySection() {
               {scanning ? (
                 <div className="py-3 space-y-2">
                   <div className="flex items-center gap-2 text-xs font-mono text-muted-foreground">
-                    <Loader2 size={13} className="animate-spin text-purple-600 dark:text-purple-400" />
-                    <span>Inspecting TLS &amp; security headers...</span>
+                    <Loader2 size={13} className="animate-spin text-[var(--brand-accent)]" aria-hidden="true" />
+                    <span>Inspecting TLS &amp; security headers…</span>
                   </div>
                   <div className="h-1 w-full rounded-full bg-border overflow-hidden">
-                    <div className="h-full w-2/3 rounded-full bg-purple-600 dark:bg-purple-400 animate-pulse" />
+                    <div className="h-full w-2/3 rounded-full bg-[var(--brand-accent)]" />
                   </div>
                 </div>
               ) : result ? (
@@ -381,18 +385,17 @@ export function CybersecuritySection() {
                         {check.label}
                       </span>
                       <span
-                        className={`inline-flex items-center gap-1 shrink-0 font-semibold ${
-                          check.passed
-                            ? 'text-foreground'
-                            : 'text-purple-600 dark:text-purple-400'
-                        }`}
+                        className={`inline-flex items-center gap-1 shrink-0 font-semibold ${check.passed
+                          ? 'text-foreground'
+                          : 'text-[var(--brand-accent)]'
+                          }`}
                       >
                         {check.passed ? (
-                          <CheckCircle2 size={11} />
+                          <CheckCircle2 size={11} aria-hidden="true" />
                         ) : (
-                          <AlertTriangle size={11} />
+                          <AlertTriangle size={11} aria-hidden="true" />
                         )}
-                        {check.passed ? 'PASS' : 'GAP'}
+                        {check.passed ? 'Pass' : 'Gap'}
                       </span>
                     </div>
                   ))}
@@ -409,7 +412,7 @@ export function CybersecuritySection() {
                         className={
                           row.ok
                             ? 'text-foreground font-medium'
-                            : 'text-purple-600 dark:text-purple-400 font-semibold'
+                            : 'text-[var(--brand-accent)] font-semibold'
                         }
                       >
                         {row.val}
@@ -424,11 +427,11 @@ export function CybersecuritySection() {
 
         {/* Right: Clean Copy, Services & Interactive Vulnerability Check Input */}
         <div className="lg:col-span-6 order-1 lg:order-2 space-y-4">
-          <h2 className="text-2xl sm:text-3xl md:text-4xl font-bold tracking-tight text-foreground leading-tight">
-            Cybersecurity Services
+          <h2 className="text-2xl sm:text-3xl md:text-4xl font-medium tracking-tight text-foreground leading-tight">
+            Cybersecurity services
           </h2>
 
-          <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed">
+          <p className="text-sm text-muted-foreground leading-relaxed">
             Expose vulnerabilities before they become breaches. Run an instant security check on your site or book a full audit.
           </p>
 
@@ -441,7 +444,8 @@ export function CybersecuritySection() {
               >
                 <ShieldCheck
                   size={12}
-                  className="text-purple-600 dark:text-purple-400 shrink-0"
+                  aria-hidden="true"
+                  className="text-[var(--brand-accent)] shrink-0"
                 />
                 {svc}
               </span>
@@ -452,44 +456,48 @@ export function CybersecuritySection() {
           <form onSubmit={handleRunCheck} className="space-y-2 pt-1">
             <label
               htmlFor="vuln-domain"
-              className="block text-[11px] font-mono uppercase tracking-wider text-muted-foreground"
+              className="block text-xs font-medium text-muted-foreground"
             >
-              Intelligent Vulnerability Check
+              Intelligent vulnerability check
             </label>
             <div className="flex flex-col sm:flex-row gap-2">
               <input
                 id="vuln-domain"
                 type="text"
+                autoComplete="off"
+                autoCapitalize="none"
+                spellCheck={false}
                 value={domainInput}
                 onChange={(e) => setDomainInput(e.target.value)}
                 placeholder="yourdomain.com"
-                className="flex-1 min-w-0 h-10 px-3.5 rounded-full bg-secondary/40 border border-border text-foreground placeholder-muted-foreground focus:border-foreground focus:outline-none text-xs sm:text-sm font-mono"
+                className="flex-1 min-w-0 min-h-[44px] px-4 rounded-full bg-secondary/50 border border-border text-foreground placeholder:text-muted-foreground focus:border-foreground focus:outline-none text-xs sm:text-sm font-mono"
               />
               <Button
                 type="submit"
                 disabled={scanning}
-                className="w-full sm:w-auto rounded-full bg-foreground text-background hover:bg-foreground/90 font-medium px-5 h-10 gap-1.5 shrink-0"
+                className="w-full sm:w-auto rounded-full bg-foreground text-background hover:opacity-90 font-medium px-5 min-h-[44px] gap-1.5 shrink-0"
               >
                 {scanning ? (
                   <>
-                    <Loader2 size={14} className="animate-spin" />
-                    <span>Scanning</span>
+                    <Loader2 size={14} className="animate-spin" aria-hidden="true" />
+                    <span>Scanning…</span>
                   </>
                 ) : (
-                  <>
-                    <span>Run Check</span>
-                    <ArrowRight size={14} />
-                  </>
+                  <span>Run check</span>
                 )}
               </Button>
             </div>
 
             {scanError && (
-              <p className="text-xs text-red-500 pl-2">{scanError}</p>
+              <p role="alert" className="text-xs text-destructive pl-2">{scanError}</p>
             )}
 
             {result && (
-              <div className="rounded-xl border border-border bg-secondary/30 px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs">
+              <div
+                role="status"
+                aria-live="polite"
+                className="rounded-xl border border-border bg-secondary/30 px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs"
+              >
                 <span className="text-muted-foreground">
                   <strong className="text-foreground">
                     Score {result.score}/100:
@@ -498,36 +506,26 @@ export function CybersecuritySection() {
                 </span>
                 <Link
                   href={`/get-started?idea=${encodeURIComponent(`Cybersecurity Audit (${result.target})`)}`}
-                  className="font-semibold text-purple-600 dark:text-purple-400 hover:underline underline-offset-4 shrink-0"
+                  className="font-semibold text-[var(--brand-accent)] hover:underline underline-offset-4 shrink-0"
                 >
-                  Fix Gaps →
+                  Fix gaps
                 </Link>
               </div>
             )}
           </form>
 
-          {/* Primary & Secondary Actions */}
-          <div className="pt-1 flex flex-wrap items-center gap-3">
+          {/* Primary Action */}
+          <div className="pt-1">
             <Link
               href="/get-started?idea=Cybersecurity%20%26%20Vulnerability%20Audit"
-              className="w-full sm:w-auto"
+              className="inline-block w-full sm:w-auto"
             >
               <Button
                 variant="glass"
-                className="w-full sm:w-auto group rounded-full font-medium px-6 h-10 gap-2"
+                className="w-full sm:w-auto rounded-full font-medium px-6 min-h-[44px]"
               >
-                <span>Book Security Audit</span>
-                <ArrowRight
-                  size={15}
-                  className="transition-transform duration-300 group-hover:translate-x-1"
-                />
+                Book security audit
               </Button>
-            </Link>
-            <Link
-              href="/security"
-              className="text-xs font-mono text-muted-foreground hover:text-foreground underline underline-offset-4"
-            >
-              Security Details →
             </Link>
           </div>
         </div>

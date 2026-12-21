@@ -6,6 +6,11 @@
 :root {
   --background: #fafafa;
   --foreground: #09090b;
+  --surface-band: #f4f4f5;
+  --surface-elevated: rgba(255, 255, 255, 0.86);
+  --surface-window: rgba(250, 250, 252, 0.92);
+  --surface-chrome: rgba(244, 244, 247, 0.82);
+  --surface-specular: rgba(255, 255, 255, 0.9);
   --card: #ffffff;
   --card-foreground: #09090b;
   --popover: #ffffff;
@@ -18,39 +23,54 @@
   --muted-foreground: #52525b;
   --accent: #f4f4f5;
   --accent-foreground: #09090b;
-  --destructive: #ef4444;
+  --brand-accent: #6d28d9;
+  --brand-accent-soft: rgba(109, 40, 217, 0.1);
+  --brand-accent-border: rgba(109, 40, 217, 0.24);
+  --destructive: #dc2626;
   --destructive-foreground: #fafafa;
-  --border: #e4e4e7;
+  --border: rgba(24, 24, 27, 0.09);
+  --border-strong: rgba(24, 24, 27, 0.16);
   --input: #ffffff;
-  --ring: #18181b;
+  --ring: #6d28d9;
   --radius: 0.875rem;
+  --ease-fluid: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-spring: cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .dark {
   --background: #060607;
   --foreground: #fafafa;
-  --card: #0c0c0e;
+  --surface-band: #0d0d10;
+  --surface-elevated: rgba(18, 18, 22, 0.82);
+  --surface-window: rgba(14, 14, 18, 0.9);
+  --surface-chrome: rgba(22, 22, 27, 0.84);
+  --surface-specular: rgba(255, 255, 255, 0.12);
+  --card: #0e0e12;
   --card-foreground: #fafafa;
-  --popover: #0c0c0e;
+  --popover: #0e0e12;
   --popover-foreground: #fafafa;
   --primary: #fafafa;
   --primary-foreground: #09090b;
-  --secondary: #141417;
+  --secondary: #141418;
   --secondary-foreground: #fafafa;
-  --muted: #141417;
+  --muted: #141418;
   --muted-foreground: #a1a1aa;
-  --accent: #1f1f23;
+  --accent: #1d1d23;
   --accent-foreground: #fafafa;
+  --brand-accent: #a78bfa;
+  --brand-accent-soft: rgba(167, 139, 250, 0.14);
+  --brand-accent-border: rgba(167, 139, 250, 0.3);
   --destructive: #ef4444;
   --destructive-foreground: #fafafa;
-  --border: #222226;
-  --input: #121215;
-  --ring: #d4d4d8;
+  --border: rgba(255, 255, 255, 0.1);
+  --border-strong: rgba(255, 255, 255, 0.18);
+  --input: #111115;
+  --ring: #a78bfa;
 }
 
 @theme inline {
   --font-sans: 'Geist', 'Geist Fallback', system-ui, -apple-system, sans-serif;
-  --font-mono: 'Geist Mono', 'Geist Mono Fallback', monospace;
+  --font-mono: 'Geist Mono', 'Geist Mono Fallback', ui-monospace, monospace;
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-card: var(--card);
@@ -68,6 +88,11 @@
   --color-destructive: var(--destructive);
   --color-destructive-foreground: var(--destructive-foreground);
   --color-border: var(--border);
+  --color-border-strong: var(--border-strong);
+  --color-surface-band: var(--surface-band);
+  --color-brand-accent: var(--brand-accent);
+  --color-brand-accent-soft: var(--brand-accent-soft);
+  --color-brand-accent-border: var(--brand-accent-border);
   --color-input: var(--input);
   --color-ring: var(--ring);
   --radius-sm: calc(var(--radius) - 4px);
@@ -78,25 +103,47 @@
 
 @layer base {
   * {
-    @apply border-border outline-ring/50;
+    @apply border-border;
   }
+
   html {
     scroll-behavior: smooth;
+    color-scheme: light;
+    overflow-x: clip;
     cursor: url('/cursors/kiru-cursor.cur') 5 4, url('/cursors/kiru-cursor.png') 5 4, auto;
   }
+
+  html.dark {
+    color-scheme: dark;
+  }
+
   body {
-    @apply bg-background text-foreground antialiased selection:bg-foreground/15 selection:text-foreground transition-colors duration-300;
-    overflow-x: hidden;
+    @apply bg-background text-foreground antialiased selection:bg-foreground/15 selection:text-foreground;
+    overflow-x: clip;
+    transition: background-color 280ms var(--ease-fluid), color 280ms var(--ease-fluid);
     cursor: url('/cursors/kiru-cursor.cur') 5 4, url('/cursors/kiru-cursor.png') 5 4, auto;
   }
+
   a,
   button,
   [role='button'],
   select,
   summary,
   .cursor-pointer {
+    touch-action: manipulation;
     cursor: url('/cursors/kiru-cursor.cur') 5 4, url('/cursors/kiru-cursor.png') 5 4, pointer !important;
   }
+
+  a:focus-visible,
+  button:focus-visible,
+  input:focus-visible,
+  select:focus-visible,
+  textarea:focus-visible,
+  summary:focus-visible {
+    outline: 2px solid var(--brand-accent);
+    outline-offset: 2px;
+  }
+
   input[type='text'],
   input[type='email'],
   input[type='tel'],
@@ -104,138 +151,227 @@
   textarea {
     cursor: text !important;
   }
+
+  select option {
+    background-color: var(--card);
+    color: var(--foreground);
+  }
 }
 
 @layer components {
-  /* No background blur on cards — clean transparent/crisp borders so purple constellations show through */
-  .glass-effect {
-    background-color: var(--background);
-    border: 1px solid var(--border);
-  }
 
+  /* Modern macOS-inspired fluid elevated card — frosted, specular hairline, quiet depth */
+  .macos-card,
   .glass-card {
     position: relative;
-    background-color: transparent;
+    background-color: var(--surface-elevated);
+    backdrop-filter: blur(22px) saturate(160%);
+    -webkit-backdrop-filter: blur(22px) saturate(160%);
     border: 1px solid var(--border);
-    border-radius: 1rem;
-    padding: 1.5rem;
+    border-radius: 1.25rem;
+    box-shadow:
+      inset 0 1px 0 0 var(--surface-specular),
+      0 1px 2px rgba(9, 9, 11, 0.04),
+      0 10px 30px -16px rgba(9, 9, 11, 0.12);
     transition:
-      transform 420ms cubic-bezier(0.16, 1, 0.3, 1),
-      border-color 420ms cubic-bezier(0.16, 1, 0.3, 1),
-      box-shadow 420ms cubic-bezier(0.16, 1, 0.3, 1);
+      transform 320ms var(--ease-spring),
+      border-color 260ms var(--ease-fluid),
+      box-shadow 320ms var(--ease-spring);
   }
 
+  .dark .macos-card,
+  .dark .glass-card {
+    box-shadow:
+      inset 0 1px 0 0 var(--surface-specular),
+      0 1px 2px rgba(0, 0, 0, 0.35),
+      0 16px 38px -18px rgba(0, 0, 0, 0.65);
+  }
+
+  .macos-card-interactive:hover,
   .glass-card:hover {
-    transform: translateY(-4px);
-    border-color: var(--foreground);
-    box-shadow: 0 14px 34px -12px rgba(0, 0, 0, 0.12);
+    transform: translateY(-2px);
+    border-color: var(--border-strong);
+    box-shadow:
+      inset 0 1px 0 0 var(--surface-specular),
+      0 4px 10px rgba(9, 9, 11, 0.05),
+      0 20px 42px -18px rgba(9, 9, 11, 0.16);
   }
 
+  .dark .macos-card-interactive:hover,
   .dark .glass-card:hover {
-    box-shadow: 0 14px 34px -12px rgba(255, 255, 255, 0.06);
+    box-shadow:
+      inset 0 1px 0 0 rgba(255, 255, 255, 0.16),
+      0 6px 14px rgba(0, 0, 0, 0.45),
+      0 22px 46px -20px rgba(0, 0, 0, 0.78);
+  }
+
+  /* Framed macOS application window inside a calm editorial mat */
+  .macos-mat {
+    position: relative;
+    overflow: hidden;
+    border-radius: clamp(1.125rem, 2.4vw, 1.75rem);
+    padding: clamp(0.625rem, 2.2vw, 1.75rem);
+    border: 1px solid var(--border);
+    box-shadow:
+      inset 0 1px 0 0 rgba(255, 255, 255, 0.32),
+      0 18px 48px -28px rgba(9, 9, 11, 0.22);
+  }
+
+  .macos-window {
+    position: relative;
+    overflow: hidden;
+    border-radius: 1rem;
+    background-color: var(--surface-window);
+    backdrop-filter: blur(24px) saturate(170%);
+    -webkit-backdrop-filter: blur(24px) saturate(170%);
+    border: 1px solid var(--border-strong);
+    box-shadow:
+      inset 0 1px 0 0 var(--surface-specular),
+      0 24px 60px -24px rgba(9, 9, 11, 0.32);
+  }
+
+  .dark .macos-window {
+    box-shadow:
+      inset 0 1px 0 0 rgba(255, 255, 255, 0.14),
+      0 28px 68px -24px rgba(0, 0, 0, 0.75);
+  }
+
+  .macos-titlebar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    height: 2.5rem;
+    padding: 0 0.75rem;
+    background-color: var(--surface-chrome);
+    border-bottom: 1px solid var(--border);
+  }
+
+  @media (min-width: 640px) {
+    .macos-titlebar {
+      gap: 0.75rem;
+      padding: 0 1rem;
+    }
+  }
+
+  /* Quiet macOS chip / node inside workflow windows */
+  .macos-node {
+    background-color: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 0.75rem;
+    box-shadow:
+      inset 0 1px 0 0 var(--surface-specular),
+      0 2px 8px -4px rgba(9, 9, 11, 0.08);
+    transition:
+      transform 260ms var(--ease-spring),
+      border-color 240ms var(--ease-fluid);
+  }
+
+  .dark .macos-node {
+    box-shadow:
+      inset 0 1px 0 0 rgba(255, 255, 255, 0.08),
+      0 4px 12px -4px rgba(0, 0, 0, 0.5);
+  }
+
+  .glass-effect {
+    background-color: var(--surface-elevated);
+    backdrop-filter: blur(20px) saturate(160%);
+    -webkit-backdrop-filter: blur(20px) saturate(160%);
+    border: 1px solid var(--border);
   }
 
   .glass-button {
-    background-color: transparent;
-    border: 1px solid var(--border);
+    background-color: var(--surface-elevated);
+    border: 1px solid var(--border-strong);
     padding: 0.65rem 1.4rem;
     border-radius: 9999px;
     font-weight: 500;
     color: var(--foreground);
-    transition: all 300ms cubic-bezier(0.16, 1, 0.3, 1);
-    cursor: pointer;
+    box-shadow: inset 0 1px 0 0 var(--surface-specular);
+    transition:
+      transform 220ms var(--ease-spring),
+      border-color 220ms var(--ease-fluid),
+      background-color 220ms var(--ease-fluid);
   }
 
   .glass-button:hover {
     border-color: var(--foreground);
-    transform: translateY(-2px);
+    transform: translateY(-1px);
+  }
+
+  .glass-button:active {
+    transform: scale(0.98);
   }
 
   .glass-button-icon {
     background-color: transparent;
     border: 1px solid var(--border);
-    width: 2.25rem;
-    height: 2.25rem;
+    width: 2.5rem;
+    height: 2.5rem;
     border-radius: 9999px;
     display: inline-flex;
     align-items: center;
     justify-content: center;
     color: var(--muted-foreground);
-    transition: all 300ms cubic-bezier(0.16, 1, 0.3, 1);
-    cursor: pointer;
+    transition:
+      color 200ms var(--ease-fluid),
+      border-color 200ms var(--ease-fluid),
+      transform 200ms var(--ease-spring);
   }
 
   .glass-button-icon:hover {
     color: var(--foreground);
     border-color: var(--foreground);
-    transform: translateY(-2px) scale(1.04);
+    transform: translateY(-1px);
   }
 
-  .grey {
-    background-color: var(--secondary);
-    color: var(--foreground);
+  /* Subtle hairline ledger rails flanking wide screens (calm aiagency.so nod) */
+  .agency-shell {
+    position: relative;
+    background-color: var(--background);
   }
 
-  .tumtum {
-    color: var(--muted-foreground);
-  }
+  @media (min-width: 1280px) {
+    .agency-ledger-rails {
+      position: relative;
+    }
 
-  .smooth-all {
-    transition: all 300ms cubic-bezier(0.16, 1, 0.3, 1);
-  }
+    .agency-ledger-rails::before,
+    .agency-ledger-rails::after {
+      content: '';
+      position: fixed;
+      top: 0;
+      bottom: 0;
+      width: clamp(24px, calc((100vw - 1180px) / 2 - 24px), 72px);
+      pointer-events: none;
+      z-index: 1;
+      opacity: 0.45;
+      background-image: repeating-linear-gradient(to bottom,
+          transparent 0,
+          transparent 11px,
+          var(--border) 11px,
+          var(--border) 12px);
+    }
 
-  .gradient-accent {
-    color: var(--muted-foreground);
+    .agency-ledger-rails::before {
+      left: 0;
+      border-right: 1px solid var(--border);
+    }
+
+    .agency-ledger-rails::after {
+      right: 0;
+      border-left: 1px solid var(--border);
+    }
   }
 }
 
-/* Smart Kinetic & 4D Floating Purple Easter Egg Animations */
-@keyframes floatSlow {
-  0%, 100% {
-    transform: translate3d(0, 0px, 0);
-  }
-  50% {
-    transform: translate3d(0, -12px, 0);
-  }
-}
-
-@keyframes spin4d {
-  0% {
-    transform: rotateX(-24deg) rotateY(0deg) rotateZ(0deg);
-  }
-  50% {
-    transform: rotateX(24deg) rotateY(180deg) rotateZ(18deg);
-  }
-  100% {
-    transform: rotateX(-24deg) rotateY(360deg) rotateZ(0deg);
-  }
-}
-
-@keyframes spinInner4d {
-  0% {
-    transform: rotateX(45deg) rotateY(360deg) rotateZ(0deg);
-  }
-  100% {
-    transform: rotateX(45deg) rotateY(0deg) rotateZ(360deg);
-  }
-}
-
+/* Smooth Motion Keyframes */
 @keyframes revealUp {
-  0% {
-    opacity: 0;
-    transform: translate3d(0, 14px, 0);
-  }
-  100% {
-    opacity: 1;
-    transform: translate3d(0, 0, 0);
-  }
-}
-
-@keyframes wordReveal {
   0% {
     opacity: 0;
     transform: translate3d(0, 12px, 0);
   }
+
   100% {
     opacity: 1;
     transform: translate3d(0, 0, 0);
@@ -245,74 +381,65 @@
 @keyframes headlineSlide {
   0% {
     opacity: 0;
-    transform: translate3d(0, 20px, 0);
+    transform: translate3d(0, 16px, 0);
   }
+
   100% {
     opacity: 1;
     transform: translate3d(0, 0, 0);
   }
 }
 
-.animate-float-slow {
-  animation: floatSlow 7s ease-in-out infinite;
+@keyframes flowPulse {
+  0% {
+    stroke-dashoffset: 320;
+  }
+
+  100% {
+    stroke-dashoffset: 0;
+  }
 }
 
-.animate-reveal-up {
-  animation: revealUp 0.7s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+@keyframes marqueeLeft {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+
+  100% {
+    transform: translate3d(-50%, 0, 0);
+  }
 }
 
-.animate-word-reveal {
-  animation: wordReveal 0.65s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+@keyframes marqueeRight {
+  0% {
+    transform: translate3d(-50%, 0, 0);
+  }
+
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
 }
 
-.animate-headline-1 {
-  opacity: 0;
-  animation: headlineSlide 0.75s cubic-bezier(0.16, 1, 0.3, 1) 0.05s forwards;
+@keyframes caretBlink {
+
+  0%,
+  48% {
+    opacity: 1;
+  }
+
+  52%,
+  100% {
+    opacity: 0;
+  }
 }
 
-.animate-headline-2 {
-  opacity: 0;
-  animation: headlineSlide 0.75s cubic-bezier(0.16, 1, 0.3, 1) 0.18s forwards;
-}
-
-.perspective-1000 {
-  perspective: 1000px;
-}
-
-.preserve-3d {
-  transform-style: preserve-3d;
-}
-
-.spin-3d-cube {
-  animation: spin4d 18s linear infinite;
-}
-
-.spin-3d-cube-fast {
-  animation: spin4d 4.5s linear infinite;
-}
-
-.spin-inner-4d {
-  animation: spinInner4d 10s linear infinite;
-}
-
-/* Multi-color animated glow for the Kasa AI Assistant navbar button */
 @keyframes motionPlayhead {
   0% {
     transform: translate3d(0, 0, 0);
   }
+
   100% {
     transform: translate3d(calc(100% - 2px), 0, 0);
-  }
-}
-
-.motion-playhead {
-  animation: motionPlayhead 5s cubic-bezier(0.45, 0, 0.55, 1) infinite alternate;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .motion-playhead {
-    animation: none;
-    transform: translate3d(40%, 0, 0);
   }
 }
 
@@ -320,21 +447,66 @@
   0% {
     transform: rotate(0deg);
   }
+
   100% {
     transform: rotate(360deg);
   }
 }
 
+.animate-reveal-up {
+  animation: revealUp 0.52s var(--ease-fluid) forwards;
+}
+
+.animate-headline-1 {
+  opacity: 0;
+  animation: headlineSlide 0.6s var(--ease-fluid) 0.04s forwards;
+}
+
+.animate-headline-2 {
+  opacity: 0;
+  animation: headlineSlide 0.6s var(--ease-fluid) 0.14s forwards;
+}
+
+.flow-pulse {
+  stroke-dasharray: 44 276;
+  animation: flowPulse 3.4s linear infinite;
+}
+
+.flow-pulse-delay {
+  stroke-dasharray: 44 276;
+  animation: flowPulse 3.4s linear 1.1s infinite;
+}
+
+.marquee-left {
+  animation: marqueeLeft 32s linear infinite;
+}
+
+.marquee-right {
+  animation: marqueeRight 36s linear infinite;
+}
+
+.marquee-rail:hover .marquee-left,
+.marquee-rail:hover .marquee-right {
+  animation-play-state: paused;
+}
+
+.agent-caret {
+  animation: caretBlink 1s steps(1) infinite;
+}
+
+.motion-playhead {
+  animation: motionPlayhead 5s cubic-bezier(0.45, 0, 0.55, 1) infinite alternate;
+}
+
+/* Multi-color animated glow for the Kasa AI Assistant navbar button */
 .kasa-glow-ring {
-  background: conic-gradient(
-    from 0deg,
-    #9333ea,
-    #ec4899,
-    #f59e0b,
-    #06b6d4,
-    #6366f1,
-    #9333ea
-  );
+  background: conic-gradient(from 0deg,
+      #9333ea,
+      #ec4899,
+      #f59e0b,
+      #06b6d4,
+      #6366f1,
+      #9333ea);
   animation: kasaColorGlow 4.5s linear infinite;
 }
 
@@ -345,4 +517,47 @@
 
 .no-scrollbar::-webkit-scrollbar {
   display: none;
+}
+
+/* Accessibility: Reduced Motion & Reduced Transparency */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .animate-reveal-up,
+  .animate-headline-1,
+  .animate-headline-2 {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+  }
+
+  .flow-pulse,
+  .flow-pulse-delay,
+  .marquee-left,
+  .marquee-right,
+  .agent-caret,
+  .motion-playhead,
+  .kasa-glow-ring {
+    animation: none !important;
+  }
+
+  .macos-card-interactive:hover,
+  .glass-card:hover,
+  .glass-button:hover {
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+
+  .macos-card,
+  .glass-card,
+  .macos-window,
+  .glass-effect {
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    background-color: var(--card);
+  }
 }
