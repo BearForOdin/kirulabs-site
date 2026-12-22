@@ -30,7 +30,7 @@ export function FaqAccordion() {
   const [openIndex, setOpenIndex] = useState<number | null>(0)
 
   return (
-    <div className="macos-card bg-secondary/45 dark:bg-secondary/35 p-5 sm:p-10 lg:p-12">
+    <div className="macos-card bg-secondary/45 p-5 sm:p-10 lg:p-12">
       <div className="grid grid-cols-1 lg:grid-cols-[320px_1fr] gap-8 lg:gap-16 items-start">
         <div className="space-y-2">
           <h2 className="text-2xl sm:text-4xl font-semibold tracking-[-0.03em] text-foreground leading-tight text-balance">

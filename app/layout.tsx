@@ -1,7 +1,6 @@
 import type { Metadata, Viewport } from 'next'
 import { Geist, Geist_Mono } from 'next/font/google'
 import { Analytics } from '@vercel/analytics/next'
-import { ThemeProvider } from '@/components/theme-provider'
 import './globals.css'
 
 const _geist = Geist({ subsets: ['latin'] })
@@ -12,17 +11,18 @@ export const metadata: Metadata = {
   description:
     'KiruLabs scopes, builds, and hands over custom AI systems, intelligent agents, web platforms, cybersecurity audits, and motion ads.',
   icons: {
-    icon: [{ url: '/favicon.png?v=2', type: 'image/png' }],
-    shortcut: '/favicon.png?v=2',
-    apple: '/apple-icon.png?v=2',
+    icon: [
+      { url: '/favicon.png?v=3', type: 'image/png' },
+      { url: '/icon-light-32x32.png?v=3', media: '(prefers-color-scheme: light)', type: 'image/png' },
+      { url: '/icon-dark-32x32.png?v=3', media: '(prefers-color-scheme: dark)', type: 'image/png' },
+    ],
+    shortcut: '/favicon.png?v=3',
+    apple: '/apple-icon.png?v=3',
   },
 }
 
 export const viewport: Viewport = {
-  themeColor: [
-    { media: '(prefers-color-scheme: light)', color: '#fafafa' },
-    { media: '(prefers-color-scheme: dark)', color: '#060607' },
-  ],
+  themeColor: '#fafafa',
 }
 
 export default function RootLayout({
@@ -31,14 +31,7 @@ export default function RootLayout({
   children: React.ReactNode
 }>) {
   return (
-    <html lang="en" suppressHydrationWarning>
-      <head>
-        <script
-          dangerouslySetInnerHTML={{
-            __html: `(function(){try{var h=new Date().getHours();var d=h<6||h>=18;document.documentElement.classList.toggle('dark',d);localStorage.setItem('theme',d?'dark':'light');}catch(e){}})();`,
-          }}
-        />
-      </head>
+    <html lang="en">
       <body className="font-sans antialiased">
         <a
           href="#main"
@@ -46,14 +39,7 @@ export default function RootLayout({
         >
           Skip to content
         </a>
-        <ThemeProvider
-          attribute="class"
-          defaultTheme="light"
-          enableSystem={false}
-          disableTransitionOnChange={false}
-        >
-          {children}
-        </ThemeProvider>
+        {children}
         <Analytics />
       </body>
     </html>

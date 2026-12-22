@@ -53,7 +53,7 @@ export function SiteNavbar() {
             width={30}
             height={30}
             decoding="async"
-            className="h-6 w-6 sm:h-7 sm:w-7 object-contain dark:invert transition-opacity duration-200 group-hover:opacity-75"
+            className="h-7 w-7 sm:h-8 sm:w-8 object-contain transition-opacity duration-200 group-hover:opacity-75"
           />
           <span
             translate="no"

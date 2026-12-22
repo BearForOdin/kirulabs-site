@@ -48,10 +48,10 @@ export function MacWindow({
         />
       )}
 
-      {/* Subtle scrim so window chrome reads cleanly in both light & dark mode */}
+      {/* Subtle scrim so window chrome reads cleanly */}
       <div
         aria-hidden="true"
-        className="absolute inset-0 pointer-events-none bg-black/5 dark:bg-black/25"
+        className="absolute inset-0 pointer-events-none bg-black/5"
       />
 
       {/* Inner frosted macOS window */}
@@ -59,9 +59,9 @@ export function MacWindow({
         <div className="macos-titlebar">
           <div className="flex items-center gap-3 min-w-0">
             <div className="flex items-center gap-1.5 shrink-0" aria-hidden="true">
-              <span className="h-2.5 w-2.5 rounded-full bg-foreground/15 dark:bg-white/20" />
-              <span className="h-2.5 w-2.5 rounded-full bg-foreground/15 dark:bg-white/20" />
-              <span className="h-2.5 w-2.5 rounded-full bg-foreground/15 dark:bg-white/20" />
+              <span className="h-2.5 w-2.5 rounded-full bg-foreground/15" />
+              <span className="h-2.5 w-2.5 rounded-full bg-foreground/15" />
+              <span className="h-2.5 w-2.5 rounded-full bg-foreground/15" />
             </div>
             <span className="truncate font-mono text-[11px] text-muted-foreground">
               {title}

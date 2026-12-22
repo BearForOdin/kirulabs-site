@@ -85,7 +85,7 @@ export default function Home() {
               Launch Faster, Operate Smarter with AI
             </h1>
             <p className="animate-headline-2 text-[15px] sm:text-lg text-muted-foreground max-w-[44ch] mx-auto leading-relaxed text-balance">
-              We scope it, build it, and hand it over. No clutter, no pilots that go nowhere.
+              We scope it, build it, and hand it over.
             </p>
             <div className="animate-headline-2 pt-2 flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-3 max-w-sm sm:max-w-none mx-auto">
               <Link

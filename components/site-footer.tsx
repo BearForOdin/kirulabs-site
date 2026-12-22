@@ -48,10 +48,10 @@ export function SiteFooter() {
               <img
                 src="/kiru-logo.png"
                 alt=""
-                width={28}
-                height={28}
+                width={30}
+                height={30}
                 decoding="async"
-                className="h-7 w-7 object-contain dark:invert"
+                className="h-7 w-7 object-contain"
               />
               <span
                 translate="no"

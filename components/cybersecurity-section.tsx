@@ -126,16 +126,11 @@ function WireframeMeshCanvas({ scanning }: { scanning: boolean }) {
 
       ctx.clearRect(0, 0, w, h)
 
-      const isDark = document.documentElement.classList.contains('dark')
       const speed = scanningRef.current ? 0.055 : 0.018
       phase += speed
 
-      const gridColor = isDark
-        ? 'rgba(250, 250, 250, 0.13)'
-        : 'rgba(9, 9, 11, 0.12)'
-      const waveAccent = isDark
-        ? 'rgba(192, 132, 252, 0.42)'
-        : 'rgba(147, 51, 234, 0.34)'
+      const gridColor = 'rgba(9, 9, 11, 0.12)'
+      const waveAccent = 'rgba(147, 51, 234, 0.34)'
 
       const padX = w * 0.08
       const padY = h * 0.12
@@ -203,15 +198,13 @@ function WireframeMeshCanvas({ scanning }: { scanning: boolean }) {
 
         ctx.beginPath()
         ctx.arc(focusPt.x, focusPt.y, 16 * pulse, 0, Math.PI * 2)
-        ctx.strokeStyle = isDark
-          ? 'rgba(192, 132, 252, 0.35)'
-          : 'rgba(147, 51, 234, 0.32)'
+        ctx.strokeStyle = 'rgba(147, 51, 234, 0.32)'
         ctx.lineWidth = 1
         ctx.stroke()
 
         ctx.beginPath()
         ctx.arc(focusPt.x, focusPt.y, 4, 0, Math.PI * 2)
-        ctx.fillStyle = isDark ? '#c084fc' : '#9333ea'
+        ctx.fillStyle = '#9333ea'
         ctx.fill()
       }
 

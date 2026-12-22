@@ -242,14 +242,14 @@ export function HeroFlowWindow() {
           {/* Central KiruLabs Hub */}
           <div
             ref={hubRef}
-            className="relative flex h-14 w-14 xl:h-16 xl:w-16 items-center justify-center rounded-2xl bg-foreground text-background shadow-lg ring-8 ring-[var(--surface-window)]"
+            className="relative flex h-14 w-14 xl:h-16 xl:w-16 items-center justify-center rounded-full shadow-lg ring-8 ring-[var(--surface-window)] overflow-hidden"
           >
             <img
-              src="/kiru-logo.png"
+              src="/kiru-logo-dark.png"
               alt="KiruLabs"
-              width={32}
-              height={32}
-              className="h-7 w-7 xl:h-8 xl:w-8 object-contain invert dark:invert-0"
+              width={64}
+              height={64}
+              className="h-full w-full object-contain"
             />
           </div>
 
@@ -301,13 +301,13 @@ export function HeroFlowWindow() {
 
         <div className="flex items-center gap-3">
           <div className="h-px flex-1 bg-border" />
-          <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-foreground text-background shadow-md">
+          <div className="flex h-12 w-12 items-center justify-center rounded-full shadow-md overflow-hidden">
             <img
-              src="/kiru-logo.png"
+              src="/kiru-logo-dark.png"
               alt="KiruLabs"
-              width={24}
-              height={24}
-              className="h-6 w-6 object-contain invert dark:invert-0"
+              width={48}
+              height={48}
+              className="h-full w-full object-contain"
             />
           </div>
           <div className="h-px flex-1 bg-border" />

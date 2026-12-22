@@ -22,12 +22,9 @@ export function SystemsMarquee() {
     <div className="macos-card overflow-hidden grid grid-cols-1 md:grid-cols-[240px_1fr] lg:grid-cols-[260px_1fr]">
       {/* Static left summary cell */}
       <div className="bg-secondary/70 border-b md:border-b-0 md:border-r border-border p-5 sm:p-6 lg:p-7 flex flex-col justify-center">
-        <div className="text-2xl font-semibold tracking-tight text-foreground tabular-nums">
-          4 live products
+        <div className="text-xl sm:text-2xl font-semibold tracking-tight text-foreground">
+          Quality Products
         </div>
-        <p className="mt-1.5 text-sm text-muted-foreground leading-relaxed">
-          Shipped end to end, from scoping call to handover in Ghana and beyond.
-        </p>
       </div>
 
       {/* Dual counter-scrolling rails with soft edge fade masks */}

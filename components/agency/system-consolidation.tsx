@@ -68,13 +68,13 @@ export function SystemConsolidation() {
         {/* Central KiruLabs Hub */}
         <div className="flex items-center justify-center relative z-10">
           <div className="flex h-24 w-24 items-center justify-center rounded-full border border-border-strong bg-background/80">
-            <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-foreground text-background shadow-md">
+            <div className="flex h-14 w-14 items-center justify-center rounded-full shadow-md overflow-hidden">
               <img
-                src="/kiru-logo.png"
+                src="/kiru-logo-dark.png"
                 alt="KiruLabs Core"
-                width={28}
-                height={28}
-                className="h-7 w-7 object-contain invert dark:invert-0"
+                width={56}
+                height={56}
+                className="h-full w-full object-contain"
               />
             </div>
           </div>
@@ -135,13 +135,13 @@ export function SystemConsolidation() {
         </div>
         <div className="flex items-center gap-3">
           <div className="h-px flex-1 bg-border" />
-          <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-foreground text-background">
+          <div className="flex h-11 w-11 items-center justify-center rounded-full shadow-sm overflow-hidden">
             <img
-              src="/kiru-logo.png"
+              src="/kiru-logo-dark.png"
               alt="KiruLabs"
-              width={22}
-              height={22}
-              className="h-5 w-5 object-contain invert dark:invert-0"
+              width={44}
+              height={44}
+              className="h-full w-full object-contain"
             />
           </div>
           <div className="h-px flex-1 bg-border" />

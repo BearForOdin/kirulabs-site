@@ -42,7 +42,6 @@ uniform sampler2D uMouthFv;
 uniform sampler2D uExprBlink;
 
 uniform vec2 uResolution;
-uniform float uDarkMode;
 uniform float uBreath;
 uniform float uHeadYaw;
 uniform float uHeadPitch;
@@ -85,24 +84,14 @@ vec3 renderKiruLabsBackdrop(vec2 uv) {
   float dist = length(centered * vec2(1.04, 0.92));
   float halo = exp(-dist * dist * 3.0);
 
-  // Dark mode: deep KiruLabs obsidian + subtle purple studio glow
-  vec3 darkOuter = vec3(0.035, 0.035, 0.042);
-  vec3 darkInner = vec3(0.088, 0.082, 0.112);
-  vec3 darkBg = mix(darkInner, darkOuter, smoothstep(0.06, 0.88, dist));
-  darkBg += halo * (
-    vec3(0.28, 0.12, 0.44) * uSpeakingGlow * 0.55 +
-    vec3(0.10, 0.22, 0.28) * uListeningGlow * 0.45 +
-    vec3(0.03, 0.02, 0.05) * (0.5 + 0.5 * uBreath)
-  );
-
-  // Light mode: clean KiruLabs studio zinc/white + soft purple aura
+  // Clean KiruLabs studio zinc/white + soft purple aura
   vec3 lightOuter = vec3(0.945, 0.945, 0.955);
   vec3 lightInner = vec3(0.992, 0.990, 0.998);
   vec3 lightBg = mix(lightInner, lightOuter, smoothstep(0.08, 0.92, dist));
   lightBg = mix(lightBg, vec3(0.86, 0.78, 0.98), halo * uSpeakingGlow * 0.35);
   lightBg = mix(lightBg, vec3(0.80, 0.93, 0.92), halo * uListeningGlow * 0.32);
 
-  return mix(lightBg, darkBg, uDarkMode);
+  return lightBg;
 }
 
 vec4 samplePatch(sampler2D tex, vec2 uv, vec4 rect) {
@@ -187,12 +176,10 @@ void main() {
   col *= lightShift;
 
   vec3 studioBg = renderKiruLabsBackdrop(vUv);
-  float edgeRim = smoothstep(0.12, 0.92, basePortrait.a) * (1.0 - smoothstep(0.72, 1.0, basePortrait.a));
-  col += vec3(0.14, 0.08, 0.22) * edgeRim * uDarkMode * (0.45 + 0.55 * uSpeakingGlow);
 
   vec3 finalCol = mix(studioBg, col, basePortrait.a);
   vec2 vigUv = vUv - 0.5;
-  finalCol *= (1.0 - dot(vigUv, vigUv) * mix(0.06, 0.30, uDarkMode));
+  finalCol *= (1.0 - dot(vigUv, vigUv) * 0.06);
 
   fragColor = vec4(clamp(finalCol, 0.0, 1.0), 1.0);
 }
@@ -356,7 +343,6 @@ export function KasaFaceCanvas({
       uMouthFv: gl.getUniformLocation(program, 'uMouthFv'),
       uExprBlink: gl.getUniformLocation(program, 'uExprBlink'),
       uResolution: gl.getUniformLocation(program, 'uResolution'),
-      uDarkMode: gl.getUniformLocation(program, 'uDarkMode'),
       uBreath: gl.getUniformLocation(program, 'uBreath'),
       uHeadYaw: gl.getUniformLocation(program, 'uHeadYaw'),
       uHeadPitch: gl.getUniformLocation(program, 'uHeadPitch'),
@@ -401,7 +387,6 @@ export function KasaFaceCanvas({
     const motionEngine = new KasaMotionEngine()
     let speakingGlow = 0
     let listeningGlow = 0
-    let darkBlend = document.documentElement.classList.contains('dark') ? 1 : 0
     let rafId = 0
     let lastTs = performance.now()
 
@@ -457,8 +442,6 @@ export function KasaFaceCanvas({
         speechAmp,
       })
 
-      const targetDark = document.documentElement.classList.contains('dark') ? 1 : 0
-      darkBlend = damp(darkBlend, targetDark, 6, dt)
       speakingGlow = damp(speakingGlow, isSpeaking ? 0.55 + speechAmp * 0.45 : 0, 3.5, dt)
       listeningGlow = damp(listeningGlow, state === 'listening' ? 0.7 : 0, 4, dt)
 
@@ -474,7 +457,6 @@ export function KasaFaceCanvas({
       gl.activeTexture(gl.TEXTURE6); gl.bindTexture(gl.TEXTURE_2D, loaded.blink.tex); gl.uniform1i(u.uExprBlink, 6)
 
       gl.uniform2f(u.uResolution, canvas.width, canvas.height)
-      gl.uniform1f(u.uDarkMode, darkBlend)
       gl.uniform1f(u.uBreath, motion.breath)
       gl.uniform1f(u.uHeadYaw, motion.yaw)
       gl.uniform1f(u.uHeadPitch, motion.pitch)

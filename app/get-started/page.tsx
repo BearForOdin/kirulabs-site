@@ -150,9 +150,9 @@ export default function GetStartedPage() {
                   <div className="macos-titlebar">
                     <div className="flex items-center gap-3">
                       <div className="flex items-center gap-1.5" aria-hidden="true">
-                        <span className="h-2.5 w-2.5 rounded-full bg-foreground/15 dark:bg-white/20" />
-                        <span className="h-2.5 w-2.5 rounded-full bg-foreground/15 dark:bg-white/20" />
-                        <span className="h-2.5 w-2.5 rounded-full bg-foreground/15 dark:bg-white/20" />
+                        <span className="h-2.5 w-2.5 rounded-full bg-foreground/15" />
+                        <span className="h-2.5 w-2.5 rounded-full bg-foreground/15" />
+                        <span className="h-2.5 w-2.5 rounded-full bg-foreground/15" />
                       </div>
                       <span className="font-mono text-[11px] text-muted-foreground">
                         kirulabs — project-inquiry
