@@ -45,16 +45,22 @@ export function SiteNavbar() {
         <Link
           href="/"
           aria-label="KiruLabs home"
-          className="inline-flex items-center shrink-0 group"
+          className="inline-flex items-center gap-2 sm:gap-2.5 shrink-0 group"
         >
           <img
-            src="/kirulabs-wordmark-light.png"
-            alt="KiruLabs"
-            width={413}
-            height={128}
+            src="/kiru-logo.png"
+            alt=""
+            width={30}
+            height={30}
             decoding="async"
-            className="h-7 sm:h-8 w-auto object-contain transition-opacity duration-200 group-hover:opacity-75"
+            className="h-6 w-6 sm:h-7 sm:w-7 object-contain transition-opacity duration-200 group-hover:opacity-75"
           />
+          <span
+            translate="no"
+            className="text-[11px] min-[380px]:text-xs sm:text-[13px] font-light tracking-[0.22em] min-[380px]:tracking-[0.35em] text-foreground"
+          >
+            KIRULABS
+          </span>
         </Link>
 
         {/* Desktop links + Schedule CTA + Kasa AI */}

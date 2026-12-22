@@ -255,13 +255,13 @@ export function SystemConsolidation() {
 
         <div className="flex items-center justify-center relative z-10">
           <div className="flex h-24 w-24 items-center justify-center rounded-full border border-border-strong bg-background/80">
-            <div className="flex h-14 w-14 items-center justify-center rounded-full shadow-md overflow-hidden">
+            <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-foreground text-background shadow-md">
               <img
-                src="/kiru-logo-dark.png"
+                src="/kiru-logo.png"
                 alt="KiruLabs Core"
-                width={56}
-                height={56}
-                className="h-full w-full object-contain"
+                width={28}
+                height={28}
+                className="h-7 w-7 object-contain invert"
               />
             </div>
           </div>
@@ -395,13 +395,13 @@ export function SystemConsolidation() {
             ref={tabHubRef}
             className="flex h-20 w-20 items-center justify-center rounded-full border border-border-strong bg-background/85 shadow-sm"
           >
-            <div className="flex h-12 w-12 items-center justify-center rounded-full shadow-md overflow-hidden">
+            <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-foreground text-background shadow-md">
               <img
-                src="/kiru-logo-dark.png"
+                src="/kiru-logo.png"
                 alt="KiruLabs Core"
-                width={48}
-                height={48}
-                className="h-full w-full object-contain"
+                width={24}
+                height={24}
+                className="h-6 w-6 object-contain invert"
               />
             </div>
           </div>
@@ -507,14 +507,14 @@ export function SystemConsolidation() {
         <div className="relative z-10 flex items-center gap-3 my-4">
           <div
             ref={mobHubRef}
-            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-border-strong bg-background/90 p-0.5 shadow-sm"
+            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-foreground text-background shadow-sm ring-4 ring-[var(--surface-window)]"
           >
             <img
-              src="/kiru-logo-dark.png"
+              src="/kiru-logo.png"
               alt="KiruLabs"
-              width={40}
-              height={40}
-              className="h-full w-full rounded-full object-contain"
+              width={22}
+              height={22}
+              className="h-5 w-5 object-contain invert"
             />
           </div>
           <div className="text-xs font-medium text-foreground">

@@ -440,14 +440,14 @@ export function HeroFlowWindow() {
 
           <div
             ref={deskHubRef}
-            className="relative flex h-14 w-14 xl:h-16 xl:w-16 items-center justify-center rounded-full shadow-lg ring-8 ring-[var(--surface-window)] overflow-hidden"
+            className="relative flex h-14 w-14 xl:h-16 xl:w-16 items-center justify-center rounded-2xl bg-foreground text-background shadow-lg ring-8 ring-[var(--surface-window)]"
           >
             <img
-              src="/kiru-logo-dark.png"
+              src="/kiru-logo.png"
               alt="KiruLabs"
-              width={64}
-              height={64}
-              className="h-full w-full object-contain"
+              width={32}
+              height={32}
+              className="h-7 w-7 xl:h-8 xl:w-8 object-contain invert"
             />
           </div>
 
@@ -558,14 +558,14 @@ export function HeroFlowWindow() {
         <div className="relative z-10 flex justify-center my-9">
           <div
             ref={tabHubRef}
-            className="flex h-14 w-14 items-center justify-center rounded-full shadow-lg ring-8 ring-[var(--surface-window)] overflow-hidden"
+            className="flex h-14 w-14 items-center justify-center rounded-2xl bg-foreground text-background shadow-lg ring-8 ring-[var(--surface-window)]"
           >
             <img
-              src="/kiru-logo-dark.png"
+              src="/kiru-logo.png"
               alt="KiruLabs"
-              width={56}
-              height={56}
-              className="h-full w-full object-contain"
+              width={28}
+              height={28}
+              className="h-7 w-7 object-contain invert"
             />
           </div>
         </div>
@@ -668,14 +668,14 @@ export function HeroFlowWindow() {
         <div className="relative z-10 flex items-center gap-3 my-4">
           <div
             ref={mobHubRef}
-            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full shadow-md ring-4 ring-[var(--surface-window)] overflow-hidden"
+            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-foreground text-background shadow-md ring-4 ring-[var(--surface-window)]"
           >
             <img
-              src="/kiru-logo-dark.png"
+              src="/kiru-logo.png"
               alt="KiruLabs"
-              width={44}
-              height={44}
-              className="h-full w-full object-contain"
+              width={22}
+              height={22}
+              className="h-5 w-5 object-contain invert"
             />
           </div>
           <div className="text-xs font-medium text-foreground">

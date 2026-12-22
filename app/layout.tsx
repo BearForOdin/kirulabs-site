@@ -11,13 +11,9 @@ export const metadata: Metadata = {
   description:
     'KiruLabs scopes, builds, and hands over custom AI systems, intelligent agents, web platforms, cybersecurity audits, and motion ads.',
   icons: {
-    icon: [
-      { url: '/favicon.png?v=3', type: 'image/png' },
-      { url: '/icon-light-32x32.png?v=3', media: '(prefers-color-scheme: light)', type: 'image/png' },
-      { url: '/icon-dark-32x32.png?v=3', media: '(prefers-color-scheme: dark)', type: 'image/png' },
-    ],
-    shortcut: '/favicon.png?v=3',
-    apple: '/apple-icon.png?v=3',
+    icon: [{ url: '/favicon.png?v=4', type: 'image/png' }],
+    shortcut: '/favicon.png?v=4',
+    apple: '/apple-icon.png?v=4',
   },
 }
 

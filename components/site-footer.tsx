@@ -43,16 +43,22 @@ export function SiteFooter() {
             <Link
               href="/"
               aria-label="KiruLabs home"
-              className="inline-flex items-center"
+              className="inline-flex items-center gap-2.5"
             >
               <img
-                src="/kirulabs-wordmark-light.png"
-                alt="KiruLabs"
-                width={413}
-                height={128}
+                src="/kiru-logo.png"
+                alt=""
+                width={28}
+                height={28}
                 decoding="async"
-                className="h-7 w-auto object-contain"
+                className="h-7 w-7 object-contain"
               />
+              <span
+                translate="no"
+                className="text-xs font-light tracking-[0.35em] text-foreground"
+              >
+                KIRULABS
+              </span>
             </Link>
             <p className="text-sm text-muted-foreground max-w-[28ch] leading-relaxed">
               We scope, build, and hand over AI systems and software built to run.
