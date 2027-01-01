@@ -112,7 +112,7 @@ priv fn Swarm.clear_spot(s: Swarm, x: f32, y: f32, dx: f32, dy: f32) -> (f32, f3
     if !s.blocked(x + dx, y + dy, CLEAR) { return (x + dx, y + dy) }
     let ox = [1.0f32, 0.0, 1.0, -1.0, -1.0, 0.0, 0.7, -0.7]
     let oy = [0.0f32, 1.0, 1.0, 0.0, 1.0, -1.0, -0.7, -0.7]
-    for step in 1u64..5u64 {
+    for step in 1u64..9u64 {
         let r = 60.0 + step.to_f32() * 40.0
         for k in 0u64..8u64 {
             let tx = x + ox[k] * r

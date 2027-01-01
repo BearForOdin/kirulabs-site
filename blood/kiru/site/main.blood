@@ -7,11 +7,23 @@ priv fn head_tags() -> Vec<web.Head.Tag> {
     more.push(web.Head.Tag.link("preconnect", "https://fonts.googleapis.com"))
     let gs = web.Head.Tag.link("preconnect", "https://fonts.gstatic.com")
     more.push(web.Head.Tag.attr(move gs, "crossorigin", ""))
-    more.push(web.Head.Tag.link("stylesheet", "https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700&family=DM+Sans:opsz,wght@9..40,400;9..40,500&family=DM+Mono:wght@400;500&display=swap"))
+    more.push(web.Head.Tag.link("stylesheet", "https://fonts.googleapis.com/css2?family=Anton&family=DM+Sans:opsz,wght@9..40,400;9..40,500&family=DM+Mono:wght@400;500&display=swap"))
     more.push(web.Head.Tag {
         kind: "script",
         attrs: [("type", "application/ld+json")],
         body: "{\"@context\":\"https://schema.org\",\"@type\":\"Organization\",\"name\":\"KiruLabs\",\"url\":\"https://kirulabs.vercel.app\",\"email\":\"team@kirulabs.com\",\"legalName\":\"Dekiru Company Limited\"}",
+    })
+    // Space background + warp transition, shared with the Next.js pages (kirulabs-site/public/kl-space.js).
+    // The inline part hides content before first paint when the page was reached through a warp.
+    more.push(web.Head.Tag {
+        kind: "script",
+        attrs: [],
+        body: "(function(){try{var S=sessionStorage,d=document.documentElement,go=0,h=S.getItem('kl-portal');if(h){var o=JSON.parse(h);if(o.to==location.pathname)if(Math.max(0,8e3-Date.now()+o.t))go=1}if(!S.getItem('kl-seen'))go=1;if(go)if(!matchMedia('(prefers-reduced-motion: reduce)').matches){var s=document.createElement('style');s.textContent='html.kl-arrive{background:#05061a radial-gradient(circle at 50% 50%,#44184a 0%,#26143f 9%,#10102e 30%,#05061a 73%) fixed!important}html.kl-arrive body{background:transparent!important}html.kl-arrive body'+String.fromCharCode(62)+'*:not(#kl-portal){visibility:hidden!important}';document.head.appendChild(s);d.classList.add('kl-arrive');setTimeout(function(){d.classList.remove('kl-arrive')},6e3)}}catch(e){}})()",
+    })
+    more.push(web.Head.Tag {
+        kind: "script",
+        attrs: [("src", "/kl-space.js"), ("defer", "")],
+        body: "",
     })
     more
 }

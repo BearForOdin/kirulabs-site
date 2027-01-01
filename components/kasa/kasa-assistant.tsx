@@ -658,7 +658,7 @@ export function KasaAssistant() {
               data-lk-ignore
               role="dialog"
               aria-label="Kasa, the KiruLabs assistant"
-              className="fixed inset-x-2 sm:inset-x-auto top-[4.75rem] bottom-[108px] sm:top-auto sm:right-6 lg:right-10 z-[70] flex flex-col sm:w-[400px] md:w-[430px] sm:h-[min(600px,calc(100dvh-13rem))] rounded-3xl border border-border/80 bg-background/95 backdrop-blur-xl shadow-2xl overflow-hidden animate-reveal-up"
+              className="fixed inset-x-2 sm:inset-x-auto top-[4.75rem] bottom-[108px] sm:top-auto sm:right-6 lg:right-10 z-[70] flex flex-col sm:w-[400px] md:w-[430px] sm:h-[min(600px,calc(100dvh-13rem))] rounded-[18px] border border-[rgba(91,231,212,0.35)] bg-[rgba(20,25,72,0.94)] backdrop-blur-[14px] shadow-[0_30px_80px_-30px_rgba(0,0,0,0.8)] overflow-hidden animate-reveal-up"
             >
               {/* Clean Portrait Stage with Floating Minimal Controls */}
               <div className="relative shrink-0 h-[38%] min-h-[160px] max-h-[260px] sm:max-h-none sm:h-[265px] md:h-[290px] w-full overflow-hidden bg-secondary/25">
@@ -720,11 +720,11 @@ export function KasaAssistant() {
                 </div>
 
                 {/* Soft Bottom Blend into Workspace */}
-                <div className="pointer-events-none absolute inset-x-0 bottom-0 h-10 bg-gradient-to-t from-background to-transparent" />
+                <div className="pointer-events-none absolute inset-x-0 bottom-0 h-10 bg-gradient-to-t from-[#141948] to-transparent" />
               </div>
 
               {/* Clean Scrollbar-Free Conversation Workspace */}
-              <div className="flex-1 min-h-0 overflow-y-auto overflow-x-hidden no-scrollbar px-4 sm:px-5 pt-2 pb-3 space-y-2.5 text-sm">
+              <div className="flex-1 min-h-0 overflow-y-auto overflow-x-hidden no-scrollbar px-4 sm:px-5 pt-2 pb-3 space-y-2.5 text-[15px]">
                 {messages.map((msg) => (
                   <div
                     key={msg.id}
@@ -733,10 +733,10 @@ export function KasaAssistant() {
                     }`}
                   >
                     <div
-                      className={`max-w-[88%] rounded-2xl px-3.5 py-2 leading-relaxed ${
+                      className={`max-w-[88%] rounded-[14px] px-3.5 py-2.5 leading-relaxed ${
                         msg.role === 'user'
-                          ? 'bg-foreground text-background'
-                          : 'bg-secondary/55 text-foreground'
+                          ? 'bg-[rgba(255,138,61,0.16)] border border-[rgba(255,138,61,0.3)] rounded-br-[4px] text-foreground'
+                          : 'bg-[rgba(91,231,212,0.1)] border border-[rgba(91,231,212,0.22)] rounded-bl-[4px] text-foreground'
                       }`}
                     >
                       {msg.content}
@@ -746,7 +746,7 @@ export function KasaAssistant() {
 
                 {interimText && (
                   <div className="flex justify-end">
-                    <div className="max-w-[88%] rounded-2xl px-3.5 py-2 bg-secondary/40 text-muted-foreground italic">
+                    <div className="max-w-[88%] rounded-[14px] px-3.5 py-2.5 border border-[rgba(255,138,61,0.2)] text-muted-foreground italic">
                       {interimText}…
                     </div>
                   </div>
@@ -754,7 +754,7 @@ export function KasaAssistant() {
 
                 {callState === 'thinking' && (
                   <div className="flex justify-start">
-                    <div className="rounded-2xl px-3.5 py-2 bg-secondary/55 text-muted-foreground font-mono text-xs">
+                    <div className="rounded-[14px] px-3.5 py-2.5 border border-[rgba(91,231,212,0.22)] text-muted-foreground font-mono text-xs">
                       Thinking…
                     </div>
                   </div>
@@ -765,13 +765,13 @@ export function KasaAssistant() {
 
               {/* Minimal Starter Chips (Only before user's first question) */}
               {messages.length <= 1 && (
-                <div className="shrink-0 px-4 sm:px-5 pb-2.5 flex flex-wrap gap-1.5">
+                <div className="shrink-0 px-4 sm:px-5 pb-3 flex flex-wrap gap-2">
                   {QUICK_PROMPTS.map((q) => (
                     <button
                       key={q}
                       type="button"
                       onClick={() => void sendMessage(q)}
-                      className="rounded-full bg-secondary/55 px-3 py-1.5 text-xs text-muted-foreground hover:bg-foreground hover:text-background transition-colors cursor-pointer"
+                      className="kl-chip"
                     >
                       {q}
                     </button>
@@ -782,7 +782,7 @@ export function KasaAssistant() {
               {/* Clean Minimal Input Bar */}
               <form
                 onSubmit={handleSubmit}
-                className="shrink-0 flex items-center gap-2 px-3.5 sm:px-4 pb-3.5 pt-2 bg-background"
+                className="shrink-0 flex items-center gap-2 p-3 border-t border-[var(--line)]"
               >
                 {speechSupported && (
                   <button
@@ -797,10 +797,10 @@ export function KasaAssistant() {
                     }}
                     aria-label={micActive ? 'Stop listening' : 'Speak to Kasa'}
                     title={micActive ? 'Stop listening' : 'Press to speak'}
-                    className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full transition-all cursor-pointer ${
+                    className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-full transition-all cursor-pointer ${
                       micActive
                         ? 'bg-[#ff8a3d] text-[#1a1030] shadow-[0_0_16px_rgba(255,138,61,0.5)]'
-                        : 'bg-secondary/70 text-foreground hover:bg-secondary'
+                        : 'border border-[var(--line)] text-foreground hover:border-[var(--bot)]'
                     }`}
                   >
                     {micActive ? <MicOff size={16} /> : <Mic size={16} />}
@@ -815,14 +815,14 @@ export function KasaAssistant() {
                   value={draft}
                   onChange={(e) => setDraft(e.target.value)}
                   placeholder={micActive ? 'Listening…' : 'Ask about KiruLabs…'}
-                  className="flex-1 min-w-0 h-10 px-4 rounded-full bg-secondary/55 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-1 focus:ring-foreground/30"
+                  className="flex-1 min-w-0 h-11 px-4 rounded-full border border-[var(--line)] bg-[rgba(14,18,56,0.7)] text-base text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-[var(--bot)]"
                 />
 
                 <button
                   type="submit"
                   disabled={!draft.trim() || callState === 'thinking'}
                   aria-label="Send message"
-                  className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-foreground text-background hover:bg-foreground/90 disabled:opacity-35 transition-all cursor-pointer"
+                  className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[linear-gradient(100deg,var(--sun-2),var(--sun))] text-[#1a1030] disabled:opacity-35 transition-all cursor-pointer"
                 >
                   <ArrowUp size={16} />
                 </button>

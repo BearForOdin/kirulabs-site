@@ -116,15 +116,14 @@
       radial-gradient(1px 1px at 90% 76%, rgba(238, 240, 255, 0.3), transparent 60%);
   }
 
+  /* Anton: tall, narrow capitals. It has one weight, so headings stay at 400 (no fake bold). */
   h1,
-  h2 {
-    font-family: var(--font-heading);
-    letter-spacing: -0.03em;
-  }
-
+  h2,
   h3 {
     font-family: var(--font-heading);
-    letter-spacing: -0.02em;
+    font-weight: 400;
+    text-transform: uppercase;
+    letter-spacing: 0.01em;
   }
 
   a,
@@ -580,22 +579,4 @@ button[type='submit'].bg-foreground {
   box-shadow: inset 0 0 0 1px var(--bot) !important;
 }
 
-/* The mark is black on transparent; show it white on the dark page. */
-.kl-mark {
-  filter: invert(1);
-}
-
-/* The retro horizon grid from the home page hero, as a quiet page backdrop. */
-.kl-horizon {
-  position: absolute;
-  inset: auto 0 0 0;
-  height: 180px;
-  pointer-events: none;
-  background:
-    linear-gradient(to top, rgba(14, 18, 56, 0) 0%, var(--night) 100%),
-    repeating-linear-gradient(90deg, rgba(91, 231, 212, 0.16) 0 1px, transparent 1px 64px),
-    repeating-linear-gradient(0deg, rgba(255, 138, 61, 0.14) 0 1px, transparent 1px 40px);
-  transform: perspective(300px) rotateX(58deg);
-  transform-origin: bottom;
-  opacity: 0.55;
-}
+/* .kl-mark, .kl-horizon and the rest of the shared page kit live in app/kiru-ui.css. */

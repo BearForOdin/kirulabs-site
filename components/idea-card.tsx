@@ -1,74 +1,38 @@
-'use client'
-
 import React from 'react'
 import Link from 'next/link'
-import { ArrowUpRight } from 'lucide-react'
 
 interface IdeaCardProps {
-  id: string | number
+  id: string
+  num: number
   title: string
-  subtitle?: string
+  subtitle: string
   description: string
-  category?: string
+  category: string
   externalUrl?: string
-  externalLabel?: string
-  icon: React.ReactNode
 }
 
-export function IdeaCard({
-  id,
-  title,
-  category,
-  description,
-  externalUrl,
-  externalLabel,
-  icon,
-}: IdeaCardProps) {
+/** The product plate, identical to the cards on the home page. */
+export function IdeaCard({ id, num, title, subtitle, description, category, externalUrl }: IdeaCardProps) {
+  const isVideo = !!externalUrl && /youtu\.?be/.test(externalUrl)
   return (
-    <article className="macos-card macos-card-interactive group flex flex-col justify-between h-full p-6 sm:p-7">
-      <div className="space-y-4">
-        <div className="flex items-center justify-between gap-3">
-          <div className="w-10 h-10 rounded-xl bg-secondary border border-border flex items-center justify-center text-foreground">
-            {icon}
-          </div>
-          {category && (
-            <span className="text-xs text-muted-foreground font-medium">
-              {category}
-            </span>
-          )}
-        </div>
-
-        <h3 className="text-xl font-semibold text-foreground tracking-[-0.02em]">
-          {title}
-        </h3>
-
-        <p className="text-muted-foreground text-sm leading-relaxed">
-          {description}
-        </p>
+    <li className="kl-card kl-card--link h-full">
+      <div className="kl-card__top">
+        <span className="kl-card__num">{String(num).padStart(2, '0')}</span>
+        <span className="kl-card__status">{category}</span>
       </div>
-
-      <div className="pt-5 mt-6 border-t border-border flex items-center justify-between gap-3">
-        <Link
-          href={`/ideas/${id}`}
-          className="inline-flex items-center min-h-[44px] text-sm font-medium text-foreground hover:opacity-75 transition-opacity"
-        >
-          <span>View details</span>
-        </Link>
-
+      <h3 className="kl-card__name">{title}</h3>
+      <p className="kl-card__line">{subtitle}</p>
+      <p className="kl-card__body">{description}</p>
+      <div className="kl-card__links">
         {externalUrl && (
-          <a
-            href={externalUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex items-center gap-1.5 rounded-full border border-border bg-secondary px-3.5 min-h-[36px] text-xs font-medium text-foreground hover:bg-foreground hover:text-background transition-colors duration-200"
-          >
-            <span>
-              {externalLabel || externalUrl.replace(/^https?:\/\/(www\.)?/, '')}
-            </span>
-            <ArrowUpRight size={12} aria-hidden="true" />
+          <a href={externalUrl} target="_blank" rel="noopener noreferrer" className="kl-card__cta">
+            {isVideo ? 'Watch the demo' : `Visit ${title}`}
           </a>
         )}
+        <Link href={`/ideas/${id}`} className="kl-card__more">
+          Details
+        </Link>
       </div>
-    </article>
+    </li>
   )
 }

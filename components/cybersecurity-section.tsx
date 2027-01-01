@@ -2,14 +2,7 @@
 
 import React, { useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
-import { Button } from '@/components/ui/button'
-import {
-  AlertTriangle,
-  CheckCircle2,
-  Loader2,
-  Radar,
-  ShieldCheck,
-} from 'lucide-react'
+import { AlertTriangle, CheckCircle2, Loader2, Radar } from 'lucide-react'
 
 interface SecurityCheckItem {
   id: string
@@ -30,45 +23,45 @@ interface SecurityCheckResult {
 const AMBIENT_SCENES = [
   {
     target: 'app.yourbusiness.com',
-    stage: 'TLS & Headers',
+    stage: 'TLS and headers',
     status: 'CHECKING',
     findings: [
       { key: 'TLS 1.3', val: 'Verified', ok: true },
-      { key: 'CSP Policy', val: 'Missing', ok: false },
+      { key: 'CSP policy', val: 'Missing', ok: false },
       { key: 'Clickjacking', val: 'Protected', ok: true },
     ],
   },
   {
     target: 'api.yourbusiness.com',
-    stage: 'API & Auth Guard',
+    stage: 'API and auth guard',
     status: 'ANALYZING',
     findings: [
-      { key: 'Rate Limit', val: 'Active', ok: true },
-      { key: 'CORS Scope', val: 'Too Broad', ok: false },
-      { key: 'Token Expiry', val: 'Enforced', ok: true },
+      { key: 'Rate limit', val: 'Active', ok: true },
+      { key: 'CORS scope', val: 'Too broad', ok: false },
+      { key: 'Token expiry', val: 'Enforced', ok: true },
     ],
   },
   {
     target: 'portal.yourbusiness.com',
-    stage: 'Cloud Exposure',
+    stage: 'Cloud exposure',
     status: 'HARDENED',
     findings: [
-      { key: 'Public Ports', val: '443 Only', ok: true },
-      { key: 'HSTS Strict', val: 'Enabled', ok: true },
-      { key: 'MIME Guard', val: 'nosniff', ok: true },
+      { key: 'Public ports', val: '443 only', ok: true },
+      { key: 'HSTS strict', val: 'Enabled', ok: true },
+      { key: 'MIME guard', val: 'nosniff', ok: true },
     ],
   },
 ]
 
 const SERVICES = [
-  'Penetration Testing',
-  'Cloud & API Hardening',
-  '24/7 Threat Monitoring',
+  'Penetration testing',
+  'Cloud and API hardening',
+  '24/7 threat monitoring',
 ]
 
 /**
  * Undulating 3D wireframe mesh canvas inspired by CY·FOCUS,
- * rendered in KiruLabs' monochrome + subtle purple accent palette.
+ * in the KiruLabs night palette with a cyan scan band.
  */
 function WireframeMeshCanvas({ scanning }: { scanning: boolean }) {
   const canvasRef = useRef<HTMLCanvasElement>(null)
@@ -285,243 +278,135 @@ export function CybersecuritySection() {
   }
 
   const ambient = AMBIENT_SCENES[sceneIdx]
+  const rows = result
+    ? result.checks.map((c) => ({ key: c.label, val: c.passed ? 'Pass' : 'Gap', ok: c.passed, icon: true }))
+    : ambient.findings.map((f) => ({ ...f, icon: false }))
 
   return (
-    <div className="macos-card p-5 sm:p-8 md:p-10">
-      {/* Top Header Bar */}
-      <div className="flex items-center justify-between gap-3 pb-4 sm:pb-5 mb-5 sm:mb-6 border-b border-border">
-        <span className="inline-flex items-center gap-1.5 rounded-full bg-secondary border border-border px-3 py-1 text-xs font-mono text-foreground">
-          <span className="h-1.5 w-1.5 rounded-full bg-[var(--brand-accent)]" aria-hidden="true" />
-          Cybersecurity
-        </span>
-        <span className="text-xs font-mono text-muted-foreground">
-          Vulnerability check
-        </span>
+    <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+      {/* Left: the wireframe scan with a small readout */}
+      <div className="lg:col-span-6 order-2 lg:order-1">
+        <div className="kl-frame h-64 sm:h-72 flex items-center justify-center p-4" style={{ background: 'rgba(14, 18, 56, 0.7)' }}>
+          <WireframeMeshCanvas scanning={scanning} />
+
+          <div className="kl-card__top pointer-events-none absolute top-3 left-3.5 right-3.5">
+            <span className="inline-flex items-center gap-1.5">
+              <Radar size={12} aria-hidden="true" className={scanning ? 'text-[var(--bot)] animate-spin' : 'text-[var(--bot)]'} />
+              {scanning ? 'Active scan' : result ? 'Check complete' : ambient.stage}
+            </span>
+            <span>{scanning ? 'Probing…' : result ? `${result.latencyMs}ms` : ambient.status.toLowerCase()}</span>
+          </div>
+
+          <div
+            className="relative z-10 w-full max-w-xs p-4 space-y-2.5"
+            style={{ background: 'rgba(14, 18, 56, 0.9)', border: '1px solid var(--line)', borderRadius: 6 }}
+          >
+            <div className="kl-card__top pb-2" style={{ borderBottom: '1px solid var(--line)' }}>
+              <span className="text-foreground truncate">
+                {scanning ? domainInput.trim() : result ? result.target : ambient.target}
+              </span>
+              <span className={result ? 'kl-card__num' : 'kl-card__status'}>
+                {result ? `Grade ${result.grade}` : scanning ? 'scan' : 'live'}
+              </span>
+            </div>
+
+            {scanning ? (
+              <div className="py-2 space-y-2">
+                <div className="flex items-center gap-2 text-xs font-mono text-muted-foreground">
+                  <Loader2 size={13} className="animate-spin text-[var(--bot)]" aria-hidden="true" />
+                  <span>Inspecting TLS and security headers…</span>
+                </div>
+                <div className="h-1 w-full rounded-full overflow-hidden" style={{ background: 'var(--line)' }}>
+                  <div className="h-full w-2/3 rounded-full" style={{ background: 'var(--bot)' }} />
+                </div>
+              </div>
+            ) : (
+              <div className="space-y-1.5">
+                {rows.map((row) => (
+                  <div key={row.key} className="flex items-center justify-between gap-2 text-[12px] font-mono">
+                    <span className="text-muted-foreground truncate">{row.key}</span>
+                    <span
+                      className="inline-flex items-center gap-1 shrink-0"
+                      style={{ color: row.ok ? 'var(--bot)' : 'var(--sun)' }}
+                    >
+                      {row.icon && (row.ok ? <CheckCircle2 size={11} aria-hidden="true" /> : <AlertTriangle size={11} aria-hidden="true" />)}
+                      {row.val}
+                    </span>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        </div>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-8 items-center">
-        {/* Left: Animated 3D Warped Wireframe Mesh + Floating Diagnostic Terminal */}
-        <div className="lg:col-span-6 order-2 lg:order-1">
-          <div className="relative h-64 sm:h-72 rounded-xl border border-border overflow-hidden flex items-center justify-center p-4">
-            <WireframeMeshCanvas scanning={scanning} />
+      {/* Right: copy and the domain check */}
+      <div className="lg:col-span-6 order-1 lg:order-2">
+        <h2 className="kl-h2">Check your site now</h2>
+        <p className="kl-text">
+          Expose weak spots before they become breaches. Enter a public domain for an instant check, or book a full audit.
+        </p>
 
-            {/* Corner Telemetry Marks */}
-            <div className="pointer-events-none absolute top-3 left-3.5 right-3.5 flex items-center justify-between text-[11px] font-mono text-muted-foreground">
-              <span className="inline-flex items-center gap-1.5">
-                <Radar
-                  size={12}
-                  aria-hidden="true"
-                  className={
-                    scanning
-                      ? 'text-[var(--brand-accent)] animate-spin'
-                      : 'text-[var(--brand-accent)]'
-                  }
-                />
-                {scanning
-                  ? 'Active scan'
-                  : result
-                    ? 'Check complete'
-                    : ambient.stage}
-              </span>
-              <span>
-                {scanning
-                  ? 'Probing…'
-                  : result
-                    ? `${result.latencyMs}ms`
-                    : ambient.status.toLowerCase()}
-              </span>
-            </div>
+        <ul className="kl-list mt-6">
+          {SERVICES.map((svc) => (
+            <li key={svc}>{svc}</li>
+          ))}
+        </ul>
 
-            {/* Floating Diagnostic Terminal Card */}
-            <div className="relative z-10 w-full max-w-xs rounded-xl border border-border-strong bg-background/90 backdrop-blur-md shadow-lg p-3.5 sm:p-4 space-y-2.5">
-              <div className="flex items-center justify-between gap-2 pb-2 border-b border-border">
-                <div className="flex items-center gap-1.5 min-w-0">
-                  <span className="h-2 w-2 rounded-full bg-[var(--brand-accent)] shrink-0" aria-hidden="true" />
-                  <span className="text-[11px] font-mono font-semibold text-foreground truncate">
-                    {scanning
-                      ? domainInput.trim()
-                      : result
-                        ? result.target
-                        : ambient.target}
-                  </span>
-                </div>
-
-                {result ? (
-                  <span className="shrink-0 rounded-full bg-foreground text-background px-2 py-0.5 text-[10px] font-mono font-semibold">
-                    Grade {result.grade}
-                  </span>
-                ) : (
-                  <span className="shrink-0 text-[10px] font-mono text-[var(--brand-accent)] font-medium">
-                    {scanning ? 'Scan' : 'Live'}
-                  </span>
-                )}
-              </div>
-
+        <form onSubmit={handleRunCheck} className="mt-6 space-y-3">
+          <label htmlFor="vuln-domain" className="kl-label">
+            Quick vulnerability check
+          </label>
+          <div className="flex flex-col sm:flex-row gap-3">
+            <input
+              id="vuln-domain"
+              type="text"
+              inputMode="url"
+              autoComplete="off"
+              autoCapitalize="none"
+              spellCheck={false}
+              value={domainInput}
+              onChange={(e) => setDomainInput(e.target.value)}
+              placeholder="yourdomain.com"
+              className="kl-input flex-1 min-w-0 font-mono"
+            />
+            <button type="submit" disabled={scanning} className="kl-btn shrink-0">
               {scanning ? (
-                <div className="py-3 space-y-2">
-                  <div className="flex items-center gap-2 text-xs font-mono text-muted-foreground">
-                    <Loader2 size={13} className="animate-spin text-[var(--brand-accent)]" aria-hidden="true" />
-                    <span>Inspecting TLS &amp; security headers…</span>
-                  </div>
-                  <div className="h-1 w-full rounded-full bg-border overflow-hidden">
-                    <div className="h-full w-2/3 rounded-full bg-[var(--brand-accent)]" />
-                  </div>
-                </div>
-              ) : result ? (
-                <div className="space-y-1.5">
-                  {result.checks.map((check) => (
-                    <div
-                      key={check.id}
-                      className="flex items-center justify-between gap-2 text-[11px] font-mono"
-                    >
-                      <span className="text-muted-foreground truncate">
-                        {check.label}
-                      </span>
-                      <span
-                        className={`inline-flex items-center gap-1 shrink-0 font-semibold ${check.passed
-                          ? 'text-foreground'
-                          : 'text-[var(--brand-accent)]'
-                          }`}
-                      >
-                        {check.passed ? (
-                          <CheckCircle2 size={11} aria-hidden="true" />
-                        ) : (
-                          <AlertTriangle size={11} aria-hidden="true" />
-                        )}
-                        {check.passed ? 'Pass' : 'Gap'}
-                      </span>
-                    </div>
-                  ))}
-                </div>
+                <>
+                  <Loader2 size={15} className="animate-spin" aria-hidden="true" />
+                  Scanning…
+                </>
               ) : (
-                <div className="space-y-1.5">
-                  {ambient.findings.map((row) => (
-                    <div
-                      key={row.key}
-                      className="flex items-center justify-between gap-2 text-[11px] font-mono"
-                    >
-                      <span className="text-muted-foreground">{row.key}</span>
-                      <span
-                        className={
-                          row.ok
-                            ? 'text-foreground font-medium'
-                            : 'text-[var(--brand-accent)] font-semibold'
-                        }
-                      >
-                        {row.val}
-                      </span>
-                    </div>
-                  ))}
-                </div>
+                'Run check'
               )}
-            </div>
+            </button>
           </div>
-        </div>
 
-        {/* Right: Clean Copy, Services & Interactive Vulnerability Check Input */}
-        <div className="lg:col-span-6 order-1 lg:order-2 space-y-4">
-          <h2 className="text-2xl sm:text-3xl md:text-4xl font-medium tracking-tight text-foreground leading-tight">
-            Cybersecurity services
-          </h2>
+          {scanError && (
+            <p role="alert" className="kl-error">
+              {scanError}
+            </p>
+          )}
 
-          <p className="text-sm text-muted-foreground leading-relaxed">
-            Expose vulnerabilities before they become breaches. Run an instant security check on your site or book a full audit.
-          </p>
-
-          {/* Compact Service Pills */}
-          <div className="flex flex-wrap gap-1.5">
-            {SERVICES.map((svc) => (
-              <span
-                key={svc}
-                className="inline-flex items-center gap-1.5 rounded-full border border-border px-3 py-1 text-xs font-medium text-foreground"
-              >
-                <ShieldCheck
-                  size={12}
-                  aria-hidden="true"
-                  className="text-[var(--brand-accent)] shrink-0"
-                />
-                {svc}
+          {result && (
+            <div
+              role="status"
+              aria-live="polite"
+              className="flex flex-wrap items-center justify-between gap-3 p-4 text-[15px]"
+              style={{ border: '1px solid var(--line)', borderRadius: 6, background: 'rgba(14, 18, 56, 0.6)' }}
+            >
+              <span className="text-muted-foreground">
+                <strong className="text-foreground">Score {result.score}/100.</strong> {result.summary}
               </span>
-            ))}
-          </div>
-
-          {/* Intelligent Vulnerability Check Bar */}
-          <form onSubmit={handleRunCheck} className="space-y-2 pt-1">
-            <label
-              htmlFor="vuln-domain"
-              className="block text-xs font-medium text-muted-foreground"
-            >
-              Quick vulnerability check
-            </label>
-            <div className="flex flex-col sm:flex-row gap-2">
-              <input
-                id="vuln-domain"
-                type="text"
-                autoComplete="off"
-                autoCapitalize="none"
-                spellCheck={false}
-                value={domainInput}
-                onChange={(e) => setDomainInput(e.target.value)}
-                placeholder="yourdomain.com"
-                className="flex-1 min-w-0 min-h-[44px] px-4 rounded-full bg-secondary/50 border border-border text-foreground placeholder:text-muted-foreground focus:border-foreground focus:outline-none text-xs sm:text-sm font-mono"
-              />
-              <Button
-                type="submit"
-                disabled={scanning}
-                className="w-full sm:w-auto rounded-full bg-foreground text-background hover:opacity-90 font-medium px-5 min-h-[44px] gap-1.5 shrink-0"
+              <Link
+                href={`/get-started?idea=${encodeURIComponent(`Cybersecurity Audit (${result.target})`)}`}
+                className="kl-card__cta"
               >
-                {scanning ? (
-                  <>
-                    <Loader2 size={14} className="animate-spin" aria-hidden="true" />
-                    <span>Scanning…</span>
-                  </>
-                ) : (
-                  <span>Run check</span>
-                )}
-              </Button>
+                Fix the gaps
+              </Link>
             </div>
-
-            {scanError && (
-              <p role="alert" className="text-xs text-destructive pl-2">{scanError}</p>
-            )}
-
-            {result && (
-              <div
-                role="status"
-                aria-live="polite"
-                className="rounded-xl border border-border bg-secondary/30 px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs"
-              >
-                <span className="text-muted-foreground">
-                  <strong className="text-foreground">
-                    Score {result.score}/100:
-                  </strong>{' '}
-                  {result.summary}
-                </span>
-                <Link
-                  href={`/get-started?idea=${encodeURIComponent(`Cybersecurity Audit (${result.target})`)}`}
-                  className="font-semibold text-[var(--brand-accent)] hover:underline underline-offset-4 shrink-0"
-                >
-                  Fix gaps
-                </Link>
-              </div>
-            )}
-          </form>
-
-          {/* Primary Action */}
-          <div className="pt-1">
-            <Link
-              href="/get-started?idea=Cybersecurity%20%26%20Vulnerability%20Audit"
-              className="inline-block w-full sm:w-auto"
-            >
-              <Button
-                variant="glass"
-                className="w-full sm:w-auto rounded-full font-medium px-6 min-h-[44px]"
-              >
-                Book security audit
-              </Button>
-            </Link>
-          </div>
-        </div>
+          )}
+        </form>
       </div>
     </div>
   )

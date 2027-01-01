@@ -1,4 +1,6 @@
-/// The page content: header, hero, the three flagship products, the team, how we work, and the footer.
+/// The page content: the planet scene (header, planets, intro), then one stop per planet: the three
+/// flagship products, the team, security, and how we work (with the footer). /kl-space.js turns the
+/// stops into an orbit: scrolling flies the camera from planet to planet and each stop builds in.
 namespace kiru_home
 
 /// The official KiruLabs mark and wordmark, the same as the rest of the site (/kiru-logo.png).
@@ -24,34 +26,76 @@ priv fn out_link(mut v: web.View<Msg>, href: str, class: str, text: str) {
     }
 }
 
+/// Logo on the left; on the right the menu button (/kl-space.js opens the full-screen menu).
 priv fn draw_header(mut v: web.View<Msg>) {
     v.header(class: "top") { v =>
         v.link("/", class: "brand", label: "KiruLabs home") { v =>
             logo(mut v)
         }
-        v.nav(class: "nav", label: "Main") { v =>
-            v.link("/ideas", class: "nav__link") { v => v.text("Work") }
-            v.link("/about", class: "nav__link") { v => v.text("About") }
-            v.link("/security", class: "nav__link nav__link--wide") { v => v.text("Security") }
+        v.div(class: "nav") { v =>
             v.link("/get-started", class: "btn btn--small") { v => v.text("Start a project") }
+            v.el("button", class: "kl-menu-btn") { v =>
+                v.attr("type", "button")
+                v.attr("data-kl-menu", "")
+                v.attr("aria-label", "Open menu")
+                v.attr("aria-haspopup", "dialog")
+                v.span(class: "kl-menu-btn__icon") { v => v.attr("aria-hidden", "true") }
+            }
         }
     }
 }
 
-priv fn draw_hero(mut v: web.View<Msg>) {
-    v.section(class: "hero") { v =>
-        v.p(class: "hero__kicker") { v => v.text("AI Agency in Accra, Ghana") }
-        v.h1(class: "hero__title") { v =>
-            v.text("Launch faster. ")
-            v.span(class: "hero__glow") { v => v.text("Operate smarter.") }
+/// One planet link with a numbered label chip. /kl-space.js paints a spinning world into the
+/// body; without it, a CSS sphere shows.
+priv fn draw_planet(mut v: web.View<Msg>, cls: str, kind: str, href: str, num: str, name: str) {
+    v.link(href, class: cls) { v =>
+        v.attr("data-planet", kind)
+        v.div(class: "planet__body", decorative: true) { _v => }
+        v.span(class: "plabel") { v =>
+            v.span(class: "plabel__num") { v => v.text(num) }
+            v.text(name)
         }
-        v.p(class: "hero__lede") { v => v.text("We scope it, build it, and hand it over. Here is what we have already shipped.") }
-        v.div(class: "hero__cta") { v =>
-            v.link("/get-started", class: "btn") { v => v.text("Schedule a call") }
-            v.link("#work", class: "btn btn--ghost") { v => v.text("See our products") }
-        }
-        v.div(class: "horizon", decorative: true) { _v => }
     }
+}
+
+/// The first screen: header, planets you can fly to, and the intro block at the bottom.
+priv fn draw_scene(mut v: web.View<Msg>) {
+    v.div(class: "scene") { v =>
+        draw_header(mut v)
+        v.nav(class: "scene__sky", label: "Planets") { v =>
+            draw_planet(mut v, "planet planet--security", "security", "/security", "03", "Security")
+            draw_planet(mut v, "planet planet--about planet--flip", "about", "/about", "02", "About")
+            draw_planet(mut v, "planet planet--work planet--flip", "work", "/ideas", "01", "Work")
+            draw_planet(mut v, "planet planet--start", "start", "/get-started", "04", "Start")
+            v.div(class: "rock rock--1", decorative: true) { _v => }
+            v.div(class: "rock rock--2", decorative: true) { _v => }
+            v.div(class: "rock rock--3", decorative: true) { _v => }
+        }
+        v.section(class: "scene__base", label: "Introduction") { v =>
+            v.p(class: "scene__kicker") { v => v.text("KiruLabs · AI Agency · Accra, Ghana") }
+            v.h1(class: "scene__title") { v =>
+                v.text("Launch faster. ")
+                v.span(class: "scene__glow") { v => v.text("Operate smarter.") }
+            }
+            v.p(class: "scene__sub") { v => v.text("We scope it, build it, and hand it over.") }
+            v.div(class: "scene__cta") { v =>
+                v.link("/get-started", class: "btn") { v => v.text("Schedule a call") }
+                v.link("#work", class: "btn btn--ghost") { v => v.text("See our products") }
+            }
+            v.link("#work", class: "scene__hint") { v => v.text("Tap a planet or swipe up") }
+        }
+    }
+}
+
+/// The small "01 / Work" line above each stop's title.
+priv fn kicker(mut v: web.View<Msg>, text: str) {
+    v.p(class: "orbit-kicker") { v => v.text(text) }
+}
+
+/// Marks a section as an orbit stop: its number and the planet the camera flies to.
+priv fn stop(mut v: web.View<Msg>, num: str, world: str) {
+    v.attr("data-station", num)
+    v.attr("data-world", world)
 }
 
 priv fn draw_card(mut v: web.View<Msg>, num: str, status: str, name: str, line: str, body: str, href: str, cta: str, more: str) {
@@ -79,7 +123,9 @@ priv fn draw_step(mut v: web.View<Msg>, num: str, title: str, body: str) {
 }
 
 priv fn draw_products(mut v: web.View<Msg>) {
-    v.section(id: "work", class: "work", label: "Our products") { v =>
+    v.section(id: "work", class: "work orbit-panel", label: "Our products") { v =>
+        stop(mut v, "1", "work")
+        kicker(mut v, "01 / Work")
         v.h2(class: "work__title") { v => v.text("Shipped and running") }
         v.ul(class: "cards") { v =>
             draw_card(mut v, "01", "live in Accra, Tema and Kumasi", "siesie.app", "Verified home and business services",
@@ -113,7 +159,9 @@ priv fn draw_person(mut v: web.View<Msg>, photo: str, name: str, role: str) {
 
 /// The people behind KiruLabs (restored from the old About page, commit 137601b~1).
 priv fn draw_team(mut v: web.View<Msg>) {
-    v.section(id: "team", class: "team", label: "Our team") { v =>
+    v.section(id: "team", class: "team orbit-panel orbit-panel--left", label: "Our team") { v =>
+        stop(mut v, "2", "about")
+        kicker(mut v, "02 / About")
         v.h2(class: "team__title") { v => v.text("The team") }
         v.ul(class: "people") { v =>
             draw_person(mut v, "/team/selasi.jpg", "Selasi Dzeamesi", "Founder & CEO")
@@ -127,8 +175,39 @@ priv fn draw_team(mut v: web.View<Msg>) {
     }
 }
 
+priv fn draw_pillar(mut v: web.View<Msg>, num: str, title: str, body: str) {
+    v.li(class: "pillar") { v =>
+        v.span(class: "pillar__num") { v => v.text(num) }
+        v.h3(class: "pillar__title") { v => v.text(title) }
+        v.p(class: "pillar__body") { v => v.text(body) }
+    }
+}
+
+/// The same words as the /security page.
+priv fn draw_security(mut v: web.View<Msg>) {
+    v.section(id: "security", class: "security orbit-panel", label: "Security") { v =>
+        stop(mut v, "3", "security")
+        kicker(mut v, "03 / Security")
+        v.h2(class: "work__title") { v =>
+            v.text("Find the gaps ")
+            v.span(class: "glow") { v => v.text("before attackers do.") }
+        }
+        v.p(class: "security__lede") { v => v.text("Run an instant vulnerability check on any public domain, or book a full engineering security review.") }
+        v.ul(class: "pillars") { v =>
+            draw_pillar(mut v, "01", "Data protection", "End-to-end encryption and strict credential handling across every application and API.")
+            draw_pillar(mut v, "02", "Continuous monitoring", "Ongoing checks and real-time alerts that catch misconfigurations early.")
+            draw_pillar(mut v, "03", "Hardened infrastructure", "Secure defaults for headers, TLS, rate limits, authentication, and cloud access control.")
+            draw_pillar(mut v, "04", "Audits and verification", "Focused penetration testing, threat modeling, and clear remediation checklists.")
+        }
+        v.p(class: "work__all") { v => v.link("/security") { v => v.text("Check a domain") } }
+    }
+}
+
+/// The last stop: how a project runs, then the footer.
 priv fn draw_process(mut v: web.View<Msg>) {
-    v.section(id: "process", class: "process", label: "How we work") { v =>
+    v.section(id: "start", class: "process orbit-panel orbit-panel--left", label: "How we work") { v =>
+        stop(mut v, "4", "start")
+        kicker(mut v, "04 / Start")
         v.h2(class: "process__title") { v => v.text("How a project runs") }
         v.el("ol", class: "steps") { v =>
             draw_step(mut v, "01", "Map it", "We sit with the people doing the work and write down how it really runs today.")
@@ -138,8 +217,9 @@ priv fn draw_process(mut v: web.View<Msg>) {
         }
         v.div(class: "process__cta") { v =>
             v.link("/get-started", class: "btn") { v => v.text("Start a project") }
-            v.link("/get-started?idea=AI%20Automated%20Solutions%20(Free%20Demo)", class: "btn btn--ghost") { v => v.text("Book a free demo") }
+            v.link("/get-started?idea=Workflow%20automation%20(Free%20demo)", class: "btn btn--ghost") { v => v.text("Book a free demo") }
         }
+        draw_footer(mut v)
     }
 }
 
@@ -169,11 +249,10 @@ priv fn draw_footer(mut v: web.View<Msg>) {
 
 pub fn draw_page(mut v: web.View<Msg>) {
     v.main(class: "page") { v =>
-        draw_header(mut v)
-        draw_hero(mut v)
+        draw_scene(mut v)
         draw_products(mut v)
         draw_team(mut v)
+        draw_security(mut v)
         draw_process(mut v)
-        draw_footer(mut v)
     }
 }

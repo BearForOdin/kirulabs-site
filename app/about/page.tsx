@@ -1,9 +1,6 @@
 import React from 'react'
-import Link from 'next/link'
 import { Mail, Linkedin, Github } from 'lucide-react'
-import { SiteNavbar } from '@/components/site-navbar'
-import { SiteFooter } from '@/components/site-footer'
-import { SlxInteractiveCanvas } from '@/components/slx-interactive-canvas'
+import { PageShell, PageHero, CtaSection } from '@/components/kl/page'
 
 type Social = { kind: 'linkedin' | 'github' | 'mail'; link: string }
 
@@ -77,111 +74,88 @@ const CAPABILITIES = [
 
 export default function AboutPage() {
   return (
-    <div className="agency-shell agency-ledger-rails relative min-h-screen bg-background text-foreground">
-      <SlxInteractiveCanvas />
-      <SiteNavbar />
+    <PageShell>
+      <PageHero
+        kicker="About KiruLabs"
+        crumbs={[{ label: '02 About' }]}
+        jump={[
+          { href: '#team', label: 'Meet the team' },
+          { href: '#story', label: 'Why we started' },
+        ]}
+        title={<>A small team in Accra that <span className="kl-glow">builds and ships.</span></>}
+        lede="KiruLabs (Dekiru Company Limited) was founded in Ghana in 2024. We build assistants, web platforms, security checks, and motion design for businesses, and hand over everything we build."
+      />
 
-      <main id="main" className="relative z-10 max-w-[1220px] mx-auto px-4 sm:px-6 lg:px-8">
-        {/* Intro */}
-        <section className="pt-28 sm:pt-36 pb-10 sm:pb-14">
-          <div className="max-w-3xl space-y-5">
-            <h1 className="text-[clamp(2.25rem,4.8vw,3.75rem)] font-semibold tracking-[-0.035em] leading-[1.08] text-foreground text-balance">
-              A small team in Accra that builds and ships software.
-            </h1>
-            <p className="text-base sm:text-lg text-muted-foreground leading-relaxed max-w-[58ch]">
-              KiruLabs (Dekiru Company Limited) was founded in Ghana in 2024. We build assistants, web platforms, security checks, and motion design for businesses, and hand over everything we build.
+      <section id="team" className="kl-section kl-section--first" aria-labelledby="team-title">
+        <h2 id="team-title" className="kl-h2">
+          Meet the team
+        </h2>
+        <ul className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 list-none m-0 p-0">
+          {TEAM.map((p, i) => (
+            <li key={p.name} className="kl-card h-full">
+              <div className="kl-frame aspect-[4/5] mb-4">
+                <img
+                  src={p.image}
+                  alt={p.name}
+                  loading="lazy"
+                  decoding="async"
+                  className="absolute inset-0 w-full h-full object-cover object-top"
+                />
+              </div>
+              <div className="kl-card__top">
+                <span className="kl-card__num">{String(i + 1).padStart(2, '0')}</span>
+                <span>{p.title}</span>
+              </div>
+              <h3 className="kl-card__name kl-card__name--sm">{p.name}</h3>
+              <p className="kl-card__body">{p.bio}</p>
+              <div className="flex gap-2">
+                {p.socials.map((s) => {
+                  const Icon = ICONS[s.kind]
+                  const external = s.link.startsWith('http')
+                  return (
+                    <a
+                      key={s.kind}
+                      href={s.link}
+                      target={external ? '_blank' : undefined}
+                      rel={external ? 'noopener noreferrer' : undefined}
+                      className="kl-icon-btn"
+                      aria-label={`${p.name} on ${LABELS[s.kind]}`}
+                    >
+                      <Icon size={15} aria-hidden="true" />
+                    </a>
+                  )
+                })}
+              </div>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <section id="story" className="kl-section">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-8 md:gap-12">
+          <div>
+            <h2 className="kl-h2">Why we started</h2>
+            <p className="kl-text">
+              Growing teams lose months coordinating separate freelancers for apps, security, and video. We bring that work under one scope, one weekly delivery rhythm, and clean ownership when the build goes live.
             </p>
           </div>
-        </section>
-
-        {/* Team */}
-        <section id="team" className="py-6 sm:py-10" aria-labelledby="team-title">
-          <h2 id="team-title" className="text-2xl sm:text-3xl font-semibold tracking-[-0.025em] text-foreground mb-8">
-            Meet the team
-          </h2>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6">
-            {TEAM.map((p) => (
-              <article key={p.name} className="glass-card group flex flex-col h-full p-5 sm:p-6">
-                <div className="relative mb-5 overflow-hidden rounded-xl border border-border aspect-[4/5] bg-black">
-                  <img
-                    src={p.image}
-                    alt={p.name}
-                    loading="lazy"
-                    decoding="async"
-                    className="w-full h-full object-cover object-top transition-transform duration-500 group-hover:scale-105"
-                  />
-                </div>
-                <h3 className="text-lg sm:text-xl font-semibold text-foreground">{p.name}</h3>
-                <p className="text-xs font-mono text-muted-foreground mt-1 mb-3">{p.title}</p>
-                <p className="text-sm text-muted-foreground flex-grow mb-5 leading-relaxed">{p.bio}</p>
-                <div className="flex gap-2 pt-3 border-t border-border">
-                  {p.socials.map((s) => {
-                    const Icon = ICONS[s.kind]
-                    const external = s.link.startsWith('http')
-                    return (
-                      <a
-                        key={s.kind}
-                        href={s.link}
-                        target={external ? '_blank' : undefined}
-                        rel={external ? 'noopener noreferrer' : undefined}
-                        className="glass-button-icon"
-                        aria-label={`${p.name} on ${LABELS[s.kind]}`}
-                      >
-                        <Icon size={14} />
-                      </a>
-                    )
-                  })}
-                </div>
-              </article>
+          <dl className="kl-rows">
+            {CAPABILITIES.map((item) => (
+              <div key={item.label}>
+                <dt>{item.label}</dt>
+                <dd>{item.value}</dd>
+              </div>
             ))}
-          </div>
-        </section>
+          </dl>
+        </div>
+      </section>
 
-        {/* What we do */}
-        <section className="py-12 sm:py-16">
-          <div className="glass-card p-5 sm:p-10 grid grid-cols-1 md:grid-cols-2 gap-8 md:gap-12">
-            <div className="space-y-3">
-              <h2 className="text-xl sm:text-2xl font-semibold tracking-[-0.02em] text-foreground">Why we started</h2>
-              <p className="text-sm sm:text-[15px] text-muted-foreground leading-relaxed">
-                Growing teams lose months coordinating separate freelancers for apps, security, and video. We bring that work under one scope, one weekly delivery rhythm, and clean ownership when the build goes live.
-              </p>
-            </div>
-            <dl className="divide-y divide-border border-y border-border">
-              {CAPABILITIES.map((item) => (
-                <div key={item.label} className="py-3.5 grid grid-cols-1 sm:grid-cols-[110px_1fr] gap-1 sm:gap-4 text-sm">
-                  <dt className="font-medium text-foreground">{item.label}</dt>
-                  <dd className="text-muted-foreground">{item.value}</dd>
-                </div>
-              ))}
-            </dl>
-          </div>
-        </section>
-
-        {/* CTA */}
-        <section className="py-8 pb-20 sm:pb-24">
-          <div className="glass-card p-8 sm:p-12 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
-            <div className="space-y-2 max-w-xl">
-              <h2 className="text-2xl sm:text-3xl font-semibold tracking-[-0.025em] text-foreground">Have a project in mind?</h2>
-              <p className="text-sm sm:text-base text-muted-foreground leading-relaxed">
-                Tell us what is slowing your business down and we will reply with a clear plan.
-              </p>
-            </div>
-            <div className="flex flex-col sm:flex-row gap-3 w-full sm:w-auto shrink-0">
-              <Link
-                href="/get-started"
-                className="inline-flex items-center justify-center min-h-[44px] px-7 rounded-full bg-foreground text-background text-sm font-medium hover:opacity-90 active:scale-[0.98] transition-transform duration-150"
-              >
-                Schedule a call
-              </Link>
-              <Link href="/ideas" className="glass-button inline-flex items-center justify-center min-h-[44px] px-6 text-sm">
-                View projects
-              </Link>
-            </div>
-          </div>
-        </section>
-      </main>
-
-      <SiteFooter />
-    </div>
+      <CtaSection
+        title="Have a project in mind?"
+        text="Tell us what is slowing your business down and we will reply with a clear plan."
+        primary={{ href: '/get-started', label: 'Schedule a call' }}
+        secondary={{ href: '/ideas', label: 'See our work' }}
+      />
+    </PageShell>
   )
 }

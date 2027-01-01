@@ -10,7 +10,7 @@
   --sun-2: #ffc15e;
   --bot: #5be7d4;
   --rose: #ff5fa2;
-  --display: "Unbounded", "Trebuchet MS", system-ui, sans-serif;
+  --display: "Anton", Impact, "Arial Narrow", sans-serif;
   --body: "DM Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
   --mono: "DM Mono", ui-monospace, "Cascadia Mono", monospace;
   --max: 1120px;
@@ -72,16 +72,7 @@ a { color: inherit; }
 .mark { width: 28px; height: 28px; flex: none; object-fit: contain; filter: invert(1); transition: opacity 0.2s ease; }
 .brand:hover .mark { opacity: 0.75; }
 .wordmark { font: 300 13px/1 var(--body); letter-spacing: 0.35em; }
-.nav { display: flex; align-items: center; gap: 6px; }
-.nav__link {
-  text-decoration: none;
-  color: var(--mute);
-  font-size: 15px;
-  padding: 10px 12px;
-  border-radius: 999px;
-  transition: color 0.15s ease;
-}
-.nav__link:hover { color: var(--star); }
+.nav { display: flex; align-items: center; gap: 10px; }
 
 /* ── Buttons ────────────────────────────────────────── */
 .btn {
@@ -90,9 +81,11 @@ a { color: inherit; }
   justify-content: center;
   min-height: 48px;
   padding: 0 24px;
-  border-radius: 999px;
+  border-radius: 3px;
   text-decoration: none;
-  font: 500 15px/1 var(--body);
+  font: 500 13px/1 var(--mono);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
   color: #1a1030;
   background: linear-gradient(100deg, var(--sun-2), var(--sun) 55%, var(--rose));
   box-shadow: 0 0 0 1px rgba(255, 193, 94, 0.35), 0 10px 30px -12px rgba(255, 138, 61, 0.7);
@@ -106,73 +99,188 @@ a { color: inherit; }
   box-shadow: inset 0 0 0 1px var(--line);
 }
 .btn--ghost:hover { box-shadow: inset 0 0 0 1px var(--bot); }
-.btn--small { min-height: 40px; padding: 0 16px; font-size: 14px; margin-left: 6px; white-space: nowrap; }
+.btn--small { min-height: 40px; padding: 0 14px; font-size: 12px; white-space: nowrap; }
 
-/* ── Hero ───────────────────────────────────────────── */
-.hero {
+/* ── First screen: the planet scene ─────────────────── */
+/* One full screen, like the reference layout: header, planets to fly to, intro block at the bottom.
+   It spans the screen edge (not the column) so planet rings can run past the padding. */
+.scene {
   position: relative;
-  padding: clamp(56px, 11vw, 128px) 0 clamp(96px, 14vw, 168px);
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  min-height: 100svh;
+  margin: 0 -24px;
+  padding: 0 24px;
+  overflow: clip;
 }
-.hero__kicker {
-  margin: 0 0 18px;
-  font: 400 13px/1.4 var(--mono);
+.scene > .top { position: relative; z-index: 3; flex: none; }
+.scene__sky { position: relative; z-index: 1; flex: 1 1 auto; min-height: 250px; }
+.planet {
+  position: absolute;
+  left: var(--x);
+  top: var(--y);
+  translate: -50% -50%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  color: var(--star);
+  text-decoration: none;
+  -webkit-tap-highlight-color: transparent;
+  animation: planet-bob 7s ease-in-out infinite alternate;
+  animation-delay: var(--lag, 0s);
+}
+@keyframes planet-bob { from { transform: translateY(-6px); } to { transform: translateY(6px); } }
+.planet__body {
+  position: relative;
+  width: var(--d);
+  height: var(--d);
+  border-radius: 50%;
+  transition: transform 0.4s cubic-bezier(0.2, 0.8, 0.2, 1), filter 0.4s ease;
+}
+.planet:not(.is-live) .planet__body {
+  background: radial-gradient(circle at 32% 30%, var(--c1), var(--c2) 52%, #05061a 100%);
+  box-shadow: 0 0 46px -8px var(--c2);
+}
+.planet__body > canvas { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); pointer-events: none; }
+.planet:hover .planet__body, .planet:focus-visible .planet__body { transform: scale(1.1); filter: brightness(1.2); }
+.planet:focus-visible { outline: none; }
+.planet:focus-visible .plabel { outline: 2px solid var(--sun-2); outline-offset: 3px; }
+/* The boxed label chip sits beside its planet on a thin line: number in rose, name in capitals. */
+.plabel {
+  position: absolute;
+  z-index: 1;
+  left: 100%;
+  top: 50%;
+  translate: 0 -50%;
+  margin-left: var(--gap, 30px);
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 10px;
+  border: 1px solid rgba(238, 240, 255, 0.3);
+  border-radius: 3px;
+  background: rgba(5, 6, 26, 0.78);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+  font: 500 11px/1 var(--mono);
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  transition: border-color 0.25s ease, background 0.25s ease, box-shadow 0.3s ease;
+}
+.plabel::before {
+  content: "";
+  position: absolute;
+  right: 100%;
+  top: 50%;
+  width: 26px;
+  height: 1px;
+  margin-right: 3px;
+  background: linear-gradient(90deg, transparent, rgba(238, 240, 255, 0.7));
+}
+/* Planets near the right edge carry their label on the left. */
+.planet--flip .plabel { left: auto; right: 100%; margin: 0 var(--gap, 30px) 0 0; }
+.planet--flip .plabel::before { right: auto; left: 100%; margin: 0 0 0 3px; background: linear-gradient(270deg, transparent, rgba(238, 240, 255, 0.7)); }
+.plabel__num { color: var(--rose); }
+.planet:hover .plabel, .planet:focus-visible .plabel { border-color: var(--rose); background: rgba(255, 95, 162, 0.18); box-shadow: 0 0 20px rgba(255, 95, 162, 0.35); }
+/* Phone layout first; the wide layout is further down. */
+.planet--security { --x: 19%; --y: 31%; --d: 58px; --lag: -4s; --c1: #ff8a3d; --c2: #7a1020; }
+.planet--about { --x: 79%; --y: 12%; --d: 66px; --lag: -2s; --c1: #8ff3e4; --c2: #12707c; }
+.planet--work { --x: 53%; --y: 55%; --d: 112px; --gap: 40px; --lag: 0s; --c1: #ffc15e; --c2: #c0296a; }
+.planet--start { --x: 22%; --y: 84%; --d: 66px; --lag: -5.5s; --c1: #cbbcff; --c2: #5436cc; }
+/* Drifting asteroids between the planets. */
+.rock {
+  position: absolute;
+  width: var(--s);
+  height: calc(var(--s) * 0.8);
+  background: radial-gradient(circle at 30% 30%, #8d8aa8, #3b3652 60%, #16142a);
+  clip-path: polygon(18% 6%, 62% 0, 94% 24%, 100% 64%, 72% 96%, 28% 100%, 2% 70%, 0 30%);
+  pointer-events: none;
+  opacity: 0.85;
+  animation: rock-drift 18s linear infinite;
+}
+@keyframes rock-drift {
+  0% { transform: translate(0, 0) rotate(0deg); }
+  50% { transform: translate(14px, -10px) rotate(180deg); }
+  100% { transform: translate(0, 0) rotate(360deg); }
+}
+.rock--1 { --s: 16px; left: 44%; top: 2%; }
+.rock--2 { --s: 22px; left: 80%; top: 76%; animation-duration: 26s; animation-direction: reverse; }
+.rock--3 { --s: 10px; left: 6%; top: 52%; animation-duration: 30s; }
+
+/* The intro block at the bottom of the first screen. */
+.scene__base {
+  position: relative;
+  z-index: 2;
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  align-self: center;
+  width: 100%;
+  max-width: 760px;
+  padding: 6px 0 18px;
+  text-align: center;
+}
+.scene__kicker {
+  margin: 0 0 12px;
+  font: 400 11px/1.5 var(--mono);
+  letter-spacing: 0.26em;
+  text-transform: uppercase;
   color: var(--bot);
 }
-.hero__kicker::before { content: "◉ "; color: var(--sun); }
-.hero__title {
+.scene__title {
   margin: 0;
-  max-width: 15ch;
-  font: 700 clamp(2.3rem, 6.6vw, 4.9rem)/1.02 var(--display);
-  letter-spacing: -0.035em;
-  text-wrap: balance;
+  font: 400 clamp(2.7rem, 11.6vw, 4.6rem)/0.95 var(--display);
+  letter-spacing: 0.005em;
+  text-transform: uppercase;
 }
-.hero__glow {
-  background: linear-gradient(95deg, var(--sun-2), var(--sun) 45%, var(--rose));
+.scene__glow, .glow {
+  background: linear-gradient(95deg, var(--sun-2), var(--sun) 40%, var(--rose));
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
+  filter: drop-shadow(0 0 18px rgba(255, 95, 162, 0.45));
 }
-.hero__lede {
-  margin: 22px 0 0;
-  max-width: 40ch;
-  font-size: clamp(17px, 2vw, 19px);
+.scene__glow { display: block; }
+.scene__sub { margin: 12px 0 0; max-width: 40ch; font: 500 16px/1.5 var(--body); color: var(--mute); }
+.scene__cta { display: flex; justify-content: center; gap: 10px; width: 100%; max-width: 460px; margin-top: 20px; }
+.scene__cta .btn { flex: 1 1 0; padding: 0 10px; font-size: 12px; letter-spacing: 0.08em; white-space: nowrap; }
+.scene__hint {
+  margin-top: 12px;
+  padding: 10px 8px;
+  font: 400 11px/1 var(--mono);
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
   color: var(--mute);
+  text-decoration: none;
 }
-.hero__cta { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 32px; }
+.scene__hint:hover { color: var(--star); }
+.scene__hint::after { content: "↑"; content: "↑" / ""; display: inline-block; margin-left: 8px; color: var(--rose); animation: hint-bob 1.6s ease-in-out infinite; }
+@keyframes hint-bob { 50% { transform: translateY(-4px); } }
 
-/* A receding grid on the horizon. */
-.horizon {
-  position: absolute;
-  left: 50%;
-  bottom: 0;
-  width: 100vw;
-  height: 150px;
-  transform: translateX(-50%);
-  perspective: 260px;
-  overflow: hidden;
-  pointer-events: none;
-  -webkit-mask-image: linear-gradient(to top, #000 10%, transparent 95%);
-  mask-image: linear-gradient(to top, #000 10%, transparent 95%);
+/* Wide screens: bigger planets spread out, the headline on one line. */
+@media (min-width: 900px) {
+  .scene__title { font-size: clamp(3.4rem, 5.4vw, 4.8rem); }
+  .scene__glow { display: inline; }
+  .planet--security { --x: 14%; --y: 34%; --d: 104px; }
+  .planet--about { --x: 84%; --y: 26%; --d: 124px; }
+  .planet--work { --x: 50%; --y: 46%; --d: 178px; }
+  .planet--start { --x: 30%; --y: 80%; --d: 120px; }
+  .rock--1 { left: 36%; top: 14%; }
+  .rock--2 { left: 72%; top: 70%; }
+  .rock--3 { left: 4%; top: 80%; }
 }
-.horizon::before {
-  content: "";
-  position: absolute;
-  inset: -40% -50% 0;
-  background:
-    repeating-linear-gradient(90deg, rgba(255, 138, 61, 0.28) 0 1px, transparent 1px 64px),
-    repeating-linear-gradient(0deg, rgba(91, 231, 212, 0.22) 0 1px, transparent 1px 40px);
-  transform: rotateX(62deg);
-  transform-origin: bottom;
-  animation: drive 4s linear infinite;
-}
-@keyframes drive { to { background-position: 0 0, 0 40px; } }
 
 /* ── Products ───────────────────────────────────────── */
 .work { padding: 24px 0 72px; scroll-margin-top: 24px; }
-.work__title, .process__title {
+.work__title, .process__title, .team__title {
   margin: 0 0 28px;
-  font: 700 clamp(1.6rem, 3.4vw, 2.3rem)/1.1 var(--display);
-  letter-spacing: -0.03em;
+  font: 400 clamp(2.1rem, 4.8vw, 3.2rem)/1 var(--display);
+  letter-spacing: 0.01em;
+  text-transform: uppercase;
 }
 .cards {
   list-style: none;
@@ -205,7 +313,7 @@ a { color: inherit; }
 .card__num { color: var(--sun); }
 .card__status { text-align: right; }
 .card__status::before { content: ""; display: inline-block; width: 6px; height: 6px; margin-right: 6px; border-radius: 50%; background: var(--bot); box-shadow: 0 0 8px var(--bot); vertical-align: 1px; }
-.card__name { margin: 26px 0 6px; font: 700 24px/1.1 var(--display); letter-spacing: -0.02em; }
+.card__name { margin: 26px 0 6px; font: 400 30px/1.02 var(--display); letter-spacing: 0.01em; text-transform: uppercase; }
 .card__line { margin: 0 0 12px; color: var(--sun-2); font-size: 15px; }
 .card__body { margin: 0 0 22px; color: var(--mute); font-size: 15px; flex: 1; }
 .card__links { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; }
@@ -213,11 +321,12 @@ a { color: inherit; }
   display: inline-flex;
   align-items: center;
   min-height: 40px;
-  padding: 0 16px;
-  border-radius: 999px;
+  padding: 0 14px;
+  border-radius: 3px;
   text-decoration: none;
-  font-size: 14px;
-  font-weight: 500;
+  font: 500 12px/1 var(--mono);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
   box-shadow: inset 0 0 0 1px rgba(255, 138, 61, 0.55);
   color: var(--star);
 }
@@ -229,11 +338,6 @@ a { color: inherit; }
 
 /* ── Team ───────────────────────────────────────────── */
 .team { padding: 56px 0 72px; border-top: 1px solid var(--line); scroll-margin-top: 24px; }
-.team__title {
-  margin: 0 0 28px;
-  font: 700 clamp(1.6rem, 3.4vw, 2.3rem)/1.1 var(--display);
-  letter-spacing: -0.03em;
-}
 .people {
   list-style: none;
   margin: 0;
@@ -282,9 +386,24 @@ a { color: inherit; }
   border: 2px solid var(--sun);
 }
 .step__num { font: 400 12px/1 var(--mono); color: var(--sun); }
-.step__title { margin: 10px 0 6px; font: 700 17px/1.2 var(--display); letter-spacing: -0.01em; }
+.step__title { margin: 10px 0 6px; font: 400 22px/1.05 var(--display); letter-spacing: 0.01em; text-transform: uppercase; }
 .step__body { margin: 0; color: var(--mute); font-size: 15px; }
 .process__cta { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 40px; }
+
+/* ── Security ───────────────────────────────────────── */
+.security { padding: 56px 0 72px; border-top: 1px solid var(--line); scroll-margin-top: 24px; }
+.security .work__title { margin-bottom: 14px; }
+.security__lede { margin: 0 0 28px; max-width: 52ch; color: var(--mute); font-size: 16px; }
+.pillars { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
+.pillar { padding: 18px 18px 20px; border: 1px solid var(--line); border-radius: 4px; background: rgba(22, 27, 77, 0.55); }
+.pillar__num { font: 400 12px/1 var(--mono); color: var(--rose); }
+.pillar__title { margin: 12px 0 6px; font: 400 20px/1.05 var(--display); letter-spacing: 0.01em; text-transform: uppercase; }
+.pillar__body { margin: 0; color: var(--mute); font-size: 14px; line-height: 1.5; }
+@media (max-width: 900px) { .pillars { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+/* The "01 / Work" line above each stop's title. */
+.orbit-kicker { margin: 0 0 10px; font: 400 11px/1.4 var(--mono); letter-spacing: 0.26em; text-transform: uppercase; color: var(--rose); }
+.process .foot { margin-top: 56px; }
 
 /* ── Footer ─────────────────────────────────────────── */
 .foot {
@@ -437,7 +556,7 @@ a { color: inherit; }
 .kasa__head { display: flex; align-items: center; gap: 12px; padding: 14px 14px 12px 16px; border-bottom: 1px solid var(--line); }
 .kasa__dot { width: 10px; height: 10px; border-radius: 50%; background: var(--bot); box-shadow: 0 0 10px var(--bot); flex: none; }
 .kasa__head > div { flex: 1; min-width: 0; }
-.kasa__name { margin: 0; font: 700 15px/1.2 var(--display); }
+.kasa__name { margin: 0; font: 400 18px/1.1 var(--display); letter-spacing: 0.02em; text-transform: uppercase; }
 .kasa__sub { margin: 2px 0 0; font: 400 12px/1.2 var(--mono); color: var(--mute); }
 .kasa__close {
   min-height: 36px;
@@ -502,11 +621,9 @@ a { color: inherit; }
 }
 @media (max-width: 640px) {
   .page { padding: 0 18px; }
+  .scene { margin: 0 -18px; padding: 0 18px; }
   .top { padding: 16px 0; }
-  .nav__link { padding: 8px 8px; font-size: 14px; }
-  .nav__link--wide { display: none; }
-  .btn--small { padding: 0 14px; margin-left: 2px; }
-  .hero__cta .btn { flex: 1 1 100%; }
+  .top .btn--small { display: none; }
   .steps { grid-template-columns: 1fr; }
   .foot { grid-template-columns: 1fr; }
   .foot__links { justify-content: flex-start; }
@@ -514,9 +631,83 @@ a { color: inherit; }
   .kasa__stage { height: 140px; }
   .face { width: 140px; }
 }
-@media (max-width: 430px) {
-  .nav a[href="/about"] { display: none; }
+
+/* ── Home orbit (html.kl-orbit is set by /kl-space.js) ── */
+/* One fixed screen: scrolling flies the camera to the next planet and that stop's panel builds in.
+   The script places the planets; opacity, slide and the built/live classes of each panel come
+   from the camera's distance to its stop. */
+html.kl-orbit, html.kl-orbit body { height: 100%; overflow: hidden; overscroll-behavior: none; scroll-behavior: auto; }
+html.kl-orbit .scene { height: 100vh; height: 100svh; }
+html.kl-orbit .scene__hint::after { content: "↓"; content: "↓" / ""; }
+html.kl-orbit .planet__body { transition: filter 0.4s ease; }
+html.kl-orbit .plabel { transition: border-color 0.25s ease, background 0.25s ease, box-shadow 0.3s ease; }
+html.kl-orbit .scene__base:not(.live) { pointer-events: none; }
+html.kl-orbit .orbit-panel {
+  position: fixed;
+  z-index: 2;
+  left: 18px;
+  right: 18px;
+  top: 40vh;
+  top: 40svh;
+  bottom: 0;
+  margin: 0;
+  padding: 14px 0 120px;
+  border: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+  -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 14px, #000 calc(100% - 48px), transparent);
+  mask-image: linear-gradient(180deg, transparent 0, #000 14px, #000 calc(100% - 48px), transparent);
+  visibility: hidden;
+  pointer-events: none;
+  will-change: transform, opacity;
 }
+html.kl-orbit .orbit-panel::-webkit-scrollbar { display: none; }
+html.kl-orbit .orbit-panel.live { pointer-events: auto; }
+html.kl-orbit .orbit-panel :is(.work__title, .team__title, .process__title) { margin-bottom: 18px; font-size: clamp(2rem, 9vw, 3.2rem); }
+html.kl-orbit .orbit-panel .work__all { margin-top: 16px; }
+/* Products: a row of cards you swipe sideways. */
+html.kl-orbit .orbit-panel .cards { display: flex; gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; padding-bottom: 2px; }
+html.kl-orbit .orbit-panel .cards::-webkit-scrollbar { display: none; }
+html.kl-orbit .orbit-panel .card { flex: 0 0 84%; scroll-snap-align: start; }
+html.kl-orbit .orbit-panel .card__name { margin-top: 18px; }
+/* Team: three across. */
+html.kl-orbit .orbit-panel .people { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px 10px; }
+html.kl-orbit .orbit-panel .person__photo { margin-bottom: 8px; }
+html.kl-orbit .orbit-panel .person__name { font-size: 13px; }
+html.kl-orbit .orbit-panel .person__role { font-size: 11px; }
+html.kl-orbit .orbit-panel .pillars { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+html.kl-orbit .orbit-panel .pillar { padding: 14px 14px 16px; }
+html.kl-orbit .orbit-panel .pillar__title { font-size: 18px; }
+html.kl-orbit .orbit-panel .pillar__body { font-size: 13px; }
+html.kl-orbit .orbit-panel .security__lede { margin-bottom: 18px; font-size: 15px; }
+html.kl-orbit .orbit-panel .process__cta { margin-top: 28px; }
+/* Wide screens: the panel sits beside its planet, centred in the height left under the header. */
+@media (min-width: 900px) {
+  html.kl-orbit .orbit-panel { left: auto; right: 6vw; width: min(620px, 46vw); top: 104px; bottom: 28px; padding: 10px 6px 40px; display: flex; flex-direction: column; }
+  html.kl-orbit .orbit-panel--left { right: auto; left: 7vw; }
+  html.kl-orbit .orbit-panel > :first-child { margin-top: auto; }
+  html.kl-orbit .orbit-panel > :last-child { margin-bottom: auto; }
+  html.kl-orbit .orbit-panel .card { flex-basis: 72%; }
+  html.kl-orbit .orbit-panel .steps { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 24px; }
+}
+/* Build-in when a stop is reached (timings from the reference): lines rise 12px one after
+   another, the title comes out of a blur with wide letter spacing, cards tip up out of a blur. */
+@keyframes orbit-build { from { opacity: 0; translate: 0 12px; } }
+@keyframes orbit-title { from { opacity: 0; letter-spacing: 0.22em; filter: blur(12px); } 60% { opacity: 1; } to { filter: blur(0); } }
+@keyframes orbit-card {
+  from { opacity: 0; transform: perspective(900px) rotateX(-16deg) translateY(30px) scale(0.94); filter: blur(6px); }
+  55% { opacity: 1; filter: blur(0); }
+  to { opacity: 1; transform: none; filter: none; }
+}
+html.kl-orbit .built > * { animation: orbit-build 0.85s cubic-bezier(0.2, 0.8, 0.2, 1) backwards; animation-delay: calc(0.12s + var(--b, 0) * 65ms); }
+html.kl-orbit .built > h2 { animation: orbit-title 1.3s cubic-bezier(0.2, 0.8, 0.2, 1) 0.1s backwards; }
+html.kl-orbit .built > :is(.cards, .people, .pillars, .steps) { animation: none; }
+html.kl-orbit .built :is(.card, .person, .pillar, .step) { animation: orbit-card var(--cdur, 1.1s) cubic-bezier(0.2, 0.8, 0.2, 1) backwards; animation-delay: calc(0.25s + var(--c, 0) * var(--stg, 280ms)); }
+html.kl-orbit .work { --stg: 220ms; }
+html.kl-orbit .team { --stg: 110ms; --cdur: 0.9s; }
+html.kl-orbit .scene__base.built > :is(h1) { animation: orbit-title 1.3s cubic-bezier(0.2, 0.8, 0.2, 1) 0.1s backwards; }
 
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }

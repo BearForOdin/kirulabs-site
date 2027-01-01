@@ -47,7 +47,9 @@ pub enum Msg {
 }
 
 /// Everything the swarm must not cover. The core itself is left out.
-priv const CLICKABLE: str = "a, button:not(.core), input, textarea, select, summary"
+/// Things the swarm keeps out of: everything clickable, plus the intro block on the first screen
+/// so the liquid never sits on the headline, and the open orbit panel so it never covers its text.
+priv const CLICKABLE: str = "a, button:not(.core), input, textarea, select, summary, .scene__base, .orbit-panel.live"
 
 pub const GREETING: str = "Hi, I am Kasa, the KiruLabs assistant. Ask me about our products, prices, or how we work."
 
@@ -146,6 +148,12 @@ pub fn home_on(mut s: Home, move msg: Msg, mut c: web.Cmds<Msg>) {
         .Scrolled(y) => {
             c.skip_draw()
             s.swarm.scroll = y
+            // Phones send no pointer moves, so re-measure while scrolling too (fonts and images
+            // can shift links after load).
+            if s.swarm.t - s.swarm.zoned_at > 1.5 {
+                s.swarm.zoned_at = s.swarm.t
+                c.measure_all("hit", CLICKABLE)
+            }
         },
         .Zones(rs) => {
             c.skip_draw()
