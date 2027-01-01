@@ -8,9 +8,9 @@ import { KasaAssistant } from '@/components/kasa/kasa-assistant'
 
 const NAV_ITEMS = [
   { label: 'Home', href: '/' },
-  { label: 'Services', href: '/#services' },
-  { label: 'Projects', href: '/ideas' },
+  { label: 'Work', href: '/ideas' },
   { label: 'About', href: '/about' },
+  { label: 'Security', href: '/security' },
 ]
 
 export function SiteNavbar() {
@@ -53,17 +53,17 @@ export function SiteNavbar() {
             width={30}
             height={30}
             decoding="async"
-            className="h-6 w-6 sm:h-7 sm:w-7 object-contain transition-opacity duration-200 group-hover:opacity-75"
+            className="kl-mark h-6 w-6 sm:h-7 sm:w-7 object-contain transition-opacity duration-200 group-hover:opacity-75"
           />
           <span
             translate="no"
-            className="text-[11px] min-[380px]:text-xs sm:text-[13px] font-light tracking-[0.22em] min-[380px]:tracking-[0.35em] text-foreground"
+            className="font-heading text-[11px] min-[380px]:text-xs sm:text-[13px] font-medium tracking-[0.22em] min-[380px]:tracking-[0.3em] text-foreground"
           >
             KIRULABS
           </span>
         </Link>
 
-        {/* Desktop links + Schedule CTA + Kasa AI */}
+        {/* Desktop links + Start a project */}
         <div className="flex items-center gap-2 sm:gap-3 lg:gap-4">
           <div className="hidden md:flex items-center gap-1 lg:gap-2">
             {NAV_ITEMS.map((item) => {
@@ -94,10 +94,10 @@ export function SiteNavbar() {
             href="/get-started"
             className="hidden lg:inline-flex items-center justify-center h-9 px-4 rounded-full bg-foreground text-background text-[13px] font-medium hover:opacity-90 active:scale-[0.98] transition-[transform,opacity] duration-150 shrink-0"
           >
-            Schedule a call
+            Start a project
           </Link>
 
-          {/* Glowing Kasa AI Assistant button (preserved from KiruLabs rules) */}
+          {/* Kasa lives in the floating liquid-metal drop (bottom right); no header button. */}
           <KasaAssistant />
 
           {/* Mobile menu toggle */}

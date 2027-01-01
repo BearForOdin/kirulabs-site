@@ -1,0 +1,12 @@
+/// KiruLabs home page island: the page itself, plus Kasa as a floating nanobot swarm.
+Package {
+    name: "kiru_home"
+    src: "."
+    entry: "kiru_home.bw_call"
+    caps: []
+    test_caps: []
+    ffi: Ffi { symbols: ["bw_call"] }
+    deps: [
+        Dep { name: "web" }
+    ]
+}

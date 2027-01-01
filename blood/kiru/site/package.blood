@@ -1,0 +1,13 @@
+/// Builds the KiruLabs home page into the Next.js site's public/b folder.
+Package {
+    name: "kiru_site"
+    src: "."
+    entry: "kiru_site.main"
+    caps: [.Fs, .Stdio, .Env]
+    test_caps: []
+    deps: [
+        Dep { name: "web" }
+        Dep { name: "web.build", caps: [.Fs, .Stdio] }
+        Dep { name: "kiru_home" }
+    ]
+}

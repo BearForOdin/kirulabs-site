@@ -1,0 +1,63 @@
+/// Builds the KiruLabs home page into `<out>` (first CLI arg), served by Next.js at `/b`.
+/// Run from the blood-web root after building `target/kiru-home.wasm`.
+namespace kiru_site
+
+priv fn head_tags() -> Vec<web.Head.Tag> {
+    let more: Vec<web.Head.Tag> = []
+    more.push(web.Head.Tag.link("preconnect", "https://fonts.googleapis.com"))
+    let gs = web.Head.Tag.link("preconnect", "https://fonts.gstatic.com")
+    more.push(web.Head.Tag.attr(move gs, "crossorigin", ""))
+    more.push(web.Head.Tag.link("stylesheet", "https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700&family=DM+Sans:opsz,wght@9..40,400;9..40,500&family=DM+Mono:wght@400;500&display=swap"))
+    more.push(web.Head.Tag {
+        kind: "script",
+        attrs: [("type", "application/ld+json")],
+        body: "{\"@context\":\"https://schema.org\",\"@type\":\"Organization\",\"name\":\"KiruLabs\",\"url\":\"https://kirulabs.vercel.app\",\"email\":\"team@kirulabs.com\",\"legalName\":\"Dekiru Company Limited\"}",
+    })
+    more
+}
+
+priv fn run_build() -> bool needs { std.sys.Fs, std.sys.Stdio, std.sys.Env } fails { std.sys.IoError } {
+    let args = std.os.args()
+    let out_dir = if args.len() > 0u64 { args[0].clone() } else { "target/kiru-dist" }
+    let site = web.build.Site.for_subpath(out_dir, "/b")
+    site.clean = true
+    site.origin = "https://kirulabs.vercel.app"
+    site.emit_sitemap = false
+    site.tap_file = "js/blood-tap.min.js"
+    site.runtime_file = "js/blood-boot-prod.min.js"
+
+    let css_url = site.add_asset("kiru.css", "kiru/site/styles.css")?
+    let wasm_url = site.add_island("kiru-home", "target/kiru-home.wasm")?
+    let head = web.Head {
+        title: "KiruLabs | Software built to run, from Accra",
+        description: "KiruLabs scopes, builds and hands over software. See siesie.app, Kasa and MenuView 3D, and meet the team.",
+        canonical: "https://kirulabs.vercel.app/",
+        icons: web.Icons { png32: "/favicon.png?v=4", apple: "/apple-icon.png?v=4" },
+        color_scheme: "dark",
+        theme_color: "#0e1238",
+        styles: [css_url.clone()],
+        preload: wasm_url.clone(),
+        more: head_tags(),
+    }
+    site.add_page("/", head) { v =>
+        // The liquid-metal filter for Kasa's swarm: blur + alpha threshold merges the droplets
+        // into one shape (goo), then two lights give it a chrome shine and a warm rim.
+        v.html(web.Html.trusted("<svg class=\"fx\" width=\"0\" height=\"0\" aria-hidden=\"true\" focusable=\"false\"><filter id=\"kasa-metal\" x=\"-20%\" y=\"-20%\" width=\"140%\" height=\"140%\" color-interpolation-filters=\"sRGB\"><feGaussianBlur in=\"SourceGraphic\" stdDeviation=\"5\" result=\"b\"/><feColorMatrix in=\"b\" type=\"matrix\" values=\"1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 18 -7\" result=\"goo\"/><feGaussianBlur in=\"goo\" stdDeviation=\"2.5\" result=\"soft\"/><feSpecularLighting in=\"soft\" surfaceScale=\"6\" specularConstant=\"1.2\" specularExponent=\"28\" lighting-color=\"#ffffff\" result=\"spec\"><feDistantLight azimuth=\"225\" elevation=\"45\"/></feSpecularLighting><feComposite in=\"spec\" in2=\"goo\" operator=\"in\" result=\"shine\"/><feSpecularLighting in=\"soft\" surfaceScale=\"5\" specularConstant=\"0.8\" specularExponent=\"12\" lighting-color=\"#ff8a3d\" result=\"rim\"><feDistantLight azimuth=\"45\" elevation=\"20\"/></feSpecularLighting><feComposite in=\"rim\" in2=\"goo\" operator=\"in\" result=\"warm\"/><feComposite in=\"goo\" in2=\"shine\" operator=\"arithmetic\" k2=\"1\" k3=\"1\" result=\"lit\"/><feComposite in=\"lit\" in2=\"warm\" operator=\"arithmetic\" k2=\"1\" k3=\"0.6\"/></filter></svg>"))
+        v.mount(kiru_home.app(), src: wasm_url, build_id: "1", boot: .Eager)
+    }
+    let rep = site.build()?
+    std.sys.Stdio.write_out(rep.format_table())?
+    true
+}
+
+pub fn main() -> u8 {
+    provide { std.sys.Host } {
+        let ok = try { run_build()? } catch {
+            e => {
+                std.sys.Stdio.eprintln("kiru site build failed: ${e}")
+                false
+            }
+        }
+        if ok { 0u8 } else { 1u8 }
+    }
+}

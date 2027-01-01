@@ -1,0 +1,251 @@
+/// The KiruLabs home page as one island. The server renders all of it as plain HTML, and the
+/// browser then wakes Kasa: a nanobot swarm that follows the pointer and opens a chat when clicked.
+namespace kiru_home
+
+@derive(Eq, Show, Default, std.Json)
+pub struct Turn {
+    pub role: str = ""
+    pub content: str = ""
+}
+
+@derive(Default, std.Json)
+priv struct Ask {
+    pub messages: Vec<Turn> = []
+}
+
+@derive(Default, std.Json)
+priv struct Reply {
+    pub ok: bool = false
+    pub reply: str = ""
+    pub mood: str = ""
+}
+
+pub struct Home {
+    pub open: bool
+    pub busy: bool
+    pub turns: Vec<Turn>
+    /// Bumped on every send, so the input is a fresh (empty) element each time.
+    pub sent: u64
+    pub error: str
+    pub live: bool
+    pub swarm: Swarm
+}
+
+pub enum Msg {
+    Move(web.PointerEvent)
+    Down(web.PointerEvent)
+    Leave
+    Toggle
+    Close
+    Send(web.Form)
+    Suggest(u8)
+    Got(web.RequestId, Result<web.Response, web.NetError>)
+    Measured(f32, f32)
+    Seen(f32, f32, f32)
+    Scrolled(f32)
+    Zones(Vec<web.MeasuredRect>)
+}
+
+/// Everything the swarm must not cover. The core itself is left out.
+priv const CLICKABLE: str = "a, button:not(.core), input, textarea, select, summary"
+
+pub const GREETING: str = "Hi, I am Kasa, the KiruLabs assistant. Ask me about our products, prices, or how we work."
+
+pub fn suggestion(i: u8) -> str {
+    match i {
+        0u8 => "What does KiruLabs build?",
+        1u8 => "Tell me about siesie.app",
+        _ => "How much is a website?",
+    }
+}
+
+pub fn home_init(move _p: ()) -> Home {
+    Home { open: false, busy: false, turns: [], sent: 0u64, error: "", live: false, swarm: Swarm.new() }
+}
+
+pub fn home_mount(mut s: Home, _env: web.Env, mut c: web.Cmds<Msg>) {
+    s.live = true
+    c.measure_viewport("vp")
+    c.measure_all("hit", CLICKABLE)
+}
+
+priv fn Home.ask(mut s: Home, text: str, mut c: web.Cmds<Msg>) {
+    let q = text.trim()
+    if q.is_empty() || s.busy { return }
+    s.turns.push(Turn { role: "user", content: q.clone() })
+    // Keep the request small: the last ten turns are plenty of context.
+    let from: u64 = if s.turns.len() > 10u64 { s.turns.len() - 10u64 } else { 0u64 }
+    let body = Ask { messages: s.turns.slice(from, s.turns.len()) }
+    s.busy = true
+    s.error = ""
+    s.sent += 1u64
+    let _ = c.fetch(web.Request.post_json("/api/kasa", body))
+}
+
+pub fn home_on(mut s: Home, move msg: Msg, mut c: web.Cmds<Msg>) {
+    match move msg {
+        .Move(e) => {
+            c.skip_draw()
+            // Re-measure now and then: fonts and images can shift links after load.
+            if s.swarm.t - s.swarm.zoned_at > 2.5 {
+                s.swarm.zoned_at = s.swarm.t
+                c.measure_all("hit", CLICKABLE)
+            }
+            if e.kind is .Mouse { s.swarm.point(e.x, e.y) }
+        },
+        .Down(e) => {
+            c.skip_draw()
+            if e.kind is .Mouse {
+                // A click anywhere but on the swarm itself splashes the liquid.
+                if !s.swarm.near(e.x, e.y) { s.swarm.splash(1.0) }
+            } else {
+                s.swarm.tap(e.x, e.y)
+            }
+        },
+        .Leave => {
+            c.skip_draw()
+            s.swarm.rest()
+        },
+        .Toggle => s.open = !s.open,
+        .Close => s.open = false,
+        .Send(form) => {
+            let text = form.get("q") ?? ""
+            s.ask(text, mut c)
+        },
+        .Suggest(i) => s.ask(suggestion(i), mut c),
+        .Got(_id, res) => {
+            s.busy = false
+            match move res {
+                .Ok(r) => {
+                    let parsed: Result<Reply, web.NetError> = r.json<Reply>()
+                    match move parsed {
+                        .Ok(rep) => if rep.ok && !rep.reply.is_empty() {
+                            s.turns.push(Turn { role: "assistant", content: rep.reply.clone() })
+                        } else {
+                            s.error = "Kasa could not answer that. Try asking another way."
+                        },
+                        .Err(_) => s.error = "Kasa could not answer right now. Please try again.",
+                    }
+                },
+                .Err(_) => s.error = "No connection. Check your internet and try again.",
+            }
+        },
+        .Measured(w, h) => {
+            // The first measure places the swarm, so draw once to reveal it.
+            let was = s.swarm.placed
+            s.swarm.resize(w, h)
+            if was || !s.swarm.placed { c.skip_draw() }
+            c.measure_all("hit", CLICKABLE)
+        },
+        .Seen(w, h, y) => {
+            s.swarm.scroll = y
+            let was = s.swarm.placed
+            s.swarm.resize(w, h)
+            if was || !s.swarm.placed { c.skip_draw() }
+        },
+        .Scrolled(y) => {
+            c.skip_draw()
+            s.swarm.scroll = y
+        },
+        .Zones(rs) => {
+            c.skip_draw()
+            // Store them in page pixels, so scrolling does not need a new measure.
+            let zs: Vec<web.Rect> = []
+            for r in rs {
+                if r.rect.width > 0.0 && r.rect.height > 0.0 {
+                    zs.push(web.Rect { left: r.rect.left, top: r.rect.top + s.swarm.scroll, width: r.rect.width, height: r.rect.height })
+                }
+            }
+            s.swarm.zones = zs
+        },
+    }
+}
+
+pub fn home_listen(_s: Home, mut sub: web.Subs<Msg>) {
+    sub.responses { id, move res => .Got(id, move res) }
+    sub.viewport("vp") { e => .Seen(e.width, e.height, e.scroll_y) }
+    sub.window_scroll { e => .Scrolled(e.top) }
+    sub.measured_all("hit") { move rs => .Zones(move rs) }
+    sub.window_resize { e => .Measured(e.width, e.height) }
+}
+
+pub fn home_tick(mut s: Home, dt: f32, mut f: web.Frame) -> bool {
+    s.swarm.step(dt, s.open, mut f)
+}
+
+pub fn home_draw(s: Home, mut v: web.View<Msg>) {
+    v.div(class: if s.live { "shell is-live" } else { "shell" }) { v =>
+        v.on(web.POINTER_MOVE) { e => .Some(.Move(e)) }
+        v.on(web.POINTER_DOWN) { e => .Some(.Down(e)) }
+        v.on(web.POINTER_LEAVE) { _e => .Some(.Leave) }
+        draw_page(mut v)
+        draw_kasa(s, mut v)
+    }
+}
+
+priv fn draw_kasa(s: Home, mut v: web.View<Msg>) {
+    s.swarm.draw(s.open, mut v)
+    v.el("section", id: "kasa-panel", class: "kasa", role: "dialog", label: "Chat with Kasa", hidden: !s.open) { v =>
+        // Kasa's face, the same portrait and mouth/blink plates as the rest of the site.
+        // The mouth moves briefly each time a new reply arrives (the class flips to restart it).
+        let replies = 0u64
+        for t in s.turns {
+            if t.role == "assistant" { replies += 1u64 }
+        }
+        let face = if replies == 0u64 { "face" } else if replies % 2u64 == 0u64 { "face talk-a" } else { "face talk-b" }
+        v.div(class: "kasa__stage", decorative: true) { v =>
+            v.div(class: face) { v =>
+                v.span(class: "face__blink") { _v => }
+                v.span(class: "face__mouth face__mouth--mid") { _v => }
+                v.span(class: "face__mouth face__mouth--ah") { _v => }
+            }
+        }
+        v.div(class: "kasa__head") { v =>
+            v.span(class: "kasa__dot", decorative: true) { _v => }
+            v.div { v =>
+                v.p(class: "kasa__name") { v => v.text("Kasa") }
+                v.p(class: "kasa__sub") { v => v.text(if s.busy { "thinking..." } else { "KiruLabs assistant, online" }) }
+            }
+            v.button("close", "Close", .Close, class: "kasa__close", label: "Close chat")
+        }
+        v.div(class: "kasa__log") { v =>
+            v.aria(.Live(.Polite))
+            v.p(class: "say say--kasa") { v => v.text(GREETING) }
+            for t in s.turns {
+                v.p(class: if t.role == "user" { "say say--you" } else { "say say--kasa" }) { v => v.text(t.content) }
+            }
+            if s.busy {
+                v.p(class: "say say--kasa say--wait") { v => v.text("...") }
+            }
+            if !s.error.is_empty() {
+                v.p(class: "kasa__error", role: "alert") { v => v.text(s.error) }
+            }
+        }
+        if s.turns.is_empty() {
+            v.div(class: "kasa__chips") { v =>
+                for i in 0..3u8 {
+                    v.button("chip${i}", suggestion(i), .Suggest(i), class: "chip")
+                }
+            }
+        }
+        v.form("ask", "/api/kasa", { move f => .Send(move f) }) { v =>
+            v.class("kasa__form")
+            v.input("q${s.sent}", "Your question", name: "q", placeholder: "Ask Kasa anything...", class: "kasa__input", autocomplete: "off", maxlength: .Some(600u32), required: true, disabled: s.busy)
+            v.submit("Send", class: "kasa__send")
+        }
+    }
+}
+
+pub fn app() -> web.App<Home, Msg, ()> {
+    web.App.from("kiru-home", home_init, home_draw, home_on)
+        .on_mount(home_mount)
+        .listen(home_listen)
+        .tick(home_tick)
+}
+
+@export("bw_call")
+pub fn bw_call(op: u32, h: u64, arg: u32, input: [u8], mut out: [u8]) -> u64 {
+    // dispatch_prod, not dispatch_bare: bare mode drops subscriptions (fetch replies, viewport)
+    // and host commands. `motion: true` lets frame ticks reach `home_tick`.
+    web.host.dispatch_prod(app(), op, h, arg, input, mut out, true)
+}

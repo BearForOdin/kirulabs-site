@@ -78,10 +78,10 @@ export default function IdeasPage() {
         <section className="pt-28 sm:pt-36 pb-10">
           <div className="max-w-2xl space-y-3">
             <h1 className="text-[clamp(2.25rem,4.6vw,3.5rem)] font-semibold tracking-[-0.035em] leading-[1.08] text-foreground">
-              Projects
+              Our work
             </h1>
             <p className="text-base text-muted-foreground leading-relaxed">
-              Live platforms, AI assistants, and interactive media built end to end by KiruLabs.
+              Live platforms, assistants and interactive media, built end to end by KiruLabs.
             </p>
           </div>
         </section>

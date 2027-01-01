@@ -37,7 +37,7 @@ export function SlxInteractiveCanvas() {
 
     const drawFrame = () => {
       ctx.clearRect(0, 0, width, height)
-      const dotColor = 'rgba(109, 40, 217, 0.22)'
+      const dotColor = 'rgba(163, 170, 219, 0.22)'
       const baseAlpha = 0.11
 
       for (let i = 0; i < particles.length; i++) {
@@ -66,7 +66,7 @@ export function SlxInteractiveCanvas() {
             ctx.beginPath()
             ctx.moveTo(p.x, p.y)
             ctx.lineTo(p2.x, p2.y)
-            ctx.strokeStyle = `rgba(109, 40, 217, ${alpha.toFixed(3)})`
+            ctx.strokeStyle = `rgba(91, 231, 212, ${alpha.toFixed(3)})`
             ctx.lineWidth = 1
             ctx.stroke()
           }

@@ -1,6 +1,7 @@
 'use client'
 
 import React, { useCallback, useEffect, useRef, useState } from 'react'
+import { LiquidKasa } from './liquid-kasa'
 import { createPortal } from 'react-dom'
 import { ArrowUp, Mic, MicOff, Volume2, VolumeX, X } from 'lucide-react'
 import { KasaFaceCanvas } from './kasa-face-canvas'
@@ -54,7 +55,7 @@ const KASA_VOICE = 'en-US-AvaNeural'
 
 const QUICK_PROMPTS = [
   'What does KiruLabs do?',
-  'AI Automated Solutions',
+  'Workflow automation',
   '600 Cedis Website Promo',
 ]
 
@@ -117,11 +118,11 @@ export function KasaEmblem({ className = 'h-5 w-5' }: { className?: string }) {
       />
       <path
         d="M21 9.5C17.2 11.5 17.2 20.5 21 22.5"
-        stroke="#9333ea"
+        stroke="#ff8a3d"
         strokeWidth="1.9"
         strokeLinecap="round"
       />
-      <circle cx="16" cy="16" r="2" fill="#9333ea" />
+      <circle cx="16" cy="16" r="2" fill="#ff8a3d" />
     </svg>
   )
 }
@@ -634,29 +635,10 @@ export function KasaAssistant() {
           : 'Ready'
 
   return (
-    <div className="relative">
-      {/* Multi-Color Glowing Kasa Button (Top-Right Corner, replaces Dark Mode Icon) */}
-      <button
-        type="button"
-        onClick={togglePopup}
-        aria-label={open ? 'Close Kasa AI Assistant' : 'Talk to Kasa AI Assistant'}
-        title="Talk to Kasa — KiruLabs AI"
-        className="group relative inline-flex h-10 w-10 items-center justify-center rounded-full cursor-pointer focus:outline-none"
-      >
-        <span
-          aria-hidden="true"
-          className="kasa-glow-ring pointer-events-none absolute -inset-1 rounded-full opacity-80 blur-md transition-opacity duration-300 group-hover:opacity-100"
-        />
-        <span
-          aria-hidden="true"
-          className="kasa-glow-ring pointer-events-none absolute inset-0 rounded-full p-[1.5px]"
-        >
-          <span className="block h-full w-full rounded-full bg-background" />
-        </span>
-        <span className="relative z-10 flex items-center justify-center text-foreground transition-transform duration-300 group-hover:scale-105">
-          <KasaEmblem className="h-5 w-5" />
-        </span>
-      </button>
+    <>
+      {/* The liquid-metal drop is the way in: no button in the header. Portaled to body so the
+          header's backdrop-filter can't trap its fixed position. */}
+      {mounted && createPortal(<LiquidKasa open={open} onToggle={togglePopup} />, document.body)}
 
       {/* Floating Clean Kasa Window — Portaled to document.body so header backdrop-filter never clips mobile */}
       {mounted &&
@@ -672,9 +654,11 @@ export function KasaAssistant() {
 
             <div
               ref={popupRef}
+              id="kasa-panel"
+              data-lk-ignore
               role="dialog"
-              aria-label="Kasa — KiruLabs AI Assistant"
-              className="fixed inset-x-2 sm:inset-x-auto top-[4.75rem] bottom-2 sm:bottom-auto sm:top-[5.25rem] sm:right-6 lg:right-10 z-[70] flex flex-col sm:w-[400px] md:w-[430px] sm:h-[min(640px,calc(100dvh-6.25rem))] rounded-3xl border border-border/80 bg-background/95 backdrop-blur-xl shadow-2xl overflow-hidden animate-reveal-up"
+              aria-label="Kasa, the KiruLabs assistant"
+              className="fixed inset-x-2 sm:inset-x-auto top-[4.75rem] bottom-[108px] sm:top-auto sm:right-6 lg:right-10 z-[70] flex flex-col sm:w-[400px] md:w-[430px] sm:h-[min(600px,calc(100dvh-13rem))] rounded-3xl border border-border/80 bg-background/95 backdrop-blur-xl shadow-2xl overflow-hidden animate-reveal-up"
             >
               {/* Clean Portrait Stage with Floating Minimal Controls */}
               <div className="relative shrink-0 h-[38%] min-h-[160px] max-h-[260px] sm:max-h-none sm:h-[265px] md:h-[290px] w-full overflow-hidden bg-secondary/25">
@@ -693,7 +677,7 @@ export function KasaAssistant() {
                         callState === 'listening'
                           ? 'bg-emerald-500 animate-pulse'
                           : callState === 'speaking'
-                            ? 'bg-purple-500 animate-pulse'
+                            ? 'bg-[#5be7d4] animate-pulse'
                             : callState === 'thinking'
                               ? 'bg-amber-500 animate-pulse'
                               : 'bg-foreground/40'
@@ -815,7 +799,7 @@ export function KasaAssistant() {
                     title={micActive ? 'Stop listening' : 'Press to speak'}
                     className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full transition-all cursor-pointer ${
                       micActive
-                        ? 'bg-purple-600 text-white shadow-[0_0_16px_rgba(147,51,234,0.5)]'
+                        ? 'bg-[#ff8a3d] text-[#1a1030] shadow-[0_0_16px_rgba(255,138,61,0.5)]'
                         : 'bg-secondary/70 text-foreground hover:bg-secondary'
                     }`}
                   >
@@ -847,6 +831,6 @@ export function KasaAssistant() {
           </>,
           document.body
         )}
-    </div>
+    </>
   )
 }

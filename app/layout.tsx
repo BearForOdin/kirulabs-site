@@ -1,15 +1,17 @@
 import type { Metadata, Viewport } from 'next'
-import { Geist, Geist_Mono } from 'next/font/google'
+import { Unbounded, DM_Sans, DM_Mono } from 'next/font/google'
 import { Analytics } from '@vercel/analytics/next'
 import './globals.css'
 
-const _geist = Geist({ subsets: ['latin'] })
-const _geistMono = Geist_Mono({ subsets: ['latin'] })
+// The same fonts as the Blood home page: Unbounded for headings, DM Sans for text, DM Mono for labels.
+const display = Unbounded({ subsets: ['latin'], weight: ['500', '700'], variable: '--font-display' })
+const body = DM_Sans({ subsets: ['latin'], weight: ['400', '500', '700'], variable: '--font-body' })
+const mono = DM_Mono({ subsets: ['latin'], weight: ['400', '500'], variable: '--font-code' })
 
 export const metadata: Metadata = {
-  title: 'KiruLabs — AI Systems & Automation Agency',
+  title: 'KiruLabs | AI Agency in Accra, Ghana',
   description:
-    'KiruLabs scopes, builds, and hands over custom AI systems, intelligent agents, web platforms, cybersecurity audits, and motion ads.',
+    'KiruLabs scopes, builds, and hands over assistants, web platforms, security audits, and motion ads.',
   icons: {
     icon: [{ url: '/favicon.png?v=4', type: 'image/png' }],
     shortcut: '/favicon.png?v=4',
@@ -18,7 +20,7 @@ export const metadata: Metadata = {
 }
 
 export const viewport: Viewport = {
-  themeColor: '#fafafa',
+  themeColor: '#0e1238',
 }
 
 export default function RootLayout({
@@ -27,7 +29,7 @@ export default function RootLayout({
   children: React.ReactNode
 }>) {
   return (
-    <html lang="en">
+    <html lang="en" className={`${display.variable} ${body.variable} ${mono.variable}`}>
       <body className="font-sans antialiased">
         <a
           href="#main"

@@ -126,7 +126,7 @@ export function AiAutomationDemo() {
 
           <div className="pt-3">
             <Link
-              href="/get-started?idea=AI%20Automated%20Solutions%20(Free%20Demo)"
+              href="/get-started?idea=Workflow%20automation%20(Free%20demo)"
               className="block sm:inline-block"
             >
               <Button className="w-full sm:w-auto rounded-full bg-foreground text-background hover:opacity-90 font-medium px-6 min-h-[44px] transition-opacity duration-200">

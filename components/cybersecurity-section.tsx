@@ -129,8 +129,8 @@ function WireframeMeshCanvas({ scanning }: { scanning: boolean }) {
       const speed = scanningRef.current ? 0.055 : 0.018
       phase += speed
 
-      const gridColor = 'rgba(9, 9, 11, 0.12)'
-      const waveAccent = 'rgba(147, 51, 234, 0.34)'
+      const gridColor = 'rgba(163, 170, 219, 0.14)'
+      const waveAccent = 'rgba(91, 231, 212, 0.34)'
 
       const padX = w * 0.08
       const padY = h * 0.12
@@ -198,13 +198,13 @@ function WireframeMeshCanvas({ scanning }: { scanning: boolean }) {
 
         ctx.beginPath()
         ctx.arc(focusPt.x, focusPt.y, 16 * pulse, 0, Math.PI * 2)
-        ctx.strokeStyle = 'rgba(147, 51, 234, 0.32)'
+        ctx.strokeStyle = 'rgba(91, 231, 212, 0.32)'
         ctx.lineWidth = 1
         ctx.stroke()
 
         ctx.beginPath()
         ctx.arc(focusPt.x, focusPt.y, 4, 0, Math.PI * 2)
-        ctx.fillStyle = '#9333ea'
+        ctx.fillStyle = '#5be7d4'
         ctx.fill()
       }
 
@@ -451,7 +451,7 @@ export function CybersecuritySection() {
               htmlFor="vuln-domain"
               className="block text-xs font-medium text-muted-foreground"
             >
-              Intelligent vulnerability check
+              Quick vulnerability check
             </label>
             <div className="flex flex-col sm:flex-row gap-2">
               <input

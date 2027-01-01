@@ -5,8 +5,8 @@ import Link from 'next/link'
 import { Check, Copy, Instagram, Mail } from 'lucide-react'
 
 const BUILD_LINKS = [
-  { label: 'Workflow automation', href: '/get-started?idea=AI%20Automated%20Solutions' },
-  { label: 'Custom AI agents', href: '/ideas/kasa' },
+  { label: 'Workflow automation', href: '/get-started?idea=Workflow%20automation%20(Free%20demo)' },
+  { label: 'Voice and chat assistants', href: '/ideas/kasa' },
   { label: 'Web and mobile platforms', href: '/ideas' },
   { label: 'Cybersecurity audits', href: '/security' },
   { label: 'Motion graphics and 3D', href: '/ideas/menuview-3d' },
@@ -15,7 +15,7 @@ const BUILD_LINKS = [
 
 const SITE_LINKS = [
   { label: 'Home', href: '/' },
-  { label: 'Projects', href: '/ideas' },
+  { label: 'Work', href: '/ideas' },
   { label: 'About', href: '/about' },
   { label: 'Blog', href: 'https://kirulabs.substack.com/', external: true },
   { label: 'Contact', href: '/get-started' },
@@ -35,7 +35,7 @@ export function SiteFooter() {
   }
 
   return (
-    <footer className="relative z-10 border-t border-border bg-background transition-colors duration-200">
+    <footer className="relative z-10 border-t border-border bg-transparent transition-colors duration-200">
       <div className="max-w-[1220px] mx-auto px-4 sm:px-6 lg:px-8 pt-12 sm:pt-14 pb-10">
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-8 sm:gap-10 pb-10 sm:pb-12 border-b border-border">
           {/* Column 1: Brand */}
@@ -51,17 +51,17 @@ export function SiteFooter() {
                 width={28}
                 height={28}
                 decoding="async"
-                className="h-7 w-7 object-contain"
+                className="kl-mark h-7 w-7 object-contain"
               />
               <span
                 translate="no"
-                className="text-xs font-light tracking-[0.35em] text-foreground"
+                className="font-heading text-xs font-medium tracking-[0.3em] text-foreground"
               >
                 KIRULABS
               </span>
             </Link>
             <p className="text-sm text-muted-foreground max-w-[28ch] leading-relaxed">
-              We scope, build, and hand over AI systems and software built to run.
+              We scope, build, and hand over software that runs.
             </p>
           </div>
 

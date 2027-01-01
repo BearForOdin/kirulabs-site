@@ -9,7 +9,7 @@ import { SlxInteractiveCanvas } from '@/components/slx-interactive-canvas'
 import { CheckCircle2, ChevronDown, Loader2 } from 'lucide-react'
 
 const BASE_SERVICE_OPTIONS = [
-  'AI Automated Solutions (Free Demo)',
+  'Workflow automation (Free demo)',
   'Cybersecurity & Vulnerability Audit',
   'Web & Mobile Development',
   'MenuView 3D (Interactive 3D Restaurant Menu & POS)',
@@ -147,19 +147,6 @@ export default function GetStartedPage() {
                 </div>
 
                 <div className="macos-card overflow-hidden">
-                  <div className="macos-titlebar">
-                    <div className="flex items-center gap-3">
-                      <div className="flex items-center gap-1.5" aria-hidden="true">
-                        <span className="h-2.5 w-2.5 rounded-full bg-foreground/15" />
-                        <span className="h-2.5 w-2.5 rounded-full bg-foreground/15" />
-                        <span className="h-2.5 w-2.5 rounded-full bg-foreground/15" />
-                      </div>
-                      <span className="font-mono text-[11px] text-muted-foreground">
-                        kirulabs — project-inquiry
-                      </span>
-                    </div>
-                  </div>
-
                   <form
                     action="https://formsubmit.co/team@kirulabs.com"
                     method="POST"

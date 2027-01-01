@@ -1,0 +1,179 @@
+/// The page content: header, hero, the three flagship products, the team, how we work, and the footer.
+namespace kiru_home
+
+/// The official KiruLabs mark and wordmark, the same as the rest of the site (/kiru-logo.png).
+priv fn logo(mut v: web.View<Msg>) {
+    v.el("img", class: "mark") { v =>
+        v.attr("src", "/kiru-logo.png")
+        v.attr("alt", "")
+        v.attr("width", "30")
+        v.attr("height", "30")
+        v.attr("decoding", "async")
+    }
+    v.span(class: "wordmark") { v =>
+        v.attr("translate", "no")
+        v.text("KIRULABS")
+    }
+}
+
+priv fn out_link(mut v: web.View<Msg>, href: str, class: str, text: str) {
+    v.link(href, class: class) { v =>
+        v.attr("target", "_blank")
+        v.attr("rel", "noopener")
+        v.text(text)
+    }
+}
+
+priv fn draw_header(mut v: web.View<Msg>) {
+    v.header(class: "top") { v =>
+        v.link("/", class: "brand", label: "KiruLabs home") { v =>
+            logo(mut v)
+        }
+        v.nav(class: "nav", label: "Main") { v =>
+            v.link("/ideas", class: "nav__link") { v => v.text("Work") }
+            v.link("/about", class: "nav__link") { v => v.text("About") }
+            v.link("/security", class: "nav__link nav__link--wide") { v => v.text("Security") }
+            v.link("/get-started", class: "btn btn--small") { v => v.text("Start a project") }
+        }
+    }
+}
+
+priv fn draw_hero(mut v: web.View<Msg>) {
+    v.section(class: "hero") { v =>
+        v.p(class: "hero__kicker") { v => v.text("AI Agency in Accra, Ghana") }
+        v.h1(class: "hero__title") { v =>
+            v.text("Launch faster. ")
+            v.span(class: "hero__glow") { v => v.text("Operate smarter.") }
+        }
+        v.p(class: "hero__lede") { v => v.text("We scope it, build it, and hand it over. Here is what we have already shipped.") }
+        v.div(class: "hero__cta") { v =>
+            v.link("/get-started", class: "btn") { v => v.text("Schedule a call") }
+            v.link("#work", class: "btn btn--ghost") { v => v.text("See our products") }
+        }
+        v.div(class: "horizon", decorative: true) { _v => }
+    }
+}
+
+priv fn draw_card(mut v: web.View<Msg>, num: str, status: str, name: str, line: str, body: str, href: str, cta: str, more: str) {
+    v.li(class: "card") { v =>
+        v.div(class: "card__top") { v =>
+            v.span(class: "card__num") { v => v.text(num) }
+            v.span(class: "card__status") { v => v.text(status) }
+        }
+        v.h3(class: "card__name") { v => v.text(name) }
+        v.p(class: "card__line") { v => v.text(line) }
+        v.p(class: "card__body") { v => v.text(body) }
+        v.div(class: "card__links") { v =>
+            out_link(mut v, href, "card__cta", cta)
+            v.link(more, class: "card__more") { v => v.text("Details") }
+        }
+    }
+}
+
+priv fn draw_step(mut v: web.View<Msg>, num: str, title: str, body: str) {
+    v.li(class: "step") { v =>
+        v.span(class: "step__num") { v => v.text(num) }
+        v.h3(class: "step__title") { v => v.text(title) }
+        v.p(class: "step__body") { v => v.text(body) }
+    }
+}
+
+priv fn draw_products(mut v: web.View<Msg>) {
+    v.section(id: "work", class: "work", label: "Our products") { v =>
+        v.h2(class: "work__title") { v => v.text("Shipped and running") }
+        v.ul(class: "cards") { v =>
+            draw_card(mut v, "01", "live in Accra, Tema and Kumasi", "siesie.app", "Verified home and business services",
+                "Book vetted plumbers, electricians and cleaners with upfront prices. Payment waits in Mobile Money escrow until the job is done.",
+                "https://siesie.app", "Visit siesie.app", "/ideas/siesie-app")
+            draw_card(mut v, "02", "live on this page", "Kasa", "Voice and chat for your business",
+                "Answers customers, qualifies leads and speaks for your brand day and night. Tap the silver drop on this page to try her.",
+                "https://youtu.be/_qGr1TzX5AM", "Watch the demo", "/ideas/kasa")
+            draw_card(mut v, "03", "restaurant ready", "MenuView 3D", "3D menus connected to a live POS",
+                "Guests scan a QR code, turn every dish around in 3D, order from their seat and pay by Mobile Money, card or cash.",
+                "https://youtu.be/zD1QU7p-fec", "Watch the demo", "/ideas/menuview-3d")
+        }
+        v.p(class: "work__all") { v => v.link("/ideas") { v => v.text("All projects") } }
+    }
+}
+
+priv fn draw_person(mut v: web.View<Msg>, photo: str, name: str, role: str) {
+    v.li(class: "person") { v =>
+        v.el("img", class: "person__photo") { v =>
+            v.attr("src", photo)
+            v.attr("alt", name)
+            v.attr("width", "600")
+            v.attr("height", "750")
+            v.attr("loading", "lazy")
+            v.attr("decoding", "async")
+        }
+        v.p(class: "person__name") { v => v.text(name) }
+        v.p(class: "person__role") { v => v.text(role) }
+    }
+}
+
+/// The people behind KiruLabs (restored from the old About page, commit 137601b~1).
+priv fn draw_team(mut v: web.View<Msg>) {
+    v.section(id: "team", class: "team", label: "Our team") { v =>
+        v.h2(class: "team__title") { v => v.text("The team") }
+        v.ul(class: "people") { v =>
+            draw_person(mut v, "/team/selasi.jpg", "Selasi Dzeamesi", "Founder & CEO")
+            draw_person(mut v, "/team/david.jpg", "David Sacketey Mends", "Co-founder & CTO")
+            draw_person(mut v, "/team/jerry.jpg", "Jerry Etornam Kudaya", "Co-founder & Lead Developer")
+            draw_person(mut v, "/team/paa-joe.jpg", "Paa Joe Quansah", "AI Engineer")
+            draw_person(mut v, "/team/isabel.jpg", "Isabel Anane", "Social Media Manager")
+            draw_person(mut v, "/team/regina.jpg", "Regina Kumah", "Project Manager")
+        }
+        v.p(class: "work__all") { v => v.link("/about#team") { v => v.text("Meet the team") } }
+    }
+}
+
+priv fn draw_process(mut v: web.View<Msg>) {
+    v.section(id: "process", class: "process", label: "How we work") { v =>
+        v.h2(class: "process__title") { v => v.text("How a project runs") }
+        v.el("ol", class: "steps") { v =>
+            draw_step(mut v, "01", "Map it", "We sit with the people doing the work and write down how it really runs today.")
+            draw_step(mut v, "02", "Agree the scope", "Exact deliverables, timeline and price in writing before we build.")
+            draw_step(mut v, "03", "Ship weekly", "Working software lands in your own stack every week, not in a slide deck.")
+            draw_step(mut v, "04", "Hand it over", "Full code ownership, documentation and a live walkthrough.")
+        }
+        v.div(class: "process__cta") { v =>
+            v.link("/get-started", class: "btn") { v => v.text("Start a project") }
+            v.link("/get-started?idea=AI%20Automated%20Solutions%20(Free%20Demo)", class: "btn btn--ghost") { v => v.text("Book a free demo") }
+        }
+    }
+}
+
+priv fn draw_footer(mut v: web.View<Msg>) {
+    v.footer(class: "foot") { v =>
+        v.div(class: "foot__brand") { v =>
+            v.link("/", class: "brand", label: "KiruLabs home") { v =>
+                logo(mut v)
+            }
+            v.p { v => v.text("We scope, build, and hand over software that runs.") }
+        }
+        v.nav(class: "foot__links", label: "Footer") { v =>
+            v.link("/ideas") { v => v.text("Work") }
+            v.link("/about") { v => v.text("About") }
+            v.link("/security") { v => v.text("Security") }
+            v.link("/get-started") { v => v.text("Get started") }
+            v.link("mailto:team@kirulabs.com") { v => v.text("team@kirulabs.com") }
+            v.link("https://instagram.com/kirulabsofficial") { v =>
+                v.attr("target", "_blank")
+                v.attr("rel", "noopener")
+                v.text("Instagram")
+            }
+        }
+        v.p(class: "foot__fine") { v => v.text("Dekiru Company Limited, Accra.") }
+    }
+}
+
+pub fn draw_page(mut v: web.View<Msg>) {
+    v.main(class: "page") { v =>
+        draw_header(mut v)
+        draw_hero(mut v)
+        draw_products(mut v)
+        draw_team(mut v)
+        draw_process(mut v)
+        draw_footer(mut v)
+    }
+}
