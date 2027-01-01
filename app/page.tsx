@@ -6,9 +6,12 @@ import { SiteFooter } from '@/components/site-footer'
 import { SlxInteractiveCanvas } from '@/components/slx-interactive-canvas'
 import { HeroFlowWindow } from '@/components/agency/hero-flow-window'
 import { SystemsMarquee } from '@/components/agency/systems-marquee'
-import { AgentsAtWork } from '@/components/agency/agents-at-work'
-import { SystemConsolidation } from '@/components/agency/system-consolidation'
 import { FaqAccordion } from '@/components/agency/faq-accordion'
+import { PROJECTS } from '@/lib/projects-data'
+
+const FEATURED_PRODUCTS = ['siesie-app', 'kasa', 'menuview-3d'].flatMap(
+  (id) => PROJECTS.find((project) => project.id === id) ?? [],
+)
 
 const SERVICES = [
   {
@@ -103,6 +106,30 @@ export default function Home() {
             </div>
           </div>
 
+          <div aria-label="Our products" role="region" className="mt-10 grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4">
+            {FEATURED_PRODUCTS.map((product) => (
+              <Link
+                key={product.id}
+                href={`/ideas/${product.id}`}
+                className="macos-card macos-card-interactive group flex items-start justify-between gap-3 p-4 sm:p-5"
+              >
+                <div className="min-w-0 space-y-1">
+                  <h2 className="text-base sm:text-lg font-semibold tracking-[-0.015em] text-foreground">
+                    {product.title}
+                  </h2>
+                  <p className="text-sm text-muted-foreground leading-relaxed">
+                    {product.subtitle}
+                  </p>
+                </div>
+                <ArrowRight
+                  size={16}
+                  aria-hidden="true"
+                  className="mt-1 shrink-0 text-muted-foreground group-hover:text-foreground transition-colors"
+                />
+              </Link>
+            ))}
+          </div>
+
           <div className="mt-12 sm:mt-16">
             <HeroFlowWindow />
           </div>
@@ -113,20 +140,7 @@ export default function Home() {
           <SystemsMarquee />
         </section>
 
-        {/* 3. AGENTS AT WORK — Live macOS agent pipeline window */}
-        <section id="agents" className="py-12 sm:py-16 scroll-mt-24">
-          <div className="max-w-2xl mb-8 space-y-2">
-            <h2 className="text-[clamp(1.85rem,3.4vw,2.65rem)] font-semibold tracking-[-0.03em] leading-[1.1] text-foreground text-balance">
-              Agents at work.
-            </h2>
-            <p className="text-sm sm:text-base text-muted-foreground leading-relaxed max-w-[54ch]">
-              Clear steps, guardrails, and human sign-off built into every automated pipeline we deliver.
-            </p>
-          </div>
-          <AgentsAtWork />
-        </section>
-
-        {/* 4. SERVICES — Clean borderless 2×2 grid echoing aiagency.so */}
+        {/* 3. SERVICES — Clean borderless 2×2 grid echoing aiagency.so */}
         <section id="services" className="py-12 sm:py-16 scroll-mt-24">
           <div className="max-w-2xl mb-10 space-y-2">
             <h2 className="text-[clamp(1.85rem,3.4vw,2.65rem)] font-semibold tracking-[-0.03em] leading-[1.1] text-foreground text-balance">
@@ -183,20 +197,7 @@ export default function Home() {
           </div>
         </section>
 
-        {/* 5. SYSTEM CONSOLIDATION — Scattered inputs -> One system */}
-        <section className="py-12 sm:py-16">
-          <div className="max-w-2xl mb-8 space-y-2">
-            <h2 className="text-[clamp(1.85rem,3.4vw,2.65rem)] font-semibold tracking-[-0.03em] leading-[1.1] text-foreground text-balance">
-              Scattered inputs in. One system out.
-            </h2>
-            <p className="text-sm sm:text-base text-muted-foreground leading-relaxed max-w-[54ch]">
-              We connect the messaging apps, forms, and spreadsheets you already rely on into one calm, dependable workflow.
-            </p>
-          </div>
-          <SystemConsolidation />
-        </section>
-
-        {/* 6. PROCESS — Asymmetric 2-column stepped sequence (real 01–04 sequence!) */}
+        {/* 4. PROCESS — Asymmetric 2-column stepped sequence (real 01–04 sequence!) */}
         <section id="process" className="py-14 sm:py-20 scroll-mt-24">
           <div className="grid grid-cols-1 lg:grid-cols-[340px_1fr] gap-10 lg:gap-16 items-start">
             <div className="lg:sticky lg:top-28 space-y-5">
@@ -240,7 +241,7 @@ export default function Home() {
           </div>
         </section>
 
-        {/* 7. FAQ — Quiet inset macOS sheet */}
+        {/* 5. FAQ — Quiet inset macOS sheet */}
         <section id="faq" className="py-8 sm:py-14 pb-20 sm:pb-24 scroll-mt-24">
           <FaqAccordion />
         </section>
