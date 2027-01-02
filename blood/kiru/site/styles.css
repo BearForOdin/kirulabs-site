@@ -144,11 +144,19 @@ a { color: inherit; }
   border-radius: 50%;
   transition: transform 0.4s cubic-bezier(0.2, 0.8, 0.2, 1), filter 0.4s ease;
 }
-.planet:not(.is-live) .planet__body {
+/* A simple ball shows until the painted planet is ready, then the two crossfade (no pop). */
+.planet__body::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
   background: radial-gradient(circle at 32% 30%, var(--c1), var(--c2) 52%, #05061a 100%);
   box-shadow: 0 0 46px -8px var(--c2);
+  transition: opacity 0.7s ease;
 }
-.planet__body > canvas { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); pointer-events: none; }
+.planet.is-live .planet__body::before { opacity: 0; }
+.planet__body > canvas { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); pointer-events: none; opacity: 0; transition: opacity 0.7s ease; }
+.planet.is-live .planet__body > canvas { opacity: 1; }
 .planet:hover .planet__body, .planet:focus-visible .planet__body { transform: scale(1.1); filter: brightness(1.2); }
 .planet:focus-visible { outline: none; }
 .planet:focus-visible .plabel { outline: 2px solid var(--sun-2); outline-offset: 3px; }

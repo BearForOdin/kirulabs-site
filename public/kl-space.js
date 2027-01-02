@@ -125,11 +125,8 @@
     'html.kl-enter .kl-hero>:nth-child(n+5){animation-delay:.44s}' +
     'html.kl-enter :is(.kl-glow,.scene__glow){animation:kl-title-in 1.3s cubic-bezier(.2,.8,.2,1) .1s both}' +
     'html.kl-enter .kl-jump li{animation:kl-build .58s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(.4s + var(--i,0) * 40ms)}' +
-    // Home first screen: planets pop in one by one, then the bottom block builds line by line.
-    '@keyframes kl-pop{from{opacity:0;transform:scale(.35)}to{opacity:1;transform:none}}' +
-    'html.kl-enter .scene__sky>*{animation:kl-pop 1.1s cubic-bezier(.2,.75,.2,1) both}' +
-    'html.kl-enter .scene__sky>:nth-child(2){animation-delay:.1s}html.kl-enter .scene__sky>:nth-child(3){animation-delay:.2s}' +
-    'html.kl-enter .scene__sky>:nth-child(4){animation-delay:.3s}html.kl-enter .scene__sky>:nth-child(n+5){animation-delay:.4s}' +
+    // Home first screen: planets pop in one by one (see popSky), then the bottom block builds line by line.
+    '.kl-world{opacity:0;transition:opacity .7s ease}.kl-world.is-live{opacity:1}' +
     'html.kl-enter .scene__base>*{animation:kl-build .58s cubic-bezier(.2,.8,.2,1) both}' +
     'html.kl-enter .scene__base>:nth-child(1){animation-delay:.2s}html.kl-enter .scene__base>:nth-child(2){animation-delay:.28s}' +
     'html.kl-enter .scene__base>:nth-child(3){animation-delay:.36s}html.kl-enter .scene__base>:nth-child(4){animation-delay:.44s}' +
@@ -369,6 +366,21 @@
     sessionStorage.setItem(SEEN_KEY, '1')
   } catch (_) {}
 
+  // The planets grow in with the separate `scale` and `opacity` properties, added on top of their
+  // own bob/drift animation. (Swapping their `animation` for a pop and back made each one jump
+  // a few pixels when the entrance ended.)
+  function popSky() {
+    var sky = doc.querySelector('.scene__sky')
+    if (!sky || !sky.animate) return
+    for (var i = 0; i < sky.children.length; i++) {
+      var el = sky.children[i]
+      try {
+        el.animate([{ opacity: 0, scale: '0.35' }, { opacity: getComputedStyle(el).opacity, scale: '1' }],
+          { duration: 1100, delay: Math.min(i, 4) * 100, easing: 'cubic-bezier(.2,.75,.2,1)', fill: 'backwards' })
+      } catch (_) {}
+    }
+  }
+
   function arrive(at, text) {
     setCaption(text)
     portal.classList.add('on', 'instant')
@@ -381,6 +393,7 @@
       portal.classList.remove('instant')
       void portal.offsetWidth
       root.classList.add('kl-arriving', 'kl-enter')
+      popSky()
       portal.classList.remove('on')
       root.classList.remove('kl-arrive')
       if (world) world.el.classList.add('kl-zoom')
@@ -1013,7 +1026,7 @@
       var el = doc.createElement('div')
       el.className = 'kl-world' + (arrived ? ' kl-zoom' : '')
       el.setAttribute('aria-hidden', 'true')
-      world = { el: el, p: addPlanet(here, 300, 1, null, 50) }
+      world = { el: el, p: addPlanet(here, 300, 1, null, 50, function () { el.classList.add('is-live') }) }
       el.appendChild(world.p.cv)
       layoutWorld()
       doc.body.appendChild(el)
@@ -1336,11 +1349,12 @@
 
   var nebAt = 0, nebF = [0, 0, 0], nebR = [0, 0, 0], nebDim = -1
   function nebGap() {
-    if (W >= 700 || palDur) return 2
     var F = cam.F, R = cam.R
     var d = Math.abs(F[0] - nebF[0]) + Math.abs(F[1] - nebF[1]) + Math.abs(F[2] - nebF[2]) +
       Math.abs(R[0] - nebR[0]) + Math.abs(R[1] - nebR[1]) + Math.abs(R[2] - nebR[2]) + Math.abs((cam.dim || 0) - nebDim)
-    return d > 0.004 ? 2 : 4
+    // While the view moves, the clouds must move with the stars on every frame, or they judder.
+    if (d > 0.0015) return 1
+    return W >= 700 || palDur ? 2 : 4
   }
 
   function render(now, dt) {
@@ -1354,8 +1368,8 @@
     cloudT += (dt / 1000) * (0.6 + warp * warp * 18)
     if (!cam.ext) defaultCam(now)
     updatePlanetLight(dt)
-    // The nebula is slow: every frame during a jump, ~30fps while the camera turns, and on a
-    // phone ~15fps while the view holds still (the clouds drift too slowly to see the steps).
+    // The nebula is slow: every frame during a jump or while the camera moves; while the view
+    // holds still, ~30fps (~15fps on a phone) as the clouds drift too slowly to see the steps.
     frameNo++
     if (warp > 0.02 || !dt || frameNo - nebAt >= nebGap()) {
       drawNebula()
@@ -1368,9 +1382,11 @@
   }
 
   function frame(now) {
-    var dt = last ? Math.max(0, Math.min(50, now - last)) : 16
+    var raw = last ? Math.max(0, now - last) : 16, dt = Math.min(50, raw)
     last = now
-    if (orbit) orbit.tick(dt)
+    // The camera keeps real time through a slow frame (up to 100ms), so a hitch does not also
+    // slow the flight down.
+    if (orbit) orbit.tick(Math.min(100, raw))
     render(now, dt)
     tickPlanets(now)
     raf = requestAnimationFrame(frame)
