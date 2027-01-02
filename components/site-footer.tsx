@@ -8,7 +8,7 @@ export function SiteFooter() {
       <div className="kl-foot">
         <div className="kl-foot__brand">
           <Link href="/" aria-label="KiruLabs home" className="kl-brand">
-            <img src="/kiru-logo.png" alt="" width={28} height={28} decoding="async" className="kl-mark" />
+            <img src="/kiru-mark.png" alt="" width={28} height={28} decoding="async" className="kl-mark" />
             <span translate="no" className="kl-wordmark">
               KIRULABS
             </span>

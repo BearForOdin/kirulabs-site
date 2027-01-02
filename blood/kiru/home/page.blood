@@ -3,10 +3,10 @@
 /// stops into an orbit: scrolling flies the camera from planet to planet and each stop builds in.
 namespace kiru_home
 
-/// The official KiruLabs mark and wordmark, the same as the rest of the site (/kiru-logo.png).
+/// The official KiruLabs mark and wordmark, the same as the rest of the site (/kiru-mark.png, a small copy of /kiru-logo.png).
 priv fn logo(mut v: web.View<Msg>) {
     v.el("img", class: "mark") { v =>
-        v.attr("src", "/kiru-logo.png")
+        v.attr("src", "/kiru-mark.png")
         v.attr("alt", "")
         v.attr("width", "30")
         v.attr("height", "30")
@@ -147,8 +147,8 @@ priv fn draw_person(mut v: web.View<Msg>, photo: str, name: str, role: str) {
         v.el("img", class: "person__photo") { v =>
             v.attr("src", photo)
             v.attr("alt", name)
-            v.attr("width", "600")
-            v.attr("height", "750")
+            v.attr("width", "360")
+            v.attr("height", "450")
             v.attr("loading", "lazy")
             v.attr("decoding", "async")
         }
@@ -164,12 +164,12 @@ priv fn draw_team(mut v: web.View<Msg>) {
         kicker(mut v, "02 / About")
         v.h2(class: "team__title") { v => v.text("The team") }
         v.ul(class: "people") { v =>
-            draw_person(mut v, "/team/selasi.jpg", "Selasi Dzeamesi", "Founder & CEO")
-            draw_person(mut v, "/team/david.jpg", "David Sacketey Mends", "Co-founder & CTO")
-            draw_person(mut v, "/team/jerry.jpg", "Jerry Etornam Kudaya", "Co-founder & Lead Developer")
-            draw_person(mut v, "/team/paa-joe.jpg", "Paa Joe Quansah", "AI Engineer")
-            draw_person(mut v, "/team/isabel.jpg", "Isabel Anane", "Social Media Manager")
-            draw_person(mut v, "/team/regina.jpg", "Regina Kumah", "Project Manager")
+            draw_person(mut v, "/team/sm/selasi.webp", "Selasi Dzeamesi", "Founder & CEO")
+            draw_person(mut v, "/team/sm/david.webp", "David Sacketey Mends", "Co-founder & CTO")
+            draw_person(mut v, "/team/sm/jerry.webp", "Jerry Etornam Kudaya", "Co-founder & Lead Developer")
+            draw_person(mut v, "/team/sm/paa-joe.webp", "Paa Joe Quansah", "AI Engineer")
+            draw_person(mut v, "/team/sm/isabel.webp", "Isabel Anane", "Social Media Manager")
+            draw_person(mut v, "/team/sm/regina.webp", "Regina Kumah", "Project Manager")
         }
         v.p(class: "work__all") { v => v.link("/about#team") { v => v.text("Meet the team") } }
     }

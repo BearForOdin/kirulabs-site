@@ -1,69 +1,42 @@
-/// Kasa's liquid-metal swarm: droplets of chrome that flow around Kasa's face, follow the pointer,
-/// stretch into a tail when it moves fast, reach toward the cursor, and splash when you click.
+/// Kasa's liquid-metal swarm: droplets of chrome that swirl and breathe in the bottom-right corner.
+/// It stays in one place (it does not follow the pointer); clicking it opens the chat.
 /// The droplets merge into one liquid shape through the `#kasa-metal` SVG filter (kiru/site/main.blood).
 /// All motion runs in `tick` and is written to bound cells, so `draw` is never called per frame.
 namespace kiru_home
 
 pub const BOTS: u64 = 18u64
 
-/// Size of the core button in pixels. The stylesheet uses the same number.
-priv const CORE: f32 = 56.0
 /// How far from the corner the swarm rests.
 priv const DOCK: f32 = 52.0
-/// The pointer counts as "at" the core inside this radius, and the swarm holds still to be clicked.
-priv const HOLD: f32 = 64.0
-/// Droplets stay inside this distance of the core (half the 400px filter box, minus blur room).
-priv const REACH: f32 = 172.0
+/// Droplets stay inside this distance of the core (half the 200px filter box, minus blur room).
+priv const REACH: f32 = 74.0
 
 pub struct Swarm {
-    /// Where the swarm wants to be, in viewport pixels.
-    pub aim_x: f32
-    pub aim_y: f32
-    /// True while it chases the pointer instead of resting in the corner.
-    pub chase: bool
-    /// Seconds since the pointer last moved or touched.
-    pub idle: f32
-    /// True while a touch, not a mouse, set the aim.
-    pub touch: bool
-    /// The last mouse position, and whether the mouse is over the page.
-    pub px: f32
-    pub py: f32
-    pub hover: bool
     /// The core: place and speed.
     pub cx: f32
     pub cy: f32
     pub vx: f32
     pub vy: f32
-    /// Each droplet trails the core with its own lag, which is what makes the liquid tail.
+    /// Each droplet trails the core with its own lag, which is what makes the liquid move.
     pub bx: [f32; 18]
     pub by: [f32; 18]
     pub bvx: [f32; 18]
     pub bvy: [f32; 18]
-    /// How far the droplets sit from the core. Wider on hover, tighter while the chat is open.
+    /// How far the droplets sit from the core. Tighter while the chat is open.
     pub spread: f32
     pub t: f32
+    /// Time saved up between updates; phones update the liquid at about 30 frames a second.
+    pub acc: f32
     pub vw: f32
     pub vh: f32
     pub placed: bool
-    /// Links, buttons and fields, in page pixels. The swarm keeps out of them so it never covers
-    /// something you are about to click.
-    pub zones: Vec<web.Rect>
-    /// Page scroll, so the zones line up with the pointer.
-    pub scroll: f32
-    /// When the zones were last measured (seconds of `t`).
-    pub zoned_at: f32
-    /// True while the pointer is over a link or button: the liquid stops reaching for it.
-    pub shy: bool
 }
 
 pub fn Swarm.new() -> Swarm {
     Swarm {
-        aim_x: 0.0, aim_y: 0.0, chase: false, idle: 0.0, touch: false,
-        px: 0.0, py: 0.0, hover: false,
         cx: 0.0, cy: 0.0, vx: 0.0, vy: 0.0,
         bx: [0.0; 18], by: [0.0; 18], bvx: [0.0; 18], bvy: [0.0; 18],
-        spread: 1.0, t: 0.0, vw: 0.0, vh: 0.0, placed: false,
-        zones: [], scroll: 0.0, zoned_at: -10.0, shy: false,
+        spread: 1.0, t: 0.0, acc: 0.0, vw: 0.0, vh: 0.0, placed: false,
     }
 }
 
@@ -86,126 +59,23 @@ pub fn Swarm.resize(mut s: Swarm, vw: f32, vh: f32) {
     }
 }
 
-/// True when the pointer at `(x, y)` is close enough to the core to grab it.
-pub fn Swarm.near(s: Swarm, x: f32, y: f32) -> bool {
-    std.f32.hypot(x - s.cx, y - s.cy) < HOLD
-}
-
-/// True when the viewport point `(x, y)` is within `pad` pixels of a link, button or field.
-pub fn Swarm.blocked(s: Swarm, x: f32, y: f32, pad: f32) -> bool {
-    let py = y + s.scroll
-    for z in s.zones {
-        if x > z.left - pad && x < z.left + z.width + pad && py > z.top - pad && py < z.top + z.height + pad {
-            return true
-        }
-    }
-    false
-}
-
-/// Keeps the swarm's body this far from any clickable thing.
-priv const CLEAR: f32 = 46.0
-
-/// Finds a spot near `(x, y)` that covers nothing clickable. Tries the preferred offset first,
-/// then a ring of directions at growing distances. Falls back to the preferred spot.
-priv fn Swarm.clear_spot(s: Swarm, x: f32, y: f32, dx: f32, dy: f32) -> (f32, f32) {
-    let pad = CORE * 0.5 + 6.0
-    if !s.blocked(x + dx, y + dy, CLEAR) { return (x + dx, y + dy) }
-    let ox = [1.0f32, 0.0, 1.0, -1.0, -1.0, 0.0, 0.7, -0.7]
-    let oy = [0.0f32, 1.0, 1.0, 0.0, 1.0, -1.0, -0.7, -0.7]
-    for step in 1u64..9u64 {
-        let r = 60.0 + step.to_f32() * 40.0
-        for k in 0u64..8u64 {
-            let tx = x + ox[k] * r
-            let ty = y + oy[k] * r
-            let inside = tx > pad && tx < s.vw - pad && ty > pad && ty < s.vh - pad
-            if inside && !s.blocked(tx, ty, CLEAR) { return (tx, ty) }
-        }
-    }
-    (x + dx, y + dy)
-}
-
-/// A mouse moved. The swarm trails just behind and below the pointer, and steps aside
-/// when that spot would cover a link or button.
-pub fn Swarm.point(mut s: Swarm, x: f32, y: f32) {
-    s.idle = 0.0
-    s.touch = false
-    s.px = x
-    s.py = y
-    s.hover = true
-    s.shy = s.blocked(x, y, 14.0)
-    if s.near(x, y) && !s.shy {
-        // Hold still under the pointer so the core can be clicked.
-        s.aim_x = s.cx
-        s.aim_y = s.cy
-        s.chase = true
-        return
-    }
-    let (ax, ay) = s.clear_spot(x, y, 34.0, 30.0)
-    s.aim_x = ax
-    s.aim_y = ay
-    s.chase = true
-}
-
-/// A finger touched the page. The swarm flies to it, splashes, then drifts home.
-pub fn Swarm.tap(mut s: Swarm, x: f32, y: f32) {
-    s.idle = 0.0
-    s.touch = true
-    s.hover = false
-    if s.near(x, y) { return }
-    // A tap on a link or button: stay out of the way instead of flying over it.
-    if s.blocked(x, y, 14.0) {
-        if s.blocked(s.cx, s.cy, CLEAR) {
-            let (ax, ay) = s.clear_spot(s.cx, s.cy, 0.0, 0.0)
-            s.aim_x = ax
-            s.aim_y = ay
-            s.chase = true
-        }
-        return
-    }
-    let (ax, ay) = s.clear_spot(x, y, 0.0, -48.0)
-    s.aim_x = ax
-    s.aim_y = ay
-    s.chase = true
-    s.splash(0.6)
-}
-
-/// A click: the droplets burst outward, then flow back together.
-pub fn Swarm.splash(mut s: Swarm, power: f32) {
-    for i in 0..BOTS {
-        let fi = i.to_f32()
-        let (sa, ca) = std.f32.sin_cos(fi * 2.399 + s.t * 3.0)
-        let kick = (950.0 + (i % 5u64).to_f32() * 180.0) * power
-        s.bvx[i] += ca * kick
-        s.bvy[i] += sa * kick
-    }
-}
-
-pub fn Swarm.rest(mut s: Swarm) {
-    s.chase = false
-    s.hover = false
-}
-
-/// Moves everything by `dt` seconds and writes the cells. `open` pins the swarm to its corner.
+/// Moves everything by `dt` seconds and writes the cells.
 /// Returns true while there is anything left to animate.
 pub fn Swarm.step(mut s: Swarm, dt: f32, open: bool, mut f: web.Frame) -> bool {
     if !s.placed { return true }
     let calm = f.reduced_motion()
-    let dt = std.f32.min(dt, 0.05)
+    // Phones: save up time and move the liquid every other frame, so the metal filter
+    // repaints half as often.
+    s.acc += dt
+    if s.vw < 700.0 && s.acc < 0.03 && !calm { return true }
+    let dt = std.f32.min(s.acc, 0.05)
+    s.acc = 0.0
     s.t += dt
-    s.idle += dt
-    let give_up: f32 = if s.touch { 2.4 } else { 7.0 }
-    if s.idle > give_up { s.chase = false }
 
-    let home = open || !s.chase
-    let pad = CORE * 0.5 + 6.0
-    // The corner, unless a link or button sits there right now (the footer, say): then nearby.
-    let (hx, hy) = if !open && s.blocked(s.dock_x(), s.dock_y(), CLEAR) {
-        s.clear_spot(s.dock_x(), s.dock_y(), 0.0, 0.0)
-    } else { (s.dock_x(), s.dock_y()) }
-    let tx = std.f32.clamp(if home { hx } else { s.aim_x }, pad, std.f32.max(pad, s.vw - pad))
-    let ty = std.f32.clamp(if home { hy } else { s.aim_y }, pad, std.f32.max(pad, s.vh - pad))
+    let tx = s.dock_x()
+    let ty = s.dock_y()
     // A slow idle float so it never looks parked.
-    let bob: f32 = if calm { 0.0 } else { std.f32.sin(s.t * 1.7) * 5.0 }
+    let bob: f32 = if calm { 0.0 } else { std.f32.sin(s.t * 1.7) * 4.0 }
 
     if calm {
         s.cx = tx
@@ -213,7 +83,8 @@ pub fn Swarm.step(mut s: Swarm, dt: f32, open: bool, mut f: web.Frame) -> bool {
         s.vx = 0.0
         s.vy = 0.0
     } else {
-        // A spring that settles just short of a bounce.
+        // A spring that settles just short of a bounce (it also carries the swarm to a new
+        // corner when the window is resized).
         let k: f32 = 38.0
         let d: f32 = 10.5
         s.vx += ((tx - s.cx) * k - s.vx * d) * dt
@@ -223,13 +94,7 @@ pub fn Swarm.step(mut s: Swarm, dt: f32, open: bool, mut f: web.Frame) -> bool {
     }
 
     let speed = std.f32.hypot(s.vx, s.vy)
-    // The pointer, seen from the core. The liquid reaches for it when it is close.
-    let pdx = s.px - s.cx
-    let pdy = s.py - s.cy
-    let pdist = std.f32.hypot(pdx, pdy)
-    let grabbed = s.hover && !open && pdist < HOLD
-    let reaching = s.hover && !s.shy && !open && !calm && pdist >= HOLD * 0.5 && pdist < REACH * 1.6
-    let want: f32 = if open { 0.75 } else if grabbed { 1.4 } else { 1.0 }
+    let want: f32 = if open { 0.75 } else { 1.0 }
     s.spread += (want - s.spread) * std.f32.min(dt * 6.0, 1.0)
 
     for i in 0..BOTS {
@@ -241,20 +106,14 @@ pub fn Swarm.step(mut s: Swarm, dt: f32, open: bool, mut f: web.Frame) -> bool {
         let breathe: f32 = if calm { 1.0 } else { 1.0 + 0.18 * std.f32.sin(s.t * 2.1 + fi * 1.3) }
         let r = (12.0 + (i % 6u64).to_f32() * 4.2) * breathe * s.spread
         let (sa, ca) = std.f32.sin_cos(angle)
-        let ox0 = ca * r
-        let oy0 = sa * r * 0.82
-        // Every third droplet stretches toward the pointer, making a tendril of liquid metal.
-        let pull: f32 = if reaching && i % 3u64 == 0u64 {
-            std.f32.min(0.3 + fi / 18.0 * 0.75, REACH / std.f32.max(pdist, 1.0))
-        } else { 0.0 }
-        let ox = ox0 + (pdx - ox0) * pull
-        let oy = oy0 + (pdy - oy0) * pull
+        let ox = ca * r
+        let oy = sa * r * 0.82
 
         if calm {
-            s.bx[i] = s.cx + ox0
-            s.by[i] = s.cy + oy0
+            s.bx[i] = s.cx + ox
+            s.by[i] = s.cy + oy
         } else {
-            // Springs of different stiffness: the soft ones lag behind and form the tail.
+            // Springs of different stiffness: the soft ones lag behind.
             let k = 16.0 + fi * 2.6
             let d = 2.0 * k.sqrt() * 0.62
             s.bvx[i] += ((s.cx + ox - s.bx[i]) * k - s.bvx[i] * d) * dt
@@ -269,7 +128,7 @@ pub fn Swarm.step(mut s: Swarm, dt: f32, open: bool, mut f: web.Frame) -> bool {
         let (fx, fy) = if rd > REACH { (rx / rd * REACH, ry / rd * REACH) } else { (rx, ry) }
         s.bx[i] = s.cx + fx
         s.by[i] = s.cy + fy
-        // Droplets thin out as they stretch away, like a drawn-out drop of mercury.
+        // Droplets thin out as they drift away, like a drawn-out drop of mercury.
         let size = std.f32.clamp(1.15 - std.f32.hypot(fx, fy) / 210.0, 0.62, 1.15)
         f.set(web.Cell.named("bot-x").index(i), fx)
         f.set(web.Cell.named("bot-y").index(i), fy)
@@ -283,7 +142,7 @@ pub fn Swarm.step(mut s: Swarm, dt: f32, open: bool, mut f: web.Frame) -> bool {
 }
 
 pub fn Swarm.draw(s: Swarm, open: bool, mut v: web.View<Msg>) {
-    // A 400px box that rides with the core; the metal filter only paints inside it.
+    // A 200px box that rides with the core; the metal filter only paints inside it.
     v.div(class: if s.placed { "swarm is-live" } else { "swarm" }, decorative: true) { v =>
         v.bind_cell(.X(.Px), web.Cell.named("core-x"), .Essential)
         v.bind_cell(.Y(.Px), web.Cell.named("core-y"), .Essential)

@@ -4,10 +4,18 @@ namespace kiru_site
 
 priv fn head_tags() -> Vec<web.Head.Tag> {
     let more: Vec<web.Head.Tag> = []
-    more.push(web.Head.Tag.link("preconnect", "https://fonts.googleapis.com"))
-    let gs = web.Head.Tag.link("preconnect", "https://fonts.gstatic.com")
-    more.push(web.Head.Tag.attr(move gs, "crossorigin", ""))
-    more.push(web.Head.Tag.link("stylesheet", "https://fonts.googleapis.com/css2?family=Anton&family=DM+Sans:opsz,wght@9..40,400;9..40,500&family=DM+Mono:wght@400;500&display=swap"))
+    // Fonts come from this site (public/fonts, declared in styles.css). The two seen first, the
+    // hero title and the body text, start downloading with the page.
+    more.push(web.Head.Tag {
+        kind: "link",
+        attrs: [("rel", "preload"), ("href", "/fonts/anton.woff2"), ("as", "font"), ("type", "font/woff2"), ("crossorigin", "")],
+        body: "",
+    })
+    more.push(web.Head.Tag {
+        kind: "link",
+        attrs: [("rel", "preload"), ("href", "/fonts/dm-sans.woff2"), ("as", "font"), ("type", "font/woff2"), ("crossorigin", "")],
+        body: "",
+    })
     more.push(web.Head.Tag {
         kind: "script",
         attrs: [("type", "application/ld+json")],

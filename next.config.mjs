@@ -26,6 +26,16 @@ const nextConfig = {
         source: '/b/assets/:file*',
         headers: [{ key: 'Cache-Control', value: 'public, max-age=31536000, immutable' }],
       },
+      {
+        // Self-hosted fonts never change in place, so phones keep them after the first visit.
+        source: '/fonts/:file*',
+        headers: [{ key: 'Cache-Control', value: 'public, max-age=31536000, immutable' }],
+      },
+      {
+        // Team photos can change, so browsers keep them a day, then check again in the background.
+        source: '/team/:file*',
+        headers: [{ key: 'Cache-Control', value: 'public, max-age=86400, stale-while-revalidate=604800' }],
+      },
     ]
   },
 }

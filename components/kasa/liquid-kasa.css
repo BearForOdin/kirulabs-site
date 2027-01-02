@@ -5,9 +5,9 @@
   position: fixed;
   left: 0;
   top: 0;
-  width: 400px;
-  height: 400px;
-  margin: -200px 0 0 -200px;
+  width: 200px;
+  height: 200px;
+  margin: -100px 0 0 -100px;
   pointer-events: none;
   z-index: 65;
   opacity: 0;
@@ -18,8 +18,8 @@
 .lk-swarm.is-live { opacity: 1; }
 .lk-blob, .lk-bot {
   position: absolute;
-  left: 200px;
-  top: 200px;
+  left: 100px;
+  top: 100px;
   border-radius: 50%;
   background: radial-gradient(circle at 34% 28%, #ffffff, #c3cce0 22%, #7c88a6 52%, #39415e 80%, #1a1f36);
   will-change: transform;
@@ -68,5 +68,3 @@
 .lk-core:hover .lk-core__tag, .lk-core:focus-visible .lk-core__tag { opacity: 1; }
 @media (hover: none) { .lk-core__tag { opacity: 1; top: auto; bottom: 100%; margin: 0 0 8px; } }
 .lk-core[aria-expanded='true'] .lk-core__tag { display: none; }
-/* Tucked against the screen edge (a full-width form below it): the label would be cut off. */
-.lk-core.is-tucked .lk-core__tag { display: none; }

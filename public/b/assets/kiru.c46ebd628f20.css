@@ -1,5 +1,10 @@
 /* KiruLabs home — retro-futurist "orbital dusk".
    Palette: night #0e1238, deep #161b4d, star #eef0ff, mute #a3aadb, sun #ff8a3d, bot #5be7d4. */
+/* Fonts are served from this site (public/fonts, Latin only) so text does not wait on Google. */
+@font-face { font-family: "Anton"; font-style: normal; font-weight: 400; font-display: swap; src: url("/fonts/anton.woff2") format("woff2"); }
+@font-face { font-family: "DM Sans"; font-style: normal; font-weight: 400 500; font-display: swap; src: url("/fonts/dm-sans.woff2") format("woff2"); }
+@font-face { font-family: "DM Mono"; font-style: normal; font-weight: 400; font-display: swap; src: url("/fonts/dm-mono-400.woff2") format("woff2"); }
+@font-face { font-family: "DM Mono"; font-style: normal; font-weight: 500; font-display: swap; src: url("/fonts/dm-mono-500.woff2") format("woff2"); }
 :root {
   --night: #0e1238;
   --deep: #161b4d;
@@ -421,17 +426,25 @@ a { color: inherit; }
 .foot__links a:hover { color: var(--star); }
 .foot__fine { grid-column: 1 / -1; margin: 0; font: 400 12px/1.4 var(--mono); }
 
+/* Phones: a blur over the moving sky is re-done every frame, so the chips go solid instead. */
+@media (max-width: 699px) {
+  .plabel { -webkit-backdrop-filter: none; backdrop-filter: none; background: rgba(5, 6, 26, 0.9); }
+  /* Kasa rests in the bottom-right corner: lift the buttons above it and move the hint left. */
+  .scene__base { padding-bottom: 126px; }
+  .scene__hint { position: absolute; left: 8px; bottom: 76px; margin: 0; }
+}
+
 /* ── Kasa: the liquid-metal swarm ───────────────────── */
 /* The filter lives in an inline <svg class="fx"> (kiru/site/main.blood). */
 .fx { position: absolute; width: 0; height: 0; overflow: hidden; }
-/* A 400px box that rides with the core; droplets move inside it, relative to its centre. */
+/* A 200px box that rides with the core; droplets move inside it, relative to its centre. */
 .swarm {
   position: fixed;
   left: 0;
   top: 0;
-  width: 400px;
-  height: 400px;
-  margin: -200px 0 0 -200px;
+  width: 200px;
+  height: 200px;
+  margin: -100px 0 0 -100px;
   pointer-events: none;
   z-index: 60;
   opacity: 0;
@@ -442,8 +455,8 @@ a { color: inherit; }
 .swarm.is-live { opacity: 1; }
 .blob, .bot {
   position: absolute;
-  left: 200px;
-  top: 200px;
+  left: 100px;
+  top: 100px;
   border-radius: 50%;
   /* Brushed steel: the filter blurs these together, then adds the shine. */
   background: radial-gradient(circle at 34% 28%, #ffffff, #c3cce0 22%, #7c88a6 52%, #39415e 80%, #1a1f36);
@@ -507,9 +520,7 @@ a { color: inherit; }
   flex-direction: column;
   width: min(380px, calc(100vw - 32px));
   max-height: min(540px, calc(100dvh - 140px));
-  background: rgba(20, 25, 72, 0.94);
-  -webkit-backdrop-filter: blur(14px);
-  backdrop-filter: blur(14px);
+  background: rgba(20, 25, 72, 0.96);
   border: 1px solid rgba(91, 231, 212, 0.35);
   border-radius: 18px;
   box-shadow: 0 30px 80px -30px rgba(0, 0, 0, 0.8);
@@ -637,7 +648,9 @@ a { color: inherit; }
    The script places the planets; opacity, slide and the built/live classes of each panel come
    from the camera's distance to its stop. */
 html.kl-orbit, html.kl-orbit body { height: 100%; overflow: hidden; overscroll-behavior: none; scroll-behavior: auto; }
-html.kl-orbit .scene { height: 100vh; height: 100svh; }
+/* The page itself is locked to the screen here, so the scene need not clip: on wide screens its
+   column edges would otherwise cut flying planets with a straight line. */
+html.kl-orbit .scene { height: 100vh; height: 100svh; overflow: visible; }
 html.kl-orbit .scene__hint::after { content: "↓"; content: "↓" / ""; }
 html.kl-orbit .planet__body { transition: filter 0.4s ease; }
 html.kl-orbit .plabel { transition: border-color 0.25s ease, background 0.25s ease, box-shadow 0.3s ease; }
@@ -668,7 +681,10 @@ html.kl-orbit .orbit-panel.live { pointer-events: auto; }
 html.kl-orbit .orbit-panel :is(.work__title, .team__title, .process__title) { margin-bottom: 18px; font-size: clamp(2rem, 9vw, 3.2rem); }
 html.kl-orbit .orbit-panel .work__all { margin-top: 16px; }
 /* Products: a row of cards you swipe sideways. */
-html.kl-orbit .orbit-panel .cards { display: flex; gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; padding-bottom: 2px; }
+html.kl-orbit .orbit-panel .cards { display: flex; gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; padding-bottom: 2px;
+  /* The next card fades out at the edge instead of ending on a hard cut line. */
+  -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 40px), transparent);
+  mask-image: linear-gradient(to right, #000 calc(100% - 40px), transparent); }
 html.kl-orbit .orbit-panel .cards::-webkit-scrollbar { display: none; }
 html.kl-orbit .orbit-panel .card { flex: 0 0 84%; scroll-snap-align: start; }
 html.kl-orbit .orbit-panel .card__name { margin-top: 18px; }

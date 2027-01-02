@@ -8,31 +8,16 @@ import './liquid-kasa.css'
  * (blood/kiru/home/swarm.blood) with the same physics, sizes and `#kasa-metal` filter, so the
  * drop looks and moves the same on every page.
  *
- * Droplets of chrome float in the bottom-right corner, trail the mouse, reach toward it, splash on
- * click, and step aside from links and buttons so they never cover something you want to click.
- * Clicking the drop opens the Kasa chat. The animation writes transforms straight to the DOM in a
- * requestAnimationFrame loop, so React never re-renders per frame.
+ * Droplets of chrome swirl in the bottom-right corner and stay there (they do not follow the
+ * pointer). Clicking the drop opens the Kasa chat. The animation writes transforms straight to the
+ * DOM in a requestAnimationFrame loop, so React never re-renders per frame.
  */
 
 const BOTS = 18
-const CORE = 56
 const DOCK = 52
-const HOLD = 64
-const REACH = 172
-const CLEAR = 46
-const CLICKABLE = 'a, button:not(.lk-core), input, textarea, select, summary, [role="button"]'
-
-type Zone = { left: number; top: number; width: number; height: number }
+const REACH = 74
 
 type State = {
-  aimX: number
-  aimY: number
-  chase: boolean
-  idle: number
-  touch: boolean
-  px: number
-  py: number
-  hover: boolean
   cx: number
   cy: number
   vx: number
@@ -43,83 +28,23 @@ type State = {
   bvy: Float32Array
   spread: number
   t: number
+  acc: number
   vw: number
   vh: number
   placed: boolean
-  zones: Zone[]
-  zonedAt: number
-  shy: boolean
 }
 
 function makeState(): State {
   return {
-    aimX: 0, aimY: 0, chase: false, idle: 0, touch: false,
-    px: 0, py: 0, hover: false,
     cx: 0, cy: 0, vx: 0, vy: 0,
     bx: new Float32Array(BOTS), by: new Float32Array(BOTS),
     bvx: new Float32Array(BOTS), bvy: new Float32Array(BOTS),
-    spread: 1, t: 0, vw: 0, vh: 0, placed: false,
-    zones: [], zonedAt: -10, shy: false,
+    spread: 1, t: 0, acc: 0, vw: 0, vh: 0, placed: false,
   }
 }
 
 const dockX = (s: State) => s.vw - DOCK - 12
 const dockY = (s: State) => s.vh - DOCK - 12
-const near = (s: State, x: number, y: number) => Math.hypot(x - s.cx, y - s.cy) < HOLD
-
-/** True when the viewport point (x, y) is within `pad` px of a link, button or field. */
-function blocked(s: State, x: number, y: number, pad: number) {
-  const py = y + window.scrollY
-  for (const z of s.zones) {
-    if (x > z.left - pad && x < z.left + z.width + pad && py > z.top - pad && py < z.top + z.height + pad) {
-      return true
-    }
-  }
-  return false
-}
-
-const OX = [1, 0, 1, -1, -1, 0, 0.7, -0.7]
-const OY = [0, 1, 1, 0, 1, -1, -0.7, -0.7]
-
-/**
- * A spot near (x, y) that covers nothing clickable; the preferred offset first, then a ring.
- * The third value is false when there is no such spot (a form whose fields fill the screen).
- */
-function clearSpot(s: State, x: number, y: number, dx: number, dy: number): [number, number, boolean] {
-  const pad = CORE * 0.5 + 6
-  if (!blocked(s, x + dx, y + dy, CLEAR)) return [x + dx, y + dy, true]
-  for (let step = 1; step < 5; step++) {
-    const r = 60 + step * 40
-    for (let k = 0; k < 8; k++) {
-      const tx = x + OX[k] * r
-      const ty = y + OY[k] * r
-      const inside = tx > pad && tx < s.vw - pad && ty > pad && ty < s.vh - pad
-      if (inside && !blocked(s, tx, ty, CLEAR)) return [tx, ty, true]
-    }
-  }
-  return [x + dx, y + dy, false]
-}
-
-function splash(s: State, power: number) {
-  for (let i = 0; i < BOTS; i++) {
-    const a = i * 2.399 + s.t * 3
-    const kick = (950 + (i % 5) * 180) * power
-    s.bvx[i] += Math.cos(a) * kick
-    s.bvy[i] += Math.sin(a) * kick
-  }
-}
-
-function measure(s: State) {
-  const zones: Zone[] = []
-  const sy = window.scrollY
-  document.querySelectorAll<HTMLElement>(CLICKABLE).forEach((el) => {
-    if (el.closest('[data-lk-ignore]')) return
-    const r = el.getBoundingClientRect()
-    if (r.width === 0 || r.height === 0) return
-    zones.push({ left: r.left, top: r.top + sy, width: r.width, height: r.height })
-  })
-  s.zones = zones
-}
 
 const SVG_FILTER = (
   <svg className="lk-fx" width="0" height="0" aria-hidden="true" focusable="false">
@@ -166,105 +91,26 @@ export function LiquidKasa({ open, onToggle }: { open: boolean; onToggle: () => 
         swarmRef.current?.classList.add('is-live')
         coreRef.current?.classList.add('is-live')
       }
-      measure(s)
-      s.zonedAt = s.t
-    }
-
-    const onMove = (e: PointerEvent) => {
-      if (s.t - s.zonedAt > 2.5) {
-        s.zonedAt = s.t
-        measure(s)
-      }
-      if (e.pointerType !== 'mouse') return
-      s.idle = 0
-      s.touch = false
-      s.px = e.clientX
-      s.py = e.clientY
-      s.hover = true
-      s.shy = blocked(s, e.clientX, e.clientY, 14)
-      if (near(s, e.clientX, e.clientY) && !s.shy) {
-        s.aimX = s.cx
-        s.aimY = s.cy
-        s.chase = true
-        return
-      }
-      const [ax, ay, ok] = clearSpot(s, e.clientX, e.clientY, 34, 30)
-      s.aimX = ax
-      s.aimY = ay
-      // Nowhere clear near the pointer: go home (which tucks to the edge if needed).
-      s.chase = ok
-    }
-
-    const onDown = (e: PointerEvent) => {
-      const x = e.clientX
-      const y = e.clientY
-      if (e.pointerType === 'mouse') {
-        if (!near(s, x, y)) splash(s, 1)
-        return
-      }
-      s.idle = 0
-      s.touch = true
-      s.hover = false
-      if (near(s, x, y)) return
-      if (blocked(s, x, y, 14)) {
-        if (blocked(s, s.cx, s.cy, CLEAR)) {
-          const [ax, ay, ok] = clearSpot(s, s.cx, s.cy, 0, 0)
-          s.aimX = ax
-          s.aimY = ay
-          s.chase = ok
-        }
-        return
-      }
-      const [ax, ay, ok] = clearSpot(s, x, y, 0, -48)
-      s.aimX = ax
-      s.aimY = ay
-      s.chase = ok
-      if (ok) splash(s, 0.6)
-    }
-
-    const onLeave = (e: MouseEvent) => {
-      if (!e.relatedTarget) {
-        s.chase = false
-        s.hover = false
-      }
     }
 
     let last = performance.now()
     let raf = 0
     const frame = (now: number) => {
       raf = requestAnimationFrame(frame)
-      const dt = Math.min((now - last) / 1000, 0.05)
+      const calm = calmQuery.matches
+      s.acc += Math.min((now - last) / 1000, 0.05)
       last = now
       if (!s.placed) return
+      // Phones move the liquid every other frame, so the metal filter repaints half as often.
+      if (s.vw < 700 && s.acc < 0.03 && !calm) return
+      const dt = Math.min(s.acc, 0.05)
+      s.acc = 0
       const isOpen = openRef.current
-      const calm = calmQuery.matches
       s.t += dt
-      s.idle += dt
-      if (s.idle > (s.touch ? 2.4 : 7)) s.chase = false
 
-      const home = isOpen || !s.chase
-      const pad = CORE * 0.5 + 6
-      // The corner, unless a link or field sits there right now: then a clear spot nearby, or,
-      // when the page has none (a full-width form), tuck half off the right edge so the field
-      // under it stays tappable.
-      let hx = dockX(s)
-      let hy = dockY(s)
-      let tucked = false
-      if (!isOpen && blocked(s, hx, hy, CLEAR)) {
-        const [x, y, ok] = clearSpot(s, hx, hy, 0, 0)
-        if (ok) {
-          hx = x
-          hy = y
-        } else {
-          tucked = true
-        }
-      }
-      const tx =
-        home && tucked
-          ? s.vw - 8
-          : Math.min(Math.max(home ? hx : s.aimX, pad), Math.max(pad, s.vw - pad))
-      const ty = Math.min(Math.max(home ? hy : s.aimY, pad), Math.max(pad, s.vh - pad))
-      const bob = calm ? 0 : Math.sin(s.t * 1.7) * 5
+      const tx = dockX(s)
+      const ty = dockY(s)
+      const bob = calm ? 0 : Math.sin(s.t * 1.7) * 4
 
       if (calm) {
         s.cx = tx
@@ -279,13 +125,7 @@ export function LiquidKasa({ open, onToggle }: { open: boolean; onToggle: () => 
       }
 
       const speed = Math.hypot(s.vx, s.vy)
-      const pdx = s.px - s.cx
-      const pdy = s.py - s.cy
-      const pdist = Math.hypot(pdx, pdy)
-      const grabbed = s.hover && !isOpen && pdist < HOLD
-      const reaching = s.hover && !s.shy && !isOpen && !calm && pdist >= HOLD * 0.5 && pdist < REACH * 1.6
-      const want = isOpen || (home && tucked) ? 0.75 : grabbed ? 1.4 : 1
-      coreRef.current?.classList.toggle('is-tucked', home && tucked)
+      const want = isOpen ? 0.75 : 1
       s.spread += (want - s.spread) * Math.min(dt * 6, 1)
 
       for (let i = 0; i < BOTS; i++) {
@@ -294,15 +134,12 @@ export function LiquidKasa({ open, onToggle }: { open: boolean; onToggle: () => 
         const angle = calm ? phase : phase + s.t * spin
         const breathe = calm ? 1 : 1 + 0.18 * Math.sin(s.t * 2.1 + i * 1.3)
         const r = (12 + (i % 6) * 4.2) * breathe * s.spread
-        const ox0 = Math.cos(angle) * r
-        const oy0 = Math.sin(angle) * r * 0.82
-        const pull = reaching && i % 3 === 0 ? Math.min(0.3 + (i / 18) * 0.75, REACH / Math.max(pdist, 1)) : 0
-        const ox = ox0 + (pdx - ox0) * pull
-        const oy = oy0 + (pdy - oy0) * pull
+        const ox = Math.cos(angle) * r
+        const oy = Math.sin(angle) * r * 0.82
 
         if (calm) {
-          s.bx[i] = s.cx + ox0
-          s.by[i] = s.cy + oy0
+          s.bx[i] = s.cx + ox
+          s.by[i] = s.cy + oy
         } else {
           const k = 16 + i * 2.6
           const d = 2 * Math.sqrt(k) * 0.62
@@ -331,24 +168,12 @@ export function LiquidKasa({ open, onToggle }: { open: boolean; onToggle: () => 
       if (coreRef.current) coreRef.current.style.transform = pos
     }
 
-    const onScroll = () => measure(s)
     resize()
-    // Fonts and images can move links after load; measure again once things settle.
-    const settle = window.setTimeout(() => measure(s), 1200)
     window.addEventListener('resize', resize)
-    window.addEventListener('scroll', onScroll, { passive: true })
-    window.addEventListener('pointermove', onMove, { passive: true })
-    window.addEventListener('pointerdown', onDown, { passive: true })
-    document.addEventListener('mouseout', onLeave)
     raf = requestAnimationFrame(frame)
     return () => {
       cancelAnimationFrame(raf)
-      window.clearTimeout(settle)
       window.removeEventListener('resize', resize)
-      window.removeEventListener('scroll', onScroll)
-      window.removeEventListener('pointermove', onMove)
-      window.removeEventListener('pointerdown', onDown)
-      document.removeEventListener('mouseout', onLeave)
     }
   }, [])
 

@@ -86,7 +86,7 @@
     '.kl-menu-btn:hover{border-color:#ff5fa2}' +
     '.kl-menu-btn__icon{display:block;width:20px;height:2px;background:currentColor;box-shadow:0 -6px 0 currentColor,0 6px 0 currentColor}' +
     'html.kl-menu-open{overflow:hidden}' +
-    '.kl-menu{position:fixed;inset:0;z-index:90;display:flex;flex-direction:column;padding:16px 18px calc(22px + env(safe-area-inset-bottom));background:rgba(5,6,26,.95);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);overflow-y:auto;overscroll-behavior:contain;opacity:0;visibility:hidden;transition:opacity .35s ease,visibility 0s linear .35s}' +
+    '.kl-menu{position:fixed;inset:0;z-index:90;display:flex;flex-direction:column;padding:16px 18px calc(22px + env(safe-area-inset-bottom));background:rgba(5,6,26,.97);overflow-y:auto;overscroll-behavior:contain;opacity:0;visibility:hidden;transition:opacity .35s ease,visibility 0s linear .35s}' +
     '.kl-menu.is-open{opacity:1;visibility:visible;transition:opacity .35s ease}' +
     '.kl-menu__top,.kl-menu__list,.kl-menu__foot{width:100%;max-width:1120px;margin-left:auto;margin-right:auto}' +
     '.kl-menu__top{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:46px}' +
@@ -741,11 +741,11 @@
     texLocal(key, cb)
   }
 
-  // Planets are lit from behind by the same sun as the sky (like the reference): the day side is a
-  // thin crescent facing the sun, the night side is dark with city lights or glowing cracks, and a
-  // thin atmosphere ring glows all round, brightest on the sun side. The light follows the sun's
-  // direction on screen, so the glowing edge swings as the camera turns.
-  var plDir = [-0.74, -0.67], plLight = [-0.46, -0.42, -0.78]
+  // Planets are lit from the side-front by the same sun as the sky: most of the face shows its
+  // colours, a soft shadow falls on the far side (with city lights or glowing cracks), and a thin
+  // atmosphere ring glows all round, brightest on the sun side. The light follows the sun's
+  // direction on screen, so the lit side swings as the camera turns.
+  var plDir = [-0.74, -0.67], plLight = [-0.53, -0.48, 0.5]
   function updatePlanetLight(dt) {
     var S = SUN, R = cam.R, U = cam.U
     var sR = S[0] * R[0] + S[1] * R[1] + S[2] * R[2], sU = S[0] * U[0] + S[1] * U[1] + S[2] * U[2]
@@ -757,7 +757,7 @@
       var pl = Math.sqrt(plDir[0] * plDir[0] + plDir[1] * plDir[1]) || 1
       plDir[0] /= pl; plDir[1] /= pl
     }
-    plLight[0] = plDir[0] * 0.62; plLight[1] = plDir[1] * 0.62; plLight[2] = -0.78
+    plLight[0] = plDir[0] * 0.72; plLight[1] = plDir[1] * 0.72; plLight[2] = 0.5
   }
   function ss(a, b, x) { var t = (x - a) / (b - a); return t <= 0 ? 0 : t >= 1 ? 1 : t * t * (3 - 2 * t) }
 
@@ -786,12 +786,24 @@
     this.pr = pr
     var P = this.P, R = Math.max(8, Math.round(d * pr / 2)), S = R * 2, pad = P.ring ? 2.1 : 1.5
     var C = Math.round(S * pad)
+    this.cv.style.width = this.cv.style.height = d * pad + 'px'
+    if (this.R === R) return
     this.R = R
     this.C = C
     this.cv.width = this.cv.height = C
-    this.cv.style.width = this.cv.style.height = d * pad + 'px'
     this.sp.width = this.sp.height = S
     this.sg = this.sp.getContext('2d')
+    // The per-pixel tables depend only on the paint radius, so each radius is built once and kept
+    // (the orbit switches a planet between a few radii as it grows and shrinks on screen).
+    var lods = this.lods || (this.lods = {}), L = lods[R]
+    if (L) {
+      for (var key in L) this[key] = L[key]
+      this.hc.width = this.hc.height = this.hS
+      this.hg = this.hc.getContext('2d')
+      this.hl = null
+      if (this.tex) this.draw(0)
+      return
+    }
     this.img = this.sg.createImageData(S, S)
     var ct = Math.cos(P.tilt), st = Math.sin(P.tilt), edge = 1 + 1.5 / R
     var cap = S * S, n = 0
@@ -840,6 +852,7 @@
     }
     this.hn = hn; this.hS = hS
     this.hpix = hpix; this.hx = hx; this.hy = hy; this.hf = hf; this.hu = hu
+    lods[R] = { img: this.img, n: n, pix: pix, uu: uu, row: row, nx: nx, ny: ny, nz: nz, rim: rim, al: al, himg: this.himg, hn: hn, hS: hS, hpix: hpix, hx: hx, hy: hy, hf: hf, hu: hu }
     this.hl = null
     if (this.tex) this.draw(0)
   }
@@ -906,8 +919,8 @@
       if (ti >= TW) { ti -= TW; if (ti >= TW) ti -= TW }
       var t4 = (row[k] + ti) << 2, z = nz[k]
       var nl = nx[k] * lx + ny[k] * ly + z * lz
-      // Hard day/night line, very little ambient light: the night side stays dark.
-      var key = ss(-0.05, 0.9, nl), s = 0.03 + 0.97 * key
+      // Soft day/night line; the shadow side keeps some light so its colours still read.
+      var key = ss(-0.2, 0.75, nl), s = 0.16 + 0.9 * key
       var t0 = tex[t4], t1 = tex[t4 + 1], t2 = tex[t4 + 2]
       var r = t0 * s * 1.08 + t0 * A0 * sc * z, g = t1 * s * 0.97 + t1 * A1 * sc * z, b = t2 * s * 0.86 + t2 * A2 * sc * z
       var ca = 0
@@ -966,14 +979,16 @@
   function navPR() { return Math.min(DPR, 1.75) }
   function layoutWorld() {
     if (!world) return
+    // The whole planet, glow included, sits inside the top-right of the screen so no edge cuts it.
     var mob = W < 700
-    var wd = Math.round(Math.min(W * (mob ? 0.84 : 0.46), 620))
-    world.p.size(wd, Math.min(DPR, mob ? 1.3 : 1.2))
+    var wd = Math.round(Math.min(W * (mob ? 0.5 : 0.3), 400))
+    world.p.size(wd, Math.min(DPR, mob ? 1.5 : 1.2))
     var cs = world.p.cv.style, pad = parseFloat(cs.width)
-    var cx = mob ? W * 0.98 : W - wd * 0.3, cy = (mob ? 92 : 110) + wd / 2
+    var cx = W - pad / 2 - (mob ? 2 : Math.max(16, W * 0.04)), cy = (mob ? 92 : 110) + wd / 2
     cs.left = cx - pad / 2 + 'px'
     cs.top = cy - pad / 2 + 'px'
-    world.el.style.height = cy + pad / 2 + 'px'
+    // Room below for the 1.5x zoom-in on arrival, so its bottom is not cut flat either.
+    world.el.style.height = cy + pad * 0.75 + 'px'
   }
   function initPlanets(arrived) {
     if ('IntersectionObserver' in window) {
@@ -1319,6 +1334,15 @@
     }
   }
 
+  var nebAt = 0, nebF = [0, 0, 0], nebR = [0, 0, 0], nebDim = -1
+  function nebGap() {
+    if (W >= 700 || palDur) return 2
+    var F = cam.F, R = cam.R
+    var d = Math.abs(F[0] - nebF[0]) + Math.abs(F[1] - nebF[1]) + Math.abs(F[2] - nebF[2]) +
+      Math.abs(R[0] - nebR[0]) + Math.abs(R[1] - nebR[1]) + Math.abs(R[2] - nebR[2]) + Math.abs((cam.dim || 0) - nebDim)
+    return d > 0.004 ? 2 : 4
+  }
+
   function render(now, dt) {
     if (palDur) {
       var k = Math.min(1, (now - palT0) / palDur)
@@ -1330,8 +1354,16 @@
     cloudT += (dt / 1000) * (0.6 + warp * warp * 18)
     if (!cam.ext) defaultCam(now)
     updatePlanetLight(dt)
-    // The nebula is slow: draw it at ~30fps when calm, every frame during a jump.
-    if (warp > 0.02 || (frameNo++ & 1) === 0 || !dt) drawNebula()
+    // The nebula is slow: every frame during a jump, ~30fps while the camera turns, and on a
+    // phone ~15fps while the view holds still (the clouds drift too slowly to see the steps).
+    frameNo++
+    if (warp > 0.02 || !dt || frameNo - nebAt >= nebGap()) {
+      drawNebula()
+      nebAt = frameNo
+      nebF[0] = cam.F[0]; nebF[1] = cam.F[1]; nebF[2] = cam.F[2]
+      nebR[0] = cam.R[0]; nebR[1] = cam.R[1]; nebR[2] = cam.R[2]
+      nebDim = cam.dim || 0
+    }
     drawStars(now, dt)
   }
 
@@ -1545,7 +1577,12 @@
         b.p.cv.style.transform = 'translate(-50%,-50%) rotate(' + cam.roll.toFixed(4) + 'rad) scale(' + (dpx / b.p.d).toFixed(4) + ')'
         b.p.roll = cam.roll
         b.p.vis = true
-        b.p.every = dpx > b.p.d * 0.45 ? 33 : 66
+        // Paint only as sharp as it shows: full size up close, a half or a quarter when far.
+        // A lower level needs 20% to spare before switching down, so it does not flicker.
+        var need = dpx * Math.min(DPR, 1.25) / b.p.d, lv = b.p.orbitPR, cur = b.p.pr
+        while (lv > 0.2 && lv * 0.5 >= need * (lv * 0.5 < cur ? 1.2 : 1)) lv *= 0.5
+        if (lv !== cur) b.p.size(b.p.d, lv)
+        b.p.every = dpx > b.p.d * 0.45 ? (W < 700 ? 45 : 33) : 66
       }
       for (k = 0; k < rocks.length; k++) {
         var ro = rocks[k]

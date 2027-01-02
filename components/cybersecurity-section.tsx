@@ -96,16 +96,28 @@ function WireframeMeshCanvas({ scanning }: { scanning: boolean }) {
     resize()
     window.addEventListener('resize', resize, { passive: true })
 
-    const onVisibility = () => {
-      if (document.hidden) {
+    // Animate only while the tab is open and the mesh is on screen.
+    let onScreen = true
+    const sync = () => {
+      const want = !reduceMotion && !document.hidden && onScreen
+      if (!want && running) {
         running = false
         cancelAnimationFrame(rafId)
-      } else if (!running) {
+      } else if (want && !running) {
         running = true
         rafId = requestAnimationFrame(draw)
       }
     }
+    const onVisibility = () => sync()
     document.addEventListener('visibilitychange', onVisibility)
+    const io =
+      'IntersectionObserver' in window
+        ? new IntersectionObserver((es) => {
+            onScreen = es.some((e) => e.isIntersecting)
+            sync()
+          })
+        : null
+    io?.observe(canvas)
 
     const cols = 16
     const rows = 11
@@ -211,6 +223,7 @@ function WireframeMeshCanvas({ scanning }: { scanning: boolean }) {
     return () => {
       running = false
       cancelAnimationFrame(rafId)
+      io?.disconnect()
       window.removeEventListener('resize', resize)
       document.removeEventListener('visibilitychange', onVisibility)
     }

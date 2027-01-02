@@ -9,7 +9,7 @@ const TEAM: { name: string; title: string; bio: string; image: string; socials: 
     name: 'Selasi Dzeamesi',
     title: 'Founder & CEO',
     bio: "Leads KiruLabs' vision, business strategy, partnerships, and growth. Has a background in frontend and backend software development, digital product development, and entrepreneurship.",
-    image: '/team/selasi.jpg',
+    image: '/team/selasi.webp',
     socials: [
       { kind: 'linkedin', link: 'https://www.linkedin.com/in/selasi-dzeamesi-818206251/' },
       { kind: 'mail', link: 'mailto:team@kirulabs.com' },
@@ -19,7 +19,7 @@ const TEAM: { name: string; title: string; bio: string; image: string; socials: 
     name: 'David Sacketey Mends',
     title: 'Co-founder & CTO',
     bio: 'Leads technical work, software development, and engineering operations. His experience includes databases, inventory systems, logistics platforms, and digital products.',
-    image: '/team/david.jpg',
+    image: '/team/david.webp',
     socials: [
       { kind: 'linkedin', link: 'https://www.linkedin.com/in/dsmends0/' },
       { kind: 'mail', link: 'mailto:team@kirulabs.com' },
@@ -29,7 +29,7 @@ const TEAM: { name: string; title: string; bio: string; image: string; socials: 
     name: 'Jerry Etornam Kudaya',
     title: 'Co-founder & Lead Developer',
     bio: "Drives software architecture, full-stack engineering, and technical delivery across KiruLabs' platforms, turning product requirements into reliable applications.",
-    image: '/team/jerry.jpg',
+    image: '/team/jerry.webp',
     socials: [
       { kind: 'linkedin', link: 'https://www.linkedin.com/in/jerry-kudaya-062730280/' },
       { kind: 'mail', link: 'mailto:team@kirulabs.com' },
@@ -39,7 +39,7 @@ const TEAM: { name: string; title: string; bio: string; image: string; socials: 
     name: 'Paa Joe Quansah',
     title: 'AI Engineer',
     bio: 'Designs and deploys assistants and automation workflows at KiruLabs, building practical products that help businesses serve customers faster.',
-    image: '/team/paa-joe.jpg',
+    image: '/team/paa-joe.webp',
     socials: [
       { kind: 'linkedin', link: 'https://www.linkedin.com/in/paa-joe-quansah-509819316' },
       { kind: 'github', link: 'https://github.com/Marrtian1' },
@@ -50,14 +50,14 @@ const TEAM: { name: string; title: string; bio: string; image: string; socials: 
     name: 'Isabel Anane',
     title: 'Social Media Manager',
     bio: "Runs KiruLabs' social media, from content planning and campaigns to community engagement.",
-    image: '/team/isabel.jpg',
+    image: '/team/isabel.webp',
     socials: [{ kind: 'mail', link: 'mailto:team@kirulabs.com' }],
   },
   {
     name: 'Regina Kumah',
     title: 'Project Manager',
     bio: 'Coordinates projects from kickoff to delivery, keeping clients, timelines, and the engineering team in step so work ships on schedule.',
-    image: '/team/regina.jpg',
+    image: '/team/regina.webp',
     socials: [{ kind: 'mail', link: 'mailto:team@kirulabs.com' }],
   },
 ]

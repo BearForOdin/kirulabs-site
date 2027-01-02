@@ -1,5 +1,6 @@
 /// The KiruLabs home page as one island. The server renders all of it as plain HTML, and the
-/// browser then wakes Kasa: a nanobot swarm that follows the pointer and opens a chat when clicked.
+/// browser then wakes Kasa: a liquid-metal swarm resting in the bottom-right corner that opens a chat
+/// when clicked.
 namespace kiru_home
 
 @derive(Eq, Show, Default, std.Json)
@@ -32,24 +33,14 @@ pub struct Home {
 }
 
 pub enum Msg {
-    Move(web.PointerEvent)
-    Down(web.PointerEvent)
-    Leave
     Toggle
     Close
     Send(web.Form)
     Suggest(u8)
     Got(web.RequestId, Result<web.Response, web.NetError>)
     Measured(f32, f32)
-    Seen(f32, f32, f32)
-    Scrolled(f32)
-    Zones(Vec<web.MeasuredRect>)
+    Seen(f32, f32)
 }
-
-/// Everything the swarm must not cover. The core itself is left out.
-/// Things the swarm keeps out of: everything clickable, plus the intro block on the first screen
-/// so the liquid never sits on the headline, and the open orbit panel so it never covers its text.
-priv const CLICKABLE: str = "a, button:not(.core), input, textarea, select, summary, .scene__base, .orbit-panel.live"
 
 pub const GREETING: str = "Hi, I am Kasa, the KiruLabs assistant. Ask me about our products, prices, or how we work."
 
@@ -68,7 +59,6 @@ pub fn home_init(move _p: ()) -> Home {
 pub fn home_mount(mut s: Home, _env: web.Env, mut c: web.Cmds<Msg>) {
     s.live = true
     c.measure_viewport("vp")
-    c.measure_all("hit", CLICKABLE)
 }
 
 priv fn Home.ask(mut s: Home, text: str, mut c: web.Cmds<Msg>) {
@@ -86,28 +76,6 @@ priv fn Home.ask(mut s: Home, text: str, mut c: web.Cmds<Msg>) {
 
 pub fn home_on(mut s: Home, move msg: Msg, mut c: web.Cmds<Msg>) {
     match move msg {
-        .Move(e) => {
-            c.skip_draw()
-            // Re-measure now and then: fonts and images can shift links after load.
-            if s.swarm.t - s.swarm.zoned_at > 2.5 {
-                s.swarm.zoned_at = s.swarm.t
-                c.measure_all("hit", CLICKABLE)
-            }
-            if e.kind is .Mouse { s.swarm.point(e.x, e.y) }
-        },
-        .Down(e) => {
-            c.skip_draw()
-            if e.kind is .Mouse {
-                // A click anywhere but on the swarm itself splashes the liquid.
-                if !s.swarm.near(e.x, e.y) { s.swarm.splash(1.0) }
-            } else {
-                s.swarm.tap(e.x, e.y)
-            }
-        },
-        .Leave => {
-            c.skip_draw()
-            s.swarm.rest()
-        },
         .Toggle => s.open = !s.open,
         .Close => s.open = false,
         .Send(form) => {
@@ -137,43 +105,18 @@ pub fn home_on(mut s: Home, move msg: Msg, mut c: web.Cmds<Msg>) {
             let was = s.swarm.placed
             s.swarm.resize(w, h)
             if was || !s.swarm.placed { c.skip_draw() }
-            c.measure_all("hit", CLICKABLE)
         },
-        .Seen(w, h, y) => {
-            s.swarm.scroll = y
+        .Seen(w, h) => {
             let was = s.swarm.placed
             s.swarm.resize(w, h)
             if was || !s.swarm.placed { c.skip_draw() }
-        },
-        .Scrolled(y) => {
-            c.skip_draw()
-            s.swarm.scroll = y
-            // Phones send no pointer moves, so re-measure while scrolling too (fonts and images
-            // can shift links after load).
-            if s.swarm.t - s.swarm.zoned_at > 1.5 {
-                s.swarm.zoned_at = s.swarm.t
-                c.measure_all("hit", CLICKABLE)
-            }
-        },
-        .Zones(rs) => {
-            c.skip_draw()
-            // Store them in page pixels, so scrolling does not need a new measure.
-            let zs: Vec<web.Rect> = []
-            for r in rs {
-                if r.rect.width > 0.0 && r.rect.height > 0.0 {
-                    zs.push(web.Rect { left: r.rect.left, top: r.rect.top + s.swarm.scroll, width: r.rect.width, height: r.rect.height })
-                }
-            }
-            s.swarm.zones = zs
         },
     }
 }
 
 pub fn home_listen(_s: Home, mut sub: web.Subs<Msg>) {
     sub.responses { id, move res => .Got(id, move res) }
-    sub.viewport("vp") { e => .Seen(e.width, e.height, e.scroll_y) }
-    sub.window_scroll { e => .Scrolled(e.top) }
-    sub.measured_all("hit") { move rs => .Zones(move rs) }
+    sub.viewport("vp") { e => .Seen(e.width, e.height) }
     sub.window_resize { e => .Measured(e.width, e.height) }
 }
 
@@ -183,9 +126,6 @@ pub fn home_tick(mut s: Home, dt: f32, mut f: web.Frame) -> bool {
 
 pub fn home_draw(s: Home, mut v: web.View<Msg>) {
     v.div(class: if s.live { "shell is-live" } else { "shell" }) { v =>
-        v.on(web.POINTER_MOVE) { e => .Some(.Move(e)) }
-        v.on(web.POINTER_DOWN) { e => .Some(.Down(e)) }
-        v.on(web.POINTER_LEAVE) { _e => .Some(.Leave) }
         draw_page(mut v)
         draw_kasa(s, mut v)
     }

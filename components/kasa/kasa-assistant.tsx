@@ -649,7 +649,7 @@ export function KasaAssistant() {
             <div
               aria-hidden="true"
               onClick={closePopup}
-              className="fixed inset-0 z-[60] bg-black/40 backdrop-blur-[2px] sm:hidden"
+              className="fixed inset-0 z-[60] bg-black/50 sm:hidden"
             />
 
             <div
@@ -658,7 +658,7 @@ export function KasaAssistant() {
               data-lk-ignore
               role="dialog"
               aria-label="Kasa, the KiruLabs assistant"
-              className="fixed inset-x-2 sm:inset-x-auto top-[4.75rem] bottom-[108px] sm:top-auto sm:right-6 lg:right-10 z-[70] flex flex-col sm:w-[400px] md:w-[430px] sm:h-[min(600px,calc(100dvh-13rem))] rounded-[18px] border border-[rgba(91,231,212,0.35)] bg-[rgba(20,25,72,0.94)] backdrop-blur-[14px] shadow-[0_30px_80px_-30px_rgba(0,0,0,0.8)] overflow-hidden animate-reveal-up"
+              className="fixed inset-x-2 sm:inset-x-auto top-[4.75rem] bottom-[108px] sm:top-auto sm:right-6 lg:right-10 z-[70] flex flex-col sm:w-[400px] md:w-[430px] sm:h-[min(600px,calc(100dvh-13rem))] rounded-[18px] border border-[rgba(91,231,212,0.35)] bg-[rgba(20,25,72,0.96)] shadow-[0_30px_80px_-30px_rgba(0,0,0,0.8)] overflow-hidden animate-reveal-up"
             >
               {/* Clean Portrait Stage with Floating Minimal Controls */}
               <div className="relative shrink-0 h-[38%] min-h-[160px] max-h-[260px] sm:max-h-none sm:h-[265px] md:h-[290px] w-full overflow-hidden bg-secondary/25">
